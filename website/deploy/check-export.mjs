@@ -162,9 +162,14 @@ try {
   if (index.status() === 200) ok('/search.json is served');
   else fail(`/search.json answered ${String(index.status())}`);
   await page.keyboard.press('Control+k');
-  await page.getByPlaceholder('Search').fill('started');
-  await page.locator('[role="dialog"] button[aria-selected]').first().waitFor({ timeout: TIMEOUT });
-  ok('/docs/ has a sidebar, and the search dialog finds a page');
+  await page.getByPlaceholder('Search').fill('command line');
+  await page
+    .getByRole('option', { name: /command line/i })
+    .first()
+    .waitFor({ timeout: TIMEOUT });
+  await page.keyboard.press('Enter');
+  await page.waitForURL(at('/docs/cli/'), { timeout: TIMEOUT });
+  ok('/docs/ has a sidebar, and the search dialog finds a page and opens it');
 
   for (const [path, budget] of Object.entries(BUDGET_KB)) {
     const kb = firstLoadKb(path);

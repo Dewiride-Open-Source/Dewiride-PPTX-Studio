@@ -1,10 +1,10 @@
 # 0066 — Node 26, and a clean audit
 
 Date: 2026-12-24
-Status: **accepted** — the repository is built, tested and released on Node 26.15.1, `pnpm audit` finds
-nothing at the root, and every root tool is current except TypeScript, whose trigger has not fired,
-and Playwright, which moves on its own. The packages still run on Node 24.11, and CI now runs them
-there.
+Status: **accepted** — the repository is built, tested and released on Node 26.15.1, the audits of the
+root and of the website find nothing, and every tool is current except TypeScript, whose trigger has
+not fired, and Playwright, which moves on its own. The packages still run on Node 24.11, and CI now runs
+them there.
 
 **Maintenance after 4.3 · supersedes the versions of
 [0060](0060-the-toolchain-moves-and-typescript-waits.md), whose decisions stand, and answers its open
@@ -104,15 +104,47 @@ Each action's commit was read from its own tag. Vite is at 8.4.5 and tsdown at 0
 **TypeScript stays at 6.0.3.** typescript-eslint 8.77.0 and its canary 8.77.1-alpha.6 both still
 declare `typescript: >=4.8.4 <6.1.0`.
 
+## The website
+
+`website/` is npm's and commits no lockfile (0057), so a fresh install already floats every indirect
+dependency, and what it pins is its direct ones. On the old pins `npm audit` found 18: 2 critical, 6
+high and 10 moderate. `next` 16.3.6 alone had 16 advisories against it. On these it finds none.
+
+| package                              | from     | to      |
+| ------------------------------------ | -------- | ------- |
+| next, `@next/eslint-plugin-next`     | 16.3.6   | 16.5.3  |
+| react, react-dom                     | 19.3.0   | 19.3.1  |
+| fumadocs-core, fumadocs-ui           | 16.15.15 | 16.20.6 |
+| fumadocs-mdx                         | 15.4.5   | 15.6.6  |
+| lucide-react                         | 1.48.0   | 1.96.0  |
+| tailwindcss, `@tailwindcss/postcss`  | 4.3.3    | 4.3.5   |
+| `@fontsource-variable/ibm-plex-sans` | 5.3.0    | 5.3.1   |
+| `@fontsource/ibm-plex-mono`          | 5.3.0    | 5.3.2   |
+| `@types/react`                       | 19.3.0   | 19.3.4  |
+
+The lint tools and `@types/node` move with the root's.
+
+- **fumadocs 17 waits.** It is a major, released on 15 December with five patches in the nine days
+  since. fumadocs-mdx 16 goes with it.
+- **The docs search is a listbox now.** Its results are `role="option"` where they were buttons, so
+  `deploy/check-export.mjs` no longer found one. It asks for the role, and then opens the result and
+  waits for its page, which is what a reader does.
+- **The pages look the same.** The landing page and the errors page are pixel for pixel the live site's at
+  1280 × 800. The one visible change on the others is that code in "On this page" is smaller.
+
 ## The pull requests this replaces
 
-| PR                      | proposed                                        | here                          |
-| ----------------------- | ----------------------------------------------- | ----------------------------- |
-| #75                     | vitest 5.0.3, vite 8.3.2                        | 5.1.2, 8.4.5                  |
-| #77, #78                | `@types/node` 26.6.4, globals 17.13.0           | 26.6.12, 17.15.1              |
-| #92                     | eslint 10.16.0, prettier 3.10.1 and its plugins | 10.17.0, 3.10.3               |
-| #96                     | tsdown 0.23.10, turbo 2.11.14, publint, attw    | 0.23.11, 2.11.17, as proposed |
-| #83, #84, #89, #94, #97 | the five actions                                | as proposed                   |
+| PR                      | proposed                                         | here                          |
+| ----------------------- | ------------------------------------------------ | ----------------------------- |
+| #75                     | vitest 5.0.3, vite 8.3.2                         | 5.1.2, 8.4.5                  |
+| #77, #78                | `@types/node` 26.6.4, globals 17.13.0            | 26.6.12, 17.15.1              |
+| #92                     | eslint 10.16.0, prettier 3.10.1 and its plugins  | 10.17.0, 3.10.3               |
+| #96                     | tsdown 0.23.10, turbo 2.11.14, publint, attw     | 0.23.11, 2.11.17, as proposed |
+| #83, #84, #89, #94, #97 | the five actions                                 | as proposed                   |
+| #80                     | fumadocs 16.16.0 and 15.4.6, lucide-react 1.52.0 | 16.20.6 and 15.6.6, 1.96.0    |
+| #91                     | next 16.4.6, react 19.3.1                        | 16.5.3, as proposed           |
+| #93                     | the website's lint tools                         | the root's versions           |
+| #95                     | tailwindcss 4.3.5 and the two fonts              | as proposed                   |
 
 Five were open at the root, which is the limit, so `@changesets/cli`, `fflate` and the versions since
 were never proposed.
@@ -120,6 +152,8 @@ were never proposed.
 ## Verification
 
 - `pnpm check` green on Node 26.15.1, and the packed packages green on Node 24.11.0 in CI.
+- The website's typecheck, lint, tests and smoke test green, and its export built under the deploy's
+  base path and walked in Chromium, inside every page's script budget.
 - Mutants, 11 of 11 killed: the floor step on a newer Node, without the library test, without the
   command; one package asking for another Node; the CLI compiled for a newer one; the site naming
   another; `.nvmrc` on an older major, and below the floor; the README asking for the old version; an
