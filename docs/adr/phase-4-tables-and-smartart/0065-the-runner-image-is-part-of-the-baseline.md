@@ -48,7 +48,8 @@ two operating systems is not a defect in the slide.
 
 **1. Runner images are named by version.** `ubuntu-26.04`, `windows-2025` and `macos-26`, in all four
 workflows. An action was already pinned to a commit because a tag is mutable, and a `-latest` label is
-the same thing. `tools/release/gate.test.ts` holds every job in every workflow to it.
+the same thing. The last two are what `windows-latest` and `macos-latest` already gave.
+`tools/release/gate.test.ts` holds every job in every workflow to it.
 
 A named image still takes GitHub's weekly package updates. What it cannot do is change its
 distribution release, and with it the C library's version.
@@ -82,9 +83,11 @@ dispatched, and the artifact committed.
 | fidelity, `win32-x64`    | 254     | 0                    | 0                 | gains `curvesSha256` |
 | Gate 3 zoom, `win32-x64` | 500     | 0                    | 0                 | gains `curvesSha256` |
 | fidelity, `linux-x64`    | 254     | 21                   | 0                 | gains `curvesSha256` |
-| Gate 3 zoom, `linux-x64` | 500     | @G3LINUX@            | 0                 | gains `curvesSha256` |
+| Gate 3 zoom, `linux-x64` | 500     | 2                    | 0                 | gains `curvesSha256` |
 
-The 21 are the 21 above, and the score against PowerPoint is unchanged at 9829 bp on Linux.
+The 21 are the 21 above, and the 2 are `a46-hundred-slides-30` at 960 px and `-56` at 1920 px. Linux was
+recorded by run 51619408536, which scores 9829 bp against PowerPoint, as before, and holds Gate 3. Its
+`curvesSha256` is `a083c518…`, the one Windows has.
 
 ## The other red
 
@@ -103,7 +106,11 @@ is skipped and the timeout is unchanged.
 - `tools/fidelity/raster/fonts.test.ts` is new: the lock had no test of its own. Each thing it reads
   is refused by its own code, a baseline that never recorded the arcs is refused, and no shape of the
   sheet reaches into another's cell.
-- Mutants, @MUTANTS@.
+- Mutants, 8 of 8 killed: the arcs never compared; a baseline without them let through; changed arcs
+  reported as a changed render; a missing face let through; one radius on every corner of the sheet;
+  the sheet's shapes overlapping along a row, and down a column; a workflow back on a moving label. The
+  first of the two overlaps survived until the test read each shape's size from the sheet instead of
+  assuming it.
 - `pnpm check` green here against the new win32 records, and CI green on the branch.
 
 ## Open questions
