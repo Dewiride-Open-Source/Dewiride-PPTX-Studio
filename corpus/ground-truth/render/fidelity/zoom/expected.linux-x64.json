@@ -3,6 +3,7 @@
   "environment": {
     "envId": "linux-x64",
     "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+    "curvesSha256": "a083c51814fe0b5d411d90f3688dc8967c24321b58403d764b0fb6d0452b1f01",
     "faces": [
       {
         "family": "Arial",
@@ -642,7 +643,7 @@
       "svgSha256": "9f0376c7375f69a64f197a33efb317f79901367ced3893953109485a4daa77dc"
     },
     "a46-hundred-slides-30@960": {
-      "rasterSha256": "38f04e805397cba78e6b8e4ff21d8f3604c7077347d05d20c6090ab54853aaab",
+      "rasterSha256": "73102227ceb5c619e2a9d47c6f591a9aad82d1fcf046e1c60ab7a0babf5104fb",
       "svgSha256": "c3dd6654c3fc2bae06622d520ecced1fe410957b67d9271f6568f6b0974d0220"
     },
     "a46-hundred-slides-31@120": {
@@ -1150,7 +1151,7 @@
       "svgSha256": "60c8b7dbb8dae64d6ae6e6a7b247f50a55d1f978bc14285ba0cea61aea75f611"
     },
     "a46-hundred-slides-56@1920": {
-      "rasterSha256": "88edfd8194690edd862d8dc368a2fce90616c2cb6f5ce7098fb98784d6b4f57a",
+      "rasterSha256": "9a5d3e97938623234c31ac2a7503d468f6744e8102dc741b99fbbd25e2c37c3b",
       "svgSha256": "9f6a021798bf0389173d4378de84397092be658ea405091e71eb7ed017903ae9"
     },
     "a46-hundred-slides-56@240": {

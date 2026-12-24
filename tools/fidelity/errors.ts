@@ -19,6 +19,8 @@ export type FidelityErrorCode =
   | 'FID_FONT_METRICS_CHANGED'
   /** A typeface the baseline was recorded with rasterises differently here. */
   | 'FID_FONT_COVERAGE_CHANGED'
+  /** The same browser paints an arc differently here than where the baseline was recorded. */
+  | 'FID_CURVES_CHANGED'
   /** No environment lock matches this machine, so nothing may be compared. */
   | 'FID_ENV_UNKNOWN'
   /** A slide rasterised twice while recording did not agree with itself. */
@@ -45,6 +47,7 @@ export const FIDELITY_ERROR_CODES: readonly FidelityErrorCode[] = [
   'FID_SVG_INTRINSIC_SIZE',
   'FID_FONT_METRICS_CHANGED',
   'FID_FONT_COVERAGE_CHANGED',
+  'FID_CURVES_CHANGED',
   'FID_ENV_UNKNOWN',
   'FID_RASTER_NONDETERMINISTIC',
   'FID_BROWSER_CHANGED',

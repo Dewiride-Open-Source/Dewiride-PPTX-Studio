@@ -1359,8 +1359,8 @@
       "license": "CC0-1.0",
       "source": "self-authored",
       "sourceNote": "tools/fidelity/fidelity.ts rendered every corpus slide the oracle holds and the renderer drew with this repository's own renderer in Chromium and recorded the SHA-256 of each raster and the font environment it was drawn in. Nothing here was measured from PowerPoint or any other party: it is a regression lock for the platform it names.",
-      "sha256": "1223c6af217eb5b1e2813ecaaac6873c03972db0c15b7fd2caab7579156162ad",
-      "bytes": 55495,
+      "sha256": "5c67e323c34f0d62a0fa35b9eefea7f732cb47ebe2407bfd13768b94ff7da332",
+      "bytes": 55583,
       "tags": ["fidelity", "baseline", "render"],
       "description": "The digest of our own raster for every slide on linux-x64, and the font environment it was recorded in. This is the gate: a slide that rasterises differently here has changed, and no tolerance is involved in saying so.",
       "recipe": {
@@ -1377,8 +1377,8 @@
       "license": "CC0-1.0",
       "source": "self-authored",
       "sourceNote": "tools/fidelity/fidelity.ts rendered every corpus slide the oracle holds and the renderer drew with this repository's own renderer in Chromium and recorded the SHA-256 of each raster and the font environment it was drawn in. Nothing here was measured from PowerPoint or any other party: it is a regression lock for the platform it names.",
-      "sha256": "ac572cbd1a06499e3552edab0b5787ea3d06a4559094ac2e5ca3bb49ca421d1e",
-      "bytes": 55505,
+      "sha256": "0fe6e599869b779c4e95b09b1d954e3aea0531a96cfc608ad432484e9ea00011",
+      "bytes": 55593,
       "tags": ["fidelity", "baseline", "render"],
       "description": "The digest of our own raster for every slide on win32-x64, and the font environment it was recorded in. This is the gate: a slide that rasterises differently here has changed, and no tolerance is involved in saying so.",
       "recipe": {
@@ -1521,8 +1521,8 @@
       "license": "CC0-1.0",
       "source": "self-authored",
       "sourceNote": "tools/gate3/run-gate3.ts rendered every a46-hundred-slides slide at every zoom, through the studio page with this repository's own renderer in Chromium and recorded the SHA-256 of each raster and the font environment it was drawn in. Nothing here was measured from PowerPoint or any other party: it is a regression lock for the platform it names.",
-      "sha256": "a1210204ee22e66cf8065f31e0ecf84a2482ea151a909c5aad1648f349d79efd",
-      "bytes": 110115,
+      "sha256": "d6559eb3a67ac328bb5c653d411a27ced4693e977ecdb0367474a17e8684ed0a",
+      "bytes": 110203,
       "tags": ["fidelity", "baseline", "render", "zoom", "gate3"],
       "description": "The digest of the studio page's own raster of every a46-hundred-slides slide at every zoom on linux-x64, and the font environment it was recorded in. This is Gate 3's regression lock: a slide that rasterises differently here at any zoom has changed, with no tolerance.",
       "recipe": {
@@ -1539,8 +1539,8 @@
       "license": "CC0-1.0",
       "source": "self-authored",
       "sourceNote": "tools/gate3/run-gate3.ts rendered every a46-hundred-slides slide at every zoom, through the studio page with this repository's own renderer in Chromium and recorded the SHA-256 of each raster and the font environment it was drawn in. Nothing here was measured from PowerPoint or any other party: it is a regression lock for the platform it names.",
-      "sha256": "163847a0e7390da982b4c2c4953564eb44ae959af3b93172347796599857c8ed",
-      "bytes": 110125,
+      "sha256": "3c513b66f31abd0e11c69e996620c9924d627209862f64d8e019c29391818165",
+      "bytes": 110213,
       "tags": ["fidelity", "baseline", "render", "zoom", "gate3"],
       "description": "The digest of the studio page's own raster of every a46-hundred-slides slide at every zoom on win32-x64, and the font environment it was recorded in. This is Gate 3's regression lock: a slide that rasterises differently here at any zoom has changed, with no tolerance.",
       "recipe": {

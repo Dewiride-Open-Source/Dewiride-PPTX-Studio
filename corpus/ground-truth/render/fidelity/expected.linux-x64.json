@@ -3,6 +3,7 @@
   "environment": {
     "envId": "linux-x64",
     "chromium": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+    "curvesSha256": "a083c51814fe0b5d411d90f3688dc8967c24321b58403d764b0fb6d0452b1f01",
     "faces": [
       {
         "family": "Aptos",
@@ -414,51 +415,51 @@
       "svgSha256": "f27dd92b8aefb8fbe13d3f47c9c80c5d04c0a7cf5402582d5642df43ca1be2d9"
     },
     "a33-thumbnail-01": {
-      "rasterSha256": "2e2b778e4255f2c2844ceff486460b7e1160b2f9574fd95977a66c4c2659aa36",
+      "rasterSha256": "f02f4e38c52f4dabe3a343abec7c9ca74673c435edf8fdb3377565fdf0cf5f7d",
       "svgSha256": "592f604646f0124033d550ef8dd03b32ca8e684d602e08b4b331f89fdcbfdddc"
     },
     "a33-thumbnail-02": {
-      "rasterSha256": "e21a5035157b8a4c0c578b4302bb5fb5145d9a1722225808999264b50f1fcbe2",
+      "rasterSha256": "b6cdb6373373bdca6bf589456799727fb1118ba50bfde98698fc2e53b501003a",
       "svgSha256": "ee5dd04efc06f90e4b7df66ffce5e91907a1fb522d6497facd11d119049cac17"
     },
     "a33-thumbnail-03": {
-      "rasterSha256": "bb15346c89694db9ab29b69b13b993b7dad9f8e66035767f3fce762af4a9637f",
+      "rasterSha256": "2e1f6b56e57923dd7a59b821940ca59bf2005f4d891f5700c5bc63cc729c1d66",
       "svgSha256": "c743188e2c7b59013242f8e8e9e6942b4d92f96c82ef738d2d747fb1380d1ba5"
     },
     "a34-extlst-01": {
-      "rasterSha256": "2c3f4af362ef4237ff89b4ef5a0b9a9f011de821591456c5d808376211977b60",
+      "rasterSha256": "1510753c7beb92e0ff401de7a2b7bfc4dcc96104b1a7d9f4f1da8b52b49b0ca5",
       "svgSha256": "12dcb53e8723c0415eb64d6b7ec883a35cfcb5e66ca40e3d9259f9cef4131e78"
     },
     "a34-extlst-02": {
-      "rasterSha256": "ea3cb2f482ac78ab347ce4f359e4b1bf3a6f1a2341e9261754fd90a0b4585427",
+      "rasterSha256": "ac8d6e72fd8aa2905f30dbfcf90610179a98385ab3a2d5d346a3750cbac123f1",
       "svgSha256": "364a60b2cc0b0daea9d27039c045188fe04190d29c9a35d7f5e1e073552d291e"
     },
     "a34-extlst-03": {
-      "rasterSha256": "3ea297db6acffac42ee9ae7ac158610c8e61d9ddf2119a41965e3c9bcf635193",
+      "rasterSha256": "9199648b7c18ba1417bb262b508a96a91d6bc987a393bf125cd73e5baa4c06f5",
       "svgSha256": "40d196ec1a3228c95d8b789a88bec3cc8d68bfd29bc50d2c228ae8dce167f895"
     },
     "a35-zip-shapes-01": {
-      "rasterSha256": "7eef264aeb367850da0e362f2c29dead4254909343d1294d34b458585df07d55",
+      "rasterSha256": "664cfa9850a22a5a09b1e63fd6ed01424adce5e67076e800fbd1024fd334f500",
       "svgSha256": "eaec54c16e66851300a7728e4024f2dcbf1270c818d3c4b2e06ab6a2c7384f17"
     },
     "a35-zip-shapes-02": {
-      "rasterSha256": "17498f9c4466ddd7d02fdf5c6321b0c7d66df7fc88c0f88c434f811bd85d0d8b",
+      "rasterSha256": "c8f60bde4a095b7cf98886c20279e948016bbb7ca585368128d423c38e18ae54",
       "svgSha256": "83c6682cdb4f1d08fe6352c51f749e4dd80cec749cb9c9474000d92d4a76c7e8"
     },
     "a35-zip-shapes-03": {
-      "rasterSha256": "f78dfaf8df1bc8fef12b3db921f2ea05ed7ac2c2e114383c28a7d2bb0ed6fa3d",
+      "rasterSha256": "7dc7dc03c40648d1f8aa5a9ca51d2f38a3d53b45b372623a3054fcb2693d2534",
       "svgSha256": "b6c36fde1be3043093a8579b7da44e8b67e4994077215827d4ebc44f4edf1def"
     },
     "a36-spaced-tags-01": {
-      "rasterSha256": "e892111c1f34f4570f7cd0eed7387172dceea4a2db754d55c7a35bd82d2fed37",
+      "rasterSha256": "eb5046a61d968e728dd5bfa6d96c6ff056a2d9e59accaaf534c05c3abb12304c",
       "svgSha256": "d4125519791121b96db09a699477dc22fcfcaf8d78e90ccfaf504f16149b7109"
     },
     "a36-spaced-tags-02": {
-      "rasterSha256": "099780ad1a43d3269a65ddc376c79145922dd3377e63e270255ca00960a8bd0d",
+      "rasterSha256": "504dd62ed38ebe27e18ec00158fb6f5d0e9a0d205aad4d218af40112b7472fb2",
       "svgSha256": "4f57ad16b6bccddd2f85e3a191718aa405cc5bc7d8bcc53c6c169d8ce0544c5a"
     },
     "a36-spaced-tags-03": {
-      "rasterSha256": "ca7f9eb02ca5bcfba9c8c0329ad00a1c493d93743bad31802db417fb34605538",
+      "rasterSha256": "24b01c5af7988b9f7871fd424be1c39abf92c413a2a3bd594fba81e52ba7931f",
       "svgSha256": "d7554135ee6c428384b2a1f296a050d0b515f9ded5694d61fb36c0e51a0fe967"
     },
     "a37-mce-01": {
@@ -466,19 +467,19 @@
       "svgSha256": "1e32e4edebd91df8cf137f4886187f4c1fd6e8eb15ff0154caf8ef015e5700a1"
     },
     "a37-mce-02": {
-      "rasterSha256": "72356b43209653dc3256923b20462bf8390ccfe8f344f2b605fe5960de36e985",
+      "rasterSha256": "1d7a164640f70da808fc6f43df669ab30d36e91cee9fedd2c085f2d8b7830f5e",
       "svgSha256": "1008a3ffcdce93badaa12ded72883de3137413c272c16dc80c812c32e1784978"
     },
     "a37-mce-03": {
-      "rasterSha256": "b6253858f59008d41cd16b4ad8407e55a99da5acc25e769a7697e93e3973df8e",
+      "rasterSha256": "962b53aec647c63ce796a83261fd482f484a0cb8dfe84db33cfba47256a9c662",
       "svgSha256": "88be4d8547e1710a27ffbe9de20df1ee863f5043c260993919367da592bbbfe6"
     },
     "a38-degenerate-01": {
-      "rasterSha256": "426cb2ae73e7872dc012a386ec222cb13adad7aafd13b682033d40428a61bbd4",
+      "rasterSha256": "a34a79d34276d65aef60738bfd395da9da21503245920d1d3b772eef9058621c",
       "svgSha256": "f5b13fa2bf8100d3865cf6bff7c2c251036830d04455098846c2d505b07aa95f"
     },
     "a38-degenerate-02": {
-      "rasterSha256": "c5ece088cea6a84fc4ed3f3bec99f57b0630e099511357f3dcf9932d17f3841c",
+      "rasterSha256": "d7730e36a291ad2188d23a3a8f0bbf30e898d8942897a083e24b0b6950af0a6a",
       "svgSha256": "3e863aca4c1e239cdbcb1906db09e8be018d3c07cc0064f580d5dcda113f67fd"
     },
     "a38-degenerate-03": {
@@ -486,15 +487,15 @@
       "svgSha256": "16357360ad53525a64c789e4f3b9beb3267699bbfbf451752f9aa2276613c2a2"
     },
     "a39-large-ids-01": {
-      "rasterSha256": "cff03cba3add3c441b74462056dc6c3ada8f4224bb1fb1ea0b0ae02931778d96",
+      "rasterSha256": "8896ec72fd6bb8f4505d5e8babe5141d342cfa80e79365c8cb30fd233114e08a",
       "svgSha256": "1bae06ab9efa7c89296854d8611b0a928c8cb87674203d667ce681b3e88ab19d"
     },
     "a39-large-ids-02": {
-      "rasterSha256": "e76a96c4af8ab647a5280ed9e3990bf6b7254c1c952f9e5edb3347e61c170b04",
+      "rasterSha256": "4eb661a5893640f02a6577f811aba645f114359b0f1ef822236413cc515bfbf0",
       "svgSha256": "7412401326b6b98d9b73c78bcfbec4e1489d6cd3b94330e35a60df2285fcb8e4"
     },
     "a39-large-ids-03": {
-      "rasterSha256": "61a30820156ece80e83f76a97653ae3f6c7dd05cdc9449757671b1f8e09f928e",
+      "rasterSha256": "0503852ba8c774158e2230c4ad16169d811ca679edef2a780f9cd6cc1b1fb16b",
       "svgSha256": "5346ab432f6a20fcc1e9bd90f3ddd749eb45b3b60943fcc3261733518f4f144f"
     },
     "a40-unicode-01": {
@@ -502,11 +503,11 @@
       "svgSha256": "24b520cf67dd04058d0d7fcaee18f8c3d8190df026370be1b3796941b5e7d9ea"
     },
     "a40-unicode-02": {
-      "rasterSha256": "bafa6069a611f1c6a24f8704caacf87b472bad0b3f0b61fd65c956d49fd81de3",
+      "rasterSha256": "75d8ae2d8400270369d56727596dab5ac6a2ed2d5746c4d599eb74ac9ab8c4b0",
       "svgSha256": "dca57843a39e05670a006ea81dcb9b068092d449d450e1182501262fca5ea536"
     },
     "a40-unicode-03": {
-      "rasterSha256": "4aeca9e159c37a1004cc8c0cc1cc2da4a66e3ed2589cb39ce5b9f52512907f0d",
+      "rasterSha256": "d4fa76b29840a0e299306c3fcd277418ca67ad33d3ae3d9cad461012744dcdaa",
       "svgSha256": "75e190b9e9fbe800e0c2b7fb97c434f4dab32809fdd96597dad27f671084ae2a"
     },
     "a41-a4-01": {

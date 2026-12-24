@@ -8,6 +8,10 @@ on:
 
 # Actions are pinned to commit SHAs, not tags. A tag is mutable; a compromised
 # upstream can move v4 and every workflow that references it runs new code.
+#
+# Runner images are named by version for the same reason: a `-latest` label
+# moves the C library and the fonts a baseline was recorded through, with no
+# commit to say so. ADR 0065.
 env:
   # Determinism beats freshness in CI: a package published in the last day has
   # not had time to be caught, and a lockfile-driven install should not be
@@ -24,7 +28,7 @@ permissions:
 jobs:
   check:
     name: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       # `persist-credentials: false` because nothing here pushes. By default
@@ -136,7 +140,7 @@ jobs:
   record-linux-baselines:
     name: record the linux baselines
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -224,7 +228,7 @@ jobs:
   # which is what lets the release gate require it. ADR 0046.
   candidate:
     name: the packages this commit would publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -261,7 +265,7 @@ jobs:
   # No Chromium and no full build: four packages, `node`, fifty-one decks.
   roundtrip:
     name: round trip
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -309,7 +313,7 @@ jobs:
   # runner; a script no face on the image covers is recorded, and passes.
   real-faces:
     name: the font reader against Chromium, on real faces
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -371,7 +375,7 @@ jobs:
   real-faces-macos:
     name: the font reader against Chromium, on real faces, on macOS
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -424,7 +428,7 @@ jobs:
   # be the committed one; the only free variable is DirectWrite. ADR 0052.
   probe-fonts:
     name: the font reader against Chromium, on the probe fonts
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 20
     defaults:
       run:
