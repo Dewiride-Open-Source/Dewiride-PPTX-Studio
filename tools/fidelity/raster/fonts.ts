@@ -12,6 +12,8 @@ import type { Page } from 'playwright';
 
 import { FidelityError } from '../errors.ts';
 
+import { curvesDigest } from './curves.ts';
+
 /*
  * `page.evaluate` runs in Chromium and `tools/` compiles with `types: ["node"]`
  * and no DOM library, so declare exactly the surface this file's body uses.
@@ -69,6 +71,8 @@ export interface Environment {
   /** `win32-x64`, `linux-x64`: which recorded lock a run is compared against. */
   readonly envId: string;
   readonly chromium: string;
+  /** SHA-256 of `curveSheet` as this machine paints it: the C library, through its arcs. */
+  readonly curvesSha256: string;
   readonly faces: readonly FaceProbe[];
 }
 
@@ -82,13 +86,14 @@ export function familiesDrawn(
   return [...found].sort();
 }
 
-/** Measure each family, in the page, through `@pptx-studio/text`'s own probe. */
+/** Measure the arcs and each family, the faces through `@pptx-studio/text`'s own probe. */
 export async function probeEnvironment(
   page: Page,
   families: readonly string[],
   envId: string,
 ): Promise<Environment> {
   const chromium = await page.evaluate(() => navigator.userAgent);
+  const curvesSha256 = await curvesDigest(page);
   const faces = await page.evaluate(async (names: readonly string[]) => {
     const text = (
       globalThis as unknown as {
@@ -133,14 +138,14 @@ export async function probeEnvironment(
     return out;
   }, families);
 
-  return { envId, chromium, faces };
+  return { envId, chromium, curvesSha256, faces };
 }
 
 /**
  * Compare a measured environment against the one a baseline was recorded in.
  *
  * Throws on the first disagreement rather than collecting them: a machine whose
- * fonts or browser have moved cannot produce a comparable number for *any*
+ * fonts, arcs or browser have moved cannot produce a comparable number for *any*
  * slide, so carrying on would only produce a longer wrong answer.
  */
 export function assertSameEnvironment(measured: Environment, recorded: Environment): void {
@@ -149,6 +154,14 @@ export function assertSameEnvironment(measured: Environment, recorded: Environme
       'FID_BROWSER_CHANGED',
       `the baseline was recorded through ${recorded.chromium} and this is ${measured.chromium}`,
       measured.chromium,
+    );
+  }
+  if (measured.curvesSha256 !== recorded.curvesSha256) {
+    throw new FidelityError(
+      'FID_CURVES_CHANGED',
+      'the same browser paints arcs differently here than where the baseline was recorded, ' +
+        'so what moved is this machine and not the renderer',
+      measured.curvesSha256,
     );
   }
   const byName = new Map(recorded.faces.map((face) => [face.family, face]));

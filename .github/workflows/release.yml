@@ -24,7 +24,7 @@ permissions:
 jobs:
   prove:
     name: prove
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -156,7 +156,7 @@ jobs:
   publish:
     name: publish
     needs: prove
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: write # the version commit and its tags land on main directly

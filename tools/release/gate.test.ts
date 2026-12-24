@@ -7,7 +7,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
@@ -102,6 +102,18 @@ describe('the release gate', () => {
     for (const id of ['real-faces', 'real-faces-macos', 'probe-fonts']) {
       const build = ci.jobs[id]?.steps?.find((step) => /turbo run build/.test(step.run ?? ''));
       expect(build?.run, id).toContain('--force');
+    }
+  });
+});
+
+describe('the image a job runs on', () => {
+  it('is named by version in every workflow, so only a commit can move it', () => {
+    const files = readdirSync(repoPath('.github/workflows')).filter((f) => f.endsWith('.yml'));
+    expect(files).toEqual(expect.arrayContaining(['ci.yml', 'release.yml', 'website.yml']));
+    for (const file of files) {
+      for (const [id, job] of Object.entries(workflow(file).jobs)) {
+        expect(job['runs-on'], `${file}: ${id}`).toMatch(/^(ubuntu|windows|macos)-\d+(\.\d+)?$/);
+      }
     }
   });
 });

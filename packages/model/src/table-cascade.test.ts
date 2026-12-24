@@ -161,14 +161,35 @@ async function unpack(deck: DeckFile): Promise<TextDeck> {
   return { ...deck, slides };
 }
 
+const FILES = {
+  main,
+  ends,
+  sides,
+  'sweep 1': sweepOne,
+  'sweep 2': sweepTwo,
+  'sweep 3': sweepThree,
+} as const;
+type FileName = keyof typeof FILES;
+const FILE_NAMES = Object.keys(FILES) as readonly FileName[];
+
+const DECKS_OF = new Map<FileName, readonly TextDeck[]>();
 let DECKS: readonly TextDeck[] = [];
 beforeAll(async () => {
-  DECKS = await Promise.all(
-    [main, ends, sides, sweepOne, sweepTwo, sweepThree].flatMap((file) =>
-      (file.decks as unknown as readonly DeckFile[]).map(unpack),
-    ),
-  );
+  for (const name of FILE_NAMES) {
+    const decks = FILES[name].decks as unknown as readonly DeckFile[];
+    DECKS_OF.set(name, await Promise.all(decks.map(unpack)));
+  }
+  DECKS = [...DECKS_OF.values()].flat();
 });
+
+/** One fixture file's decks: a test over every styled slide takes one file, to stay clear of the timeout. */
+function decksOf(file: FileName): readonly TextDeck[] {
+  const decks = DECKS_OF.get(file) ?? [];
+  if (!decks.some((deck) => STYLED.has(deck.group)))
+    throw new Error(`${file} holds no styled deck`);
+  return decks;
+}
+
 /** Per width in points, the coverage C9 measured across a double line's pixels. */
 const DOUBLE = new Map<number, readonly number[]>(
   Object.entries(main.double as Readonly<Record<string, readonly number[]>>).map(([w, c]) => [
@@ -433,8 +454,13 @@ function visual(edge: TableEdge, cols: number): TableEdge {
 
 const STYLED = new Set(['control', 'sweep', 'ends', 'sides', 'direct', 'merge', 'rtl', 'tblpr']);
 /** Every cell or every grid edge of the slides in `groups`, counted from their shapes alone. */
-function countOf(groups: ReadonlySet<string>, unit: 'cells' | 'edges'): number {
-  return DECKS.filter((deck) => groups.has(deck.group))
+function countOf(
+  groups: ReadonlySet<string>,
+  unit: 'cells' | 'edges',
+  decks: readonly TextDeck[] = DECKS,
+): number {
+  return decks
+    .filter((deck) => groups.has(deck.group))
     .flatMap((deck) => deck.slides)
     .reduce(
       (n, s) =>
@@ -446,9 +472,10 @@ function countOf(groups: ReadonlySet<string>, unit: 'cells' | 'edges'): number {
 function forEachSlide(
   groups: ReadonlySet<string>,
   visit: (deck: DeckRecord, slide: SlideRecord, index: number) => void,
+  decks: readonly TextDeck[] = DECKS,
 ): number {
   let seen = 0;
-  for (const deck of DECKS) {
+  for (const deck of decks) {
     if (!groups.has(deck.group)) continue;
     deck.slides.forEach((slide, index) => {
       visit(deck, slide, index);
@@ -465,94 +492,118 @@ describe('the table-style cascade, against every table C9 asked PowerPoint about
     );
   });
 
-  it('gives every cell the fill COM reported', () => {
+  it.each(FILE_NAMES)('gives every cell the fill COM reported: %s', (file) => {
+    const decks = decksOf(file);
     let cells = 0;
     const wrong: string[] = [];
-    forEachSlide(STYLED, (deck, slide, index) => {
-      const table = tableOf(slide);
-      const style = styleOf(table);
-      const grid = tableGrid(table);
-      const { cells: observed } = decode(deck, slide);
-      observed.forEach((row, r) =>
-        row.forEach((cell, c) => {
-          cells += 1;
-          const predicted = fillText(tableCellFill(table, style, grid, r, c), PALETTES[deck.theme]);
-          if (predicted !== cell.fill)
-            wrong.push(
-              `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${cell.fill}`,
+    forEachSlide(
+      STYLED,
+      (deck, slide, index) => {
+        const table = tableOf(slide);
+        const style = styleOf(table);
+        const grid = tableGrid(table);
+        const { cells: observed } = decode(deck, slide);
+        observed.forEach((row, r) =>
+          row.forEach((cell, c) => {
+            cells += 1;
+            const predicted = fillText(
+              tableCellFill(table, style, grid, r, c),
+              PALETTES[deck.theme],
             );
-        }),
-      );
-    });
-    expect(wrong.slice(0, 5)).toEqual([]);
-    expect(cells).toBe(countOf(STYLED, 'cells'));
-  });
-
-  it('draws every grid edge PowerPoint drew, pixel for pixel across it', () => {
-    let edges = 0;
-    let crossed = 0;
-    const wrong: string[] = [];
-    forEachSlide(STYLED, (deck, slide, index) => {
-      const table = tableOf(slide);
-      const style = styleOf(table);
-      const grid = tableGrid(table);
-      const { edges: observed } = decode(deck, slide);
-      const strokes = diagonalStrokes(slide, table, PALETTES[deck.theme]);
-      edgesOf(slide.rows, slide.cols).forEach((edge, k) => {
-        // The fixture lists edges as drawn; an rtl table is drawn mirrored (C9).
-        const logical = slide.rtl === true ? visual(edge, slide.cols) : edge;
-        const [a = '', b = '', ...rest] = (observed[k] ?? '').split('|');
-        const described = rest.join('|');
-        edges += 1;
-        if (crossesProfile(strokes, edge)) {
-          crossed += 1;
-          return;
-        }
-        const predicted = describeLine(
-          drawn(tableEdgeLine(table, style, grid, logical), PALETTES[deck.theme]),
-          a,
-          b,
-          described,
+            if (predicted !== cell.fill)
+              wrong.push(
+                `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${cell.fill}`,
+              );
+          }),
         );
-        if (predicted !== described) {
-          wrong.push(
-            `${deck.id}#${String(index)} ${edge.axis}${String(edge.row)},${String(edge.col)}: ${predicted} for ${described}`,
-          );
-        }
-      });
-    });
+      },
+      decks,
+    );
     expect(wrong.slice(0, 5)).toEqual([]);
-    expect(edges).toBe(countOf(STYLED, 'edges'));
-    // In each of the two tall merged cells, the diagonal runs through the profile of the line it
-    // covers and of the line on its left.
-    expect(crossed).toBe(4);
+    expect(cells).toBe(countOf(STYLED, 'cells', decks));
   });
 
-  it('paints every cell over the page, the table background under it, as PowerPoint composited them', () => {
-    let cells = 0;
-    const wrong: string[] = [];
-    forEachSlide(STYLED, (deck, slide, index) => {
-      const table = tableOf(slide);
-      const style = styleOf(table);
-      const grid = tableGrid(table);
-      const palette = PALETTES[deck.theme];
-      const background = fillText(tableBackground(table, style).fill, palette);
-      const { cells: observed } = decode(deck, slide);
-      observed.forEach((row, r) =>
-        row.forEach((cell, c) => {
-          cells += 1;
-          const fill = fillText(tableCellFill(table, style, grid, r, c), palette);
-          const predicted = hexRgb(over(over([255, 255, 255], background), fill));
-          if (predicted !== cell.paint)
-            wrong.push(
-              `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${cell.paint}`,
+  it.each(FILE_NAMES)(
+    'draws every grid edge PowerPoint drew, pixel for pixel across it: %s',
+    (file) => {
+      const decks = decksOf(file);
+      let edges = 0;
+      let crossed = 0;
+      const wrong: string[] = [];
+      forEachSlide(
+        STYLED,
+        (deck, slide, index) => {
+          const table = tableOf(slide);
+          const style = styleOf(table);
+          const grid = tableGrid(table);
+          const { edges: observed } = decode(deck, slide);
+          const strokes = diagonalStrokes(slide, table, PALETTES[deck.theme]);
+          edgesOf(slide.rows, slide.cols).forEach((edge, k) => {
+            // The fixture lists edges as drawn; an rtl table is drawn mirrored (C9).
+            const logical = slide.rtl === true ? visual(edge, slide.cols) : edge;
+            const [a = '', b = '', ...rest] = (observed[k] ?? '').split('|');
+            const described = rest.join('|');
+            edges += 1;
+            if (crossesProfile(strokes, edge)) {
+              crossed += 1;
+              return;
+            }
+            const predicted = describeLine(
+              drawn(tableEdgeLine(table, style, grid, logical), PALETTES[deck.theme]),
+              a,
+              b,
+              described,
             );
-        }),
+            if (predicted !== described) {
+              wrong.push(
+                `${deck.id}#${String(index)} ${edge.axis}${String(edge.row)},${String(edge.col)}: ${predicted} for ${described}`,
+              );
+            }
+          });
+        },
+        decks,
       );
-    });
-    expect(wrong.slice(0, 5)).toEqual([]);
-    expect(cells).toBe(countOf(STYLED, 'cells'));
-  });
+      expect(wrong.slice(0, 5)).toEqual([]);
+      expect(edges).toBe(countOf(STYLED, 'edges', decks));
+      // In each of the two tall merged cells, the diagonal runs through the profile of the line it
+      // covers and of the line on its left.
+      expect(crossed).toBe(file === 'main' ? 4 : 0);
+    },
+  );
+
+  it.each(FILE_NAMES)(
+    'paints every cell over the page, the table background under it, as PowerPoint composited them: %s',
+    (file) => {
+      const decks = decksOf(file);
+      let cells = 0;
+      const wrong: string[] = [];
+      forEachSlide(
+        STYLED,
+        (deck, slide, index) => {
+          const table = tableOf(slide);
+          const style = styleOf(table);
+          const grid = tableGrid(table);
+          const palette = PALETTES[deck.theme];
+          const background = fillText(tableBackground(table, style).fill, palette);
+          const { cells: observed } = decode(deck, slide);
+          observed.forEach((row, r) =>
+            row.forEach((cell, c) => {
+              cells += 1;
+              const fill = fillText(tableCellFill(table, style, grid, r, c), palette);
+              const predicted = hexRgb(over(over([255, 255, 255], background), fill));
+              if (predicted !== cell.paint)
+                wrong.push(
+                  `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${cell.paint}`,
+                );
+            }),
+          );
+        },
+        decks,
+      );
+      expect(wrong.slice(0, 5)).toEqual([]);
+      expect(cells).toBe(countOf(STYLED, 'cells', decks));
+    },
+  );
 });
 
 /* -------------------------------------------------------------------------- */
@@ -655,38 +706,46 @@ function textOf(
 }
 
 describe('a table cell’s text, through the text cascade', () => {
-  it('has the colour, weight and face COM reported in every cell of every styled table', () => {
-    let cells = 0;
-    const wrong: string[] = [];
-    forEachSlide(STYLED, (deck, slide, index) => {
-      const table = tableOf(slide);
-      const style = styleOf(table);
-      const { sheet, defaultTextStyle } = contextOf(deck, slide);
-      const grid = tableGrid(table);
-      decode(deck, slide).cells.forEach((row, r) =>
-        row.forEach((cell, c) => {
-          cells += 1;
-          // A position no `a:tc` reached is padded empty (ADR 0056): COM finds no text in it.
-          if (grid.positions[r]?.[c]?.cell === null) {
-            if (cell.text !== 'empty')
-              wrong.push(
-                `${deck.id}#${String(index)}@${String(r)},${String(c)}: text ${cell.text}`,
-              );
-            return;
-          }
-          const got = textOf(table, style, sheet, defaultTextStyle, r, c);
-          const predicted = `${got.rgb}/${got.bold ? 'b' : '-'}/${got.face}`;
-          const observed = cell.text.split('/').slice(0, 3).join('/');
-          if (predicted !== observed)
-            wrong.push(
-              `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${observed}`,
-            );
-        }),
+  it.each(FILE_NAMES)(
+    'has the colour, weight and face COM reported in every cell of every styled table: %s',
+    (file) => {
+      const decks = decksOf(file);
+      let cells = 0;
+      const wrong: string[] = [];
+      forEachSlide(
+        STYLED,
+        (deck, slide, index) => {
+          const table = tableOf(slide);
+          const style = styleOf(table);
+          const { sheet, defaultTextStyle } = contextOf(deck, slide);
+          const grid = tableGrid(table);
+          decode(deck, slide).cells.forEach((row, r) =>
+            row.forEach((cell, c) => {
+              cells += 1;
+              // A position no `a:tc` reached is padded empty (ADR 0056): COM finds no text in it.
+              if (grid.positions[r]?.[c]?.cell === null) {
+                if (cell.text !== 'empty')
+                  wrong.push(
+                    `${deck.id}#${String(index)}@${String(r)},${String(c)}: text ${cell.text}`,
+                  );
+                return;
+              }
+              const got = textOf(table, style, sheet, defaultTextStyle, r, c);
+              const predicted = `${got.rgb}/${got.bold ? 'b' : '-'}/${got.face}`;
+              const observed = cell.text.split('/').slice(0, 3).join('/');
+              if (predicted !== observed)
+                wrong.push(
+                  `${deck.id}#${String(index)}@${String(r)},${String(c)}: ${predicted} for ${observed}`,
+                );
+            }),
+          );
+        },
+        decks,
       );
-    });
-    expect(wrong.slice(0, 5)).toEqual([]);
-    expect(cells).toBe(countOf(STYLED, 'cells'));
-  });
+      expect(wrong.slice(0, 5)).toEqual([]);
+      expect(cells).toBe(countOf(STYLED, 'cells', decks));
+    },
+  );
 
   it('sits between the cell’s own list style and the package’s, on every rung of the ladder', () => {
     let cells = 0;
