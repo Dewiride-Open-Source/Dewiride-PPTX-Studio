@@ -25,7 +25,7 @@ import type { Placed } from '../layout.js';
 
 import { textNodes } from './emit.js';
 import { layoutText, type TextBlock } from './layout.js';
-import { askedFamily } from './lines.js';
+import { askedFamily } from './pieces.js';
 import { resolveText } from './resolve.js';
 
 /** How a caller supplies the three things text drawing cannot invent. */

@@ -1,14 +1,22 @@
+import { parseSheet, parseTheme, type Sheet } from '@pptx-studio/model';
 import {
+  EMU_PER_POINT,
+  createTextEngine,
+  layoutSheet,
   layoutText,
+  textBlockOf,
   textNodes,
+  type Placed,
   type ResolvedFrame,
   type ResolvedParagraph,
   type ResolvedRun,
   type ResolvedText,
   type TextBlock,
 } from '@pptx-studio/render-svg';
+import { parseXmlString } from '@pptx-studio/xml';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import spacing from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 import { RenderDomError } from '../errors.js';
 import { createNode } from '../mount.js';
 
@@ -44,6 +52,8 @@ function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
     strike: undefined,
     caps: undefined,
     baseline: 0,
+    lang: undefined,
+    altLang: undefined,
     ...over,
   };
 }
@@ -61,6 +71,7 @@ function paragraph(
     lineSpacing: { kind: 'percent', value: 100000 },
     spaceBefore: { kind: 'points', value: 0 },
     spaceAfter: { kind: 'points', value: 0 },
+    tailoring: {},
     segments: [{ runs, mark: runs.at(-1) ?? run('') }],
     bullet: null,
     ...over,
@@ -89,11 +100,77 @@ function entry(block: TextBlock, over: Partial<LayerBlock> = {}): LayerBlock {
   return { block, leftPt: 120, topPt: 120, widthPt: 600, heightPt: 240, cNvPrId: 7, ...over };
 }
 
-/** What a shape's first line draws, in order: every child but the empty box that holds its baseline. */
-const drawnIn = (shape: Element | null): HTMLElement[] =>
-  ([...(shape?.children[0]?.children ?? [])] as HTMLElement[]).filter(
-    ({ textContent }) => textContent !== '',
-  );
+/** The elements that hold a line's text, in the order they are drawn. */
+const textIn = (line: Element | null | undefined): HTMLElement[] =>
+  [...(line?.querySelectorAll('span') ?? [])].filter(({ textContent }) => textContent !== '');
+/** The same of a shape's first line. */
+const drawnIn = (shape: Element | null): HTMLElement[] => textIn(shape?.children[0]);
+
+/**
+ * Where a browser's pen is before or after an element's text, in CSS pixels from a corner.
+ *
+ * An empty inline block stands on the baseline and takes no room, so putting one there moves nothing.
+ */
+function penOf(
+  el: HTMLElement | undefined,
+  corner: { left: number; top: number },
+  place: 'prepend' | 'append' = 'prepend',
+): { x: number; y: number } {
+  const marker = document.createElement('span');
+  marker.style.display = 'inline-block';
+  el?.[place](marker);
+  const { left, bottom } = marker.getBoundingClientRect();
+  marker.remove();
+  return { x: left - corner.left, y: bottom - corner.top };
+}
+
+/** Chromium lays text out in sixty-fourths of a pixel, and a line has a place for each piece. */
+const PEN_DRIFT_PT = 1 / 24;
+
+/** A block mounted at its host's corner and left unturned, so its own points are pixels there. */
+function unturned(block: TextBlock, page = host()): { shape: HTMLElement; corner: DOMRect } {
+  const layer = mountTextLayer(page, [entry(block, { leftPt: 0, topPt: 0 })], {
+    widthPt: 960,
+    heightPt: 540,
+  });
+  const shape = layer.element(7);
+  if (shape === null) throw new Error('the block has no line');
+  shape.style.transform = 'none';
+  return { shape, corner: shape.getBoundingClientRect() };
+}
+
+/** How far from its place in the layout a browser starts each piece or upright glyph, and ends it. */
+function driftsOf(block: TextBlock, page?: HTMLElement): { text: string; drift: number }[] {
+  const { shape, corner } = unturned(block, page);
+  return block.lines.flatMap((line, index) => {
+    const drawn = textIn(shape.children[index]);
+    const wanted = [line.bullet, line.pieces].flatMap((pieces) => [
+      ...pieces.flatMap(({ upright }) =>
+        upright.map((glyph) => ({
+          text: glyph.text,
+          from: line.leftPt + glyph.alongPt,
+          to: null,
+          y: line.topPt + glyph.acrossPt,
+        })),
+      ),
+      ...pieces
+        .filter(({ upright }) => upright.length === 0)
+        .map(({ text, leftPt, widthPt, risePt }) => ({
+          text,
+          from: line.leftPt + leftPt,
+          to: line.leftPt + leftPt + widthPt,
+          y: line.baselinePt - risePt,
+        })),
+    ]);
+    expect(drawn.map(({ textContent }) => textContent)).toEqual(wanted.map(({ text }) => text));
+    return wanted.map(({ text, from, to, y }, at) => {
+      const start = penOf(drawn[at], corner);
+      const end = penOf(drawn[at], corner, 'append');
+      const off = [start.x - from, start.y - y, to === null ? 0 : end.x - to];
+      return { text, drift: Math.max(...off.map(Math.abs)) };
+    });
+  });
+}
 
 const hosts: HTMLElement[] = [];
 
@@ -211,43 +288,37 @@ describe('mountTextLayer', () => {
     ).toThrow(RenderDomError);
   });
 
-  it('draws a rule as its own element, not as text-decoration', () => {
+  it('draws a rule as the SVG does, not as text-decoration', () => {
     // Chromium's own `text-decoration` is 0 of 16 against PowerPoint on both
     // the offset and the thickness, so the rule is geometry.
-    const block = laid([paragraph([run('Alpha', { underline: 'sng' })])]);
+    const block = laid([
+      paragraph([run('Alpha', { underline: 'sng' })]),
+      paragraph([run('bravo'), run('charlie', { underline: 'sng' })]),
+    ]);
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const line = layer.element(7)?.firstElementChild as HTMLElement;
-    const rule = line.lastElementChild as HTMLElement;
-    expect(rule.tagName).toBe('DIV');
-    expect(line.style.textDecoration).toBe('');
-    expect(Number.parseFloat(rule.style.height)).toBeCloseTo(0.075 * 32, 3);
+    const shape = layer.element(7) as HTMLElement;
+    const corner = shape.getBoundingClientRect();
+    block.lines.forEach((line, index) => {
+      const el = shape.children[index] as HTMLElement;
+      expect(el.style.textDecoration).toBe('');
+      const drawn = [...el.querySelectorAll('rect')].map((rect) => rect.getBoundingClientRect());
+      const [rule] = line.rules;
+      expect(drawn.map(({ left, top }) => [left - corner.left, top - corner.top])).toEqual([
+        [
+          expect.closeTo(line.leftPt + (rule?.leftPt ?? NaN), 1),
+          expect.closeTo(line.baselinePt + (rule?.topPt ?? NaN), 1),
+        ],
+      ]);
+      expect(drawn.map(({ width, height }) => [width, height])).toEqual([
+        [expect.closeTo(rule?.widthPt ?? NaN, 1), expect.closeTo(0.075 * 32, 2)],
+      ]);
+    });
   });
 });
 
 /* -------------------------------------------------------------------------- */
 /* the sub-phase's own verification                                            */
 /* -------------------------------------------------------------------------- */
-
-/**
- * Where the browser actually put a line's baseline, in CSS pixels.
- *
- * A zero-height inline block sits with its bottom margin edge on the baseline
- * and adds no advance, so appending one reads the baseline back without moving
- * anything.
- */
-function browserBaseline(line: HTMLElement): number {
-  const marker = document.createElement('span');
-  marker.style.display = 'inline-block';
-  marker.style.width = '0';
-  marker.style.height = '0';
-  line.appendChild(marker);
-  const top = marker.getBoundingClientRect().top - line.getBoundingClientRect().top;
-  marker.remove();
-  return top;
-}
-
-/** How far the HTML layer's baseline may sit from the layout's: Chromium lays out in 64ths of a pixel. */
-const BASELINE_DRIFT_PT = 1 / 32;
 
 describe('the two renderers agree on line boxes', () => {
   const cases: readonly { name: string; paragraphs: readonly ResolvedParagraph[] }[] = [
@@ -308,12 +379,8 @@ describe('the two renderers agree on line boxes', () => {
     const texts = [...svg.querySelectorAll('text')];
     expect(texts.length).toBe(block.lines.length);
 
-    const layer = mountTextLayer(host(), [entry(block, { leftPt: 0, topPt: 0 })], {
-      widthPt: 960,
-      heightPt: 540,
-    });
-    const shape = layer.element(7);
-    const lines = [...(shape?.children ?? [])] as HTMLElement[];
+    const { shape, corner } = unturned(block);
+    const lines = [...shape.children];
     expect(lines.length).toBe(block.lines.length);
 
     block.lines.forEach((line, index) => {
@@ -326,19 +393,192 @@ describe('the two renderers agree on line boxes', () => {
         line.leftPt,
         3,
       );
-      const html = lines[index];
-      expect(html, `html line ${String(index)}`).toBeDefined();
-      const top =
-        (html?.getBoundingClientRect().top ?? 0) - (shape?.getBoundingClientRect().top ?? 0);
+      const html = lines[index]!;
+      const top = html.getBoundingClientRect().top - corner.top;
       expect(top, `html top ${String(index)}`).toBeCloseTo(line.topPt, 1);
-      const drift = Math.abs(browserBaseline(html as HTMLElement) + top - line.baselinePt);
-      expect(drift, `html baseline ${String(index)}`).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
+      const drift = penOf(textIn(html)[0], corner).y - line.baselinePt;
+      expect(Math.abs(drift), `html baseline ${String(index)}`).toBeLessThanOrEqual(PEN_DRIFT_PT);
     });
   });
 });
 
-describe('a bullet in the HTML layer', () => {
-  it.each([800, 1800, 6000])("sits on its line's baseline at %d hundredths of a point", (sz) => {
+/* -------------------------------------------------------------------------- */
+/* the browser's own pen                                                      */
+/* -------------------------------------------------------------------------- */
+
+const NS =
+  'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+  'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const TREE =
+  '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
+const ACCENTS = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
+const LINKS = [...ACCENTS, 'hlink', 'folHlink'];
+const FONT = '<a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/>';
+
+/** What a slide with nothing of its own inherits from. */
+const master: Sheet = {
+  ...parseSheet(
+    parseXmlString(
+      `<p:sldMaster ${NS}><p:cSld>${TREE}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" ` +
+        `${LINKS.map((slot) => `${slot}="${slot}"`).join(' ')}/></p:sldMaster>`,
+    ).root,
+    '/ppt/slideMasters/slideMaster1.xml',
+  ),
+  parent: null,
+  theme: parseTheme(
+    parseXmlString(
+      `<a:theme ${NS} name="T"><a:themeElements><a:clrScheme name="T">` +
+        ['dk1', 'lt1', 'dk2', 'lt2', ...LINKS]
+          .map((slot) => `<a:${slot}><a:srgbClr val="000000"/></a:${slot}>`)
+          .join('') +
+        `</a:clrScheme><a:fontScheme name="T"><a:majorFont>${FONT}</a:majorFont><a:minorFont>${FONT}</a:minorFont>` +
+        '</a:fontScheme><a:fmtScheme name="T"><a:fillStyleLst/><a:lnStyleLst/><a:effectStyleLst/>' +
+        '<a:bgFillStyleLst/></a:fmtScheme></a:themeElements></a:theme>',
+    ).root,
+    '/ppt/theme/theme1.xml',
+  ),
+};
+
+/** The block of a text box 200 points wide unless said, set in the browser's own faces. */
+function blockOf(paragraphs: string, attrs = '', width = 200): TextBlock {
+  const slide = parseXmlString(
+    `<p:sld ${NS}><p:cSld>${TREE}<p:sp><p:nvSpPr><p:cNvPr id="2" name=""/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+      `<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${String(width * EMU_PER_POINT)}" cy="${String(500 * EMU_PER_POINT)}"/></a:xfrm>` +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
+      `<p:txBody><a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" ${attrs}/><a:lstStyle/>${paragraphs}</p:txBody>` +
+      '</p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>',
+  );
+  const sheet = {
+    ...parseSheet(slide.root, '/ppt/slides/slide1.xml'),
+    parent: master,
+    theme: null,
+  };
+  const block = textBlockOf(layoutSheet(sheet)[0] as Placed, engine);
+  if (block === null) throw new Error('the body has no text');
+  return block;
+}
+const engine = createTextEngine();
+
+describe('a line as a browser draws it', () => {
+  it('has every piece of the bodies of T15 where the layout set it', () => {
+    const page = host();
+    const drifts = spacing.bodies.flatMap(({ id, xml, attrs, width }) =>
+      driftsOf(blockOf(xml, attrs, width), page).map((piece) => ({ id, ...piece })),
+    );
+    expect(drifts.length).toBeGreaterThan(900);
+    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* one picture                                                                */
+/* -------------------------------------------------------------------------- */
+
+const PICTURE = { width: 600, height: 550 };
+const SVG_XMLNS = 'xmlns="http://www.w3.org/2000/svg"';
+
+/** What a browser paints for some markup that stands 60 pixels in and 20 down, on white. */
+async function pictureOf(markup: string): Promise<ImageData> {
+  const { width, height } = PICTURE;
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(
+    `<svg ${SVG_XMLNS} width="${String(width)}" height="${String(height)}">${markup}</svg>`,
+  )}`;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  Object.assign(canvas, PICTURE);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (context === null) throw new Error('no 2d context');
+  context.fillStyle = '#FFFFFF';
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, 0, 0);
+  return context.getImageData(0, 0, width, height);
+}
+
+/** How many pixels of either picture have nothing like them within a pixel in the other. */
+function unlike({ data: a }: ImageData, { data: b }: ImageData): number {
+  const apart = (one: Uint8ClampedArray, i: number, two: Uint8ClampedArray, j: number): number =>
+    Math.max(...[0, 1, 2].map((c) => Math.abs((one[i + c] ?? 255) - (two[j + c] ?? 255))));
+  const steps = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => 4 * (dy * PICTURE.width + dx)));
+  let count = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue;
+    const alone = (one: Uint8ClampedArray, two: Uint8ClampedArray): boolean =>
+      steps.every((step) => apart(one, i, two, i + step) > 96);
+    if (alone(a, b) || alone(b, a)) count += 1;
+  }
+  return count;
+}
+
+/** The unlike pixels of one block drawn by both renderers, and how many the SVG inks at all. */
+async function picturesOf(
+  block: TextBlock,
+  widthPt: number,
+): Promise<[off: number, inked: number]> {
+  const layer = mountTextLayer(
+    host(),
+    [entry(block, { leftPt: 60, topPt: 20, widthPt, heightPt: 500 })],
+    {
+      widthPt: PICTURE.width,
+      heightPt: PICTURE.height,
+    },
+  );
+  const xml = new XMLSerializer();
+  const [group] = textNodes(block, {
+    x: 60 * EMU_PER_POINT,
+    y: 20 * EMU_PER_POINT,
+    cx: widthPt * EMU_PER_POINT,
+    cy: 500 * EMU_PER_POINT,
+  });
+  const [svg, html] = await Promise.all([
+    pictureOf(
+      `<g transform="scale(${String(1 / EMU_PER_POINT)})">${xml.serializeToString(createNode(document, group!))}</g>`,
+    ),
+    pictureOf(
+      `<foreignObject width="100%" height="100%">${xml.serializeToString(layer.root)}</foreignObject>`,
+    ),
+  ]);
+  let inked = 0;
+  for (let i = 0; i < svg.data.length; i += 4) if ((svg.data[i + 2] ?? 0) < 200) inked += 1;
+  return [unlike(svg, html), inked];
+}
+
+describe('one picture from either renderer', () => {
+  it.each(['lit', 'ruled'])('of each %s body of T15', async (kind) => {
+    const bodies = spacing.bodies.filter(({ asks }) => asks === kind);
+    expect(bodies.length).toBeGreaterThan(20);
+    for (const { id, xml, attrs, width } of bodies) {
+      const [off, inked] = await picturesOf(blockOf(xml, attrs, width), width);
+      expect(inked, id).toBeGreaterThan(100);
+      expect(off, id).toBeLessThan(5);
+    }
+  });
+
+  it.each([
+    ...['sng', 'dbl', 'heavy', 'dotted', 'dottedHeavy', 'dash', 'dashHeavy', 'dashLong'],
+    ...['dashLongHeavy', 'dotDash', 'dotDashHeavy', 'dotDotDash', 'dotDotDashHeavy'],
+    ...['wavy', 'wavyHeavy', 'wavyDbl'],
+  ])('of u="%s"', async (underline) => {
+    const xml = `<a:p><a:r><a:rPr lang="en-US" sz="4800" u="${underline}"/><a:t>Alpha</a:t></a:r></a:p>`;
+    const [off, inked] = await picturesOf(blockOf(xml), 200);
+    expect(inked).toBeGreaterThan(100);
+    expect(off).toBeLessThan(5);
+  });
+});
+
+describe('a face taller than its line', () => {
+  it.each([1, 20, 40])('moves no baseline, at %d%% of a line', (pct) => {
+    const lineSpacing = { kind: 'percent', value: pct * 1000 } as const;
+    const block = laid([
+      paragraph([run('Alpha', { font: { family: 'Courier New', sz: 6000 } }), run('bravo')], {
+        lineSpacing,
+      }),
+      paragraph([run('Alpha')], { lineSpacing }),
+    ]);
+    expect(driftsOf(block).filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+  });
+
+  it.each([800, 1800, 6000, 12800])('nor does a bullet, at %d hundredths of a point', (sz) => {
     const block = laid([
       paragraph([run('Alpha', { font: { family: 'Georgia', sz: 3600 } })], {
         marginLeft: 36,
@@ -353,16 +593,34 @@ describe('a bullet in the HTML layer', () => {
         },
       }),
     ]);
-    const layer = mountTextLayer(host(), [entry(block, { leftPt: 0, topPt: 0 })], {
-      widthPt: 960,
-      heightPt: 540,
-    });
-    const shape = layer.element(7) as HTMLElement;
-    const bullet = drawnIn(shape)[0] as HTMLElement;
-    expect(bullet.textContent).toBe('•');
-    const top = bullet.getBoundingClientRect().top - shape.getBoundingClientRect().top;
-    const drift = browserBaseline(bullet) + top - (block.lines[0]?.baselinePt ?? 0);
-    expect(Math.abs(drift)).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
+    const drifts = driftsOf(block);
+    // It takes no room from the text: each starts where the layout starts it.
+    expect(drifts.map(({ text }) => text)).toEqual(['•', 'Alpha']);
+    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+  });
+});
+
+describe("a page's own text", () => {
+  const PAGE =
+    'font: italic 900 40px/3 serif; letter-spacing: 7px; word-spacing: 11px; text-align: right;' +
+    'text-indent: 30px; text-transform: uppercase; direction: rtl; font-variant: small-caps';
+
+  it.each(['font-size: 4px', 'font-size: 96px', PAGE])('moves nothing, set in %s', (css) => {
+    const block = laid([paragraph([run('Alpha bravo', { font: { family: 'Arial', sz: 500 } })])]);
+    const page = host();
+    page.style.cssText += css;
+    expect(driftsOf(block, page)).toEqual([
+      { text: 'Alpha bravo', drift: expect.closeTo(0, 1) as number },
+    ]);
+  });
+
+  it('still colours text that names no colour, and hides what the page hides', () => {
+    const page = host();
+    page.style.color = 'rgb(1, 2, 3)';
+    page.style.visibility = 'hidden';
+    const { shape } = unturned(laid([paragraph([run('Alpha')])]), page);
+    const drawn = getComputedStyle(drawnIn(shape)[0] as Element);
+    expect([drawn.color, drawn.visibility]).toEqual(['rgb(1, 2, 3)', 'hidden']);
   });
 });
 
@@ -393,20 +651,9 @@ describe('an eaVert frame, in the HTML layer', () => {
     const line = block.lines[0]!;
     const pieces = [...line.bullet, ...line.pieces];
     expect(new Set(pieces.map(({ risePt }) => Math.round(risePt))).size).toBe(2);
-    const layer = mountTextLayer(host(), [entry(block, { leftPt: 0, topPt: 0 })], {
-      widthPt: 960,
-      heightPt: 540,
-    });
-    const shape = layer.element(7) as HTMLElement;
-    shape.style.transform = 'none';
-    const drawn = drawnIn(shape);
-    expect(drawn).toHaveLength(pieces.length);
-    pieces.forEach((piece, index) => {
-      const el = drawn[index] as HTMLElement;
-      const top = el.getBoundingClientRect().top - shape.getBoundingClientRect().top;
-      const drift = browserBaseline(el) + top - (line.baselinePt - piece.risePt);
-      expect(Math.abs(drift), piece.text).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
-    });
+    const drifts = driftsOf(block);
+    expect(drifts.map(({ text }) => text)).toEqual(['•', 'Alpha']);
+    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
   });
 
   function upright(vertical: ResolvedFrame['vertical']): TextBlock {
@@ -417,41 +664,21 @@ describe('an eaVert frame, in the HTML layer', () => {
     });
   }
 
-  it('draws one element per glyph, not one per piece', () => {
-    const block = upright('eaVert');
-    const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const drawn = drawnIn(layer.element(7));
-    expect(drawn.map((el) => el.textContent)).toStrictEqual([...CJK]);
-    // Unturned, each has its own baseline one size below its top, which is what it turns about.
-    for (const el of drawn) {
-      el.style.transform = 'none';
-      expect(Math.abs(browserBaseline(el) - 32)).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
-    }
+  it('draws one element per glyph, not one per piece, each from its own pen', () => {
+    const drifts = driftsOf(upright('eaVert'));
+    expect(drifts.map(({ text }) => text)).toStrictEqual([...CJK]);
+    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
   });
 
   it('turns each glyph a quarter back out of the line', () => {
-    const layer = mountTextLayer(host(), [entry(upright('eaVert'))], {
-      widthPt: 960,
-      heightPt: 540,
-    });
-    const glyphs = drawnIn(layer.element(7));
-    expect(glyphs).toHaveLength([...CJK].length);
-    for (const glyph of glyphs) expect(glyph.style.transform).toBe('rotate(-90deg)');
-  });
-
-  it('puts each glyph pen where the SVG emitter puts it', () => {
-    const block = upright('eaVert');
-    const glyphs = block.lines[0]?.pieces[0]?.upright ?? [];
-    expect(glyphs.length).toBe([...CJK].length);
-    const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const elements = drawnIn(layer.element(7));
-    glyphs.forEach((glyph, index) => {
-      const el = elements[index];
-      const size = (block.lines[0]?.pieces[0]?.font.sz ?? 0) / 100;
-      expect(el?.style.left).toBe(`${String(Math.round(glyph.alongPt * 1000) / 1000)}px`);
-      expect(el?.style.top).toBe(`${String(Math.round((glyph.acrossPt - size) * 1000) / 1000)}px`);
-      expect(el?.style.transformOrigin).toBe(`0px ${String(size)}px`);
-    });
+    const { shape } = unturned(upright('eaVert'));
+    for (const glyph of drawnIn(shape)) {
+      // Drawn upwards from its pen: as tall as its advance, and to the left of it.
+      const { width, height } = glyph.getBoundingClientRect();
+      expect(height).toBeCloseTo(32, 0);
+      expect(width).toBeGreaterThan(0);
+      expect(glyph.parentElement?.style.transform).toBe('rotate(-90deg)');
+    }
   });
 
   it('leaves a vert frame flowing, one element per piece', () => {
@@ -474,31 +701,9 @@ describe('a WordArt column, in the HTML layer', () => {
     });
   }
 
-  it('draws one element per glyph in both WordArt directions', () => {
-    for (const vertical of ['wordArtVert', 'wordArtVertRtl'] as const) {
-      const layer = mountTextLayer(host(), [entry(stacked(vertical))], {
-        widthPt: 960,
-        heightPt: 540,
-      });
-      expect(
-        drawnIn(layer.element(7)).map((el) => el.textContent),
-        vertical,
-      ).toStrictEqual([...LATIN]);
-    }
-  });
-
-  it('puts each stacked glyph pen where the SVG emitter puts it', () => {
-    const block = stacked('wordArtVert');
-    const glyphs = block.lines[0]?.pieces[0]?.upright ?? [];
-    expect(glyphs.length).toBe([...LATIN].length);
-    const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const elements = drawnIn(layer.element(7));
-    glyphs.forEach((glyph, index) => {
-      const el = elements[index];
-      const size = (block.lines[0]?.pieces[0]?.font.sz ?? 0) / 100;
-      expect(el?.style.transform).toBe('rotate(-90deg)');
-      expect(el?.style.left).toBe(`${String(Math.round(glyph.alongPt * 1000) / 1000)}px`);
-      expect(el?.style.top).toBe(`${String(Math.round((glyph.acrossPt - size) * 1000) / 1000)}px`);
-    });
+  it.each(['wordArtVert', 'wordArtVertRtl'] as const)('stacks %s glyph by glyph', (vertical) => {
+    const drifts = driftsOf(stacked(vertical));
+    expect(drifts.map(({ text }) => text)).toStrictEqual([...LATIN]);
+    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
   });
 });

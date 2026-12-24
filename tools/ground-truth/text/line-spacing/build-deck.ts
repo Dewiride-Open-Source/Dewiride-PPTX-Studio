@@ -14,11 +14,11 @@ import {
   BODIES,
   bodyShape,
   FACES,
-  JUSTIFIED,
-  justifiedShape,
   OUTER,
   outerShape,
+  OWN_RULES,
   PROBES,
+  SHAPED,
   slideShapes,
   STACKS,
   stackShape,
@@ -37,8 +37,9 @@ const decks = [
   ...FACES.map((face) => ({ id: face.toLowerCase().replaceAll(' ', '-'), slides: of(face) })),
   { id: 'outer', slides: OUTER.map((probe) => [outerShape(probe)]) },
   { id: 'stacks', slides: STACKS.map((probe) => [stackShape(probe)]) },
-  { id: 'justified', slides: JUSTIFIED.map((probe) => [justifiedShape(probe)]) },
+  { id: 'rules', slides: OWN_RULES.map((probe) => [bodyShape(probe)]) },
   { id: 'bodies', slides: BODIES.map((probe) => [bodyShape(probe)]) },
+  { id: 'shaped', slides: SHAPED.map((probe) => [bodyShape(probe)]) },
 ];
 for (const { id, slides } of decks) {
   writeFileSync(
@@ -57,5 +58,5 @@ writeFileSync(
   join(dir, 'spacing-inputs.json'),
   JSON.stringify({ decks: decks.map(({ id }) => ({ id })) }, null, 2),
 );
-const probes = PROBES.length + OUTER.length + STACKS.length + JUSTIFIED.length + BODIES.length;
+const probes = [PROBES, OUTER, STACKS, BODIES, SHAPED].reduce((sum, { length }) => sum + length, 0);
 console.log(`${String(probes)} probes in ${String(decks.length)} decks`);

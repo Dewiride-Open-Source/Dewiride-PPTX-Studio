@@ -4,16 +4,20 @@
  * Selection, an IME, bidi and a screen reader all work on it. ADR 0034.
  */
 
-import type {
-  PieceRule,
-  TextBlock,
-  TextLine,
-  TextPiece,
-  UprightGlyph,
+import {
+  element,
+  highlightNodes,
+  ruleNodes,
+  type SvgElement,
+  type TextBlock,
+  type TextLine,
+  type TextPiece,
+  type UprightGlyph,
 } from '@pptx-studio/render-svg';
 import { toCss, type Rgba } from '@pptx-studio/paint';
 
 import { RenderDomError } from '../errors.js';
+import { createNode } from '../mount.js';
 
 /** A slide's size in points, which is what a block's coordinates are in. */
 export interface LayerSize {
@@ -51,9 +55,8 @@ export interface MountedTextLayer {
   unmount(): void;
 }
 
+/** Rounded to three decimals, as `render-svg` rounds every number it writes. */
 function px(value: number): string {
-  // Three decimals of a point is about a nanometre, and matches `render-svg`'s
-  // own rounding, so the two layers round identically.
   return `${String(Math.round(value * 1000) / 1000)}px`;
 }
 
@@ -62,42 +65,30 @@ function css(color: Rgba | null): string {
   return color === null ? 'inherit' : toCss(color);
 }
 
-/** The dash pattern a rule is painted with, in multiples of its thickness. */
-const DASHES: Readonly<Record<string, readonly number[]>> = {
-  dotted: [1, 2],
-  dashed: [4, 3],
-  longDashed: [8, 3],
-  dotDash: [4, 3, 1, 3],
-  dotDotDash: [1, 3, 1, 3, 4, 3],
-};
-
-function ruleElement(
+/**
+ * What the SVG paints behind or over a line's text, as the same nodes in the same places.
+ *
+ * The nodes are in the block's coordinates, so their `<svg>` starts where the block does.
+ */
+function paintElement(
   document: Document,
-  rule: PieceRule,
-  x: number,
-  baseline: number,
-  color: string,
-): HTMLElement {
-  const el = document.createElement('div');
-  const style = el.style;
+  nodes: readonly SvgElement[],
+  line: TextLine,
+): HTMLElement | SVGElement {
+  const el = createNode(
+    document,
+    element('svg', { 'aria-hidden': 'true', width: 1, height: 1 }, nodes),
+  ) as SVGElement;
+  const { style } = el;
   style.position = 'absolute';
-  style.left = px(x + rule.leftPt);
-  style.top = px(baseline + rule.topPt);
-  style.width = px(rule.widthPt);
-  style.height = px(rule.thickness);
-  const dash = DASHES[rule.pattern];
-  if (dash === undefined) {
-    style.background = color;
-    return el;
-  }
-  // A dashed rule as a repeating gradient, so it stays one element and scales
-  // with the layer instead of being redrawn.
-  const on = (dash[0] ?? 1) * rule.thickness;
-  const off = (dash[1] ?? 1) * rule.thickness;
-  style.background = `repeating-linear-gradient(to right, ${color} 0 ${px(on)}, transparent ${px(on)} ${px(on + off)})`;
+  style.left = px(-line.leftPt);
+  style.top = px(-line.topPt);
+  style.overflow = 'visible';
+  style.pointerEvents = 'none';
   return el;
 }
 
+/** A piece's text and how it looks, wherever it goes. */
 function pieceElement(document: Document, piece: TextPiece): HTMLElement {
   const el = document.createElement('span');
   const style = el.style;
@@ -105,56 +96,80 @@ function pieceElement(document: Document, piece: TextPiece): HTMLElement {
   style.fontSize = px(piece.font.sz / 100);
   if (piece.font.bold === true) style.fontWeight = 'bold';
   if (piece.font.italic === true) style.fontStyle = 'italic';
-  if (piece.font.spc !== undefined && piece.font.spc !== 0) {
-    style.letterSpacing = px(piece.font.spc / 100);
-  }
+  if (!piece.kerned) style.fontKerning = 'none';
+  if (piece.letterSpacingPt !== 0) style.letterSpacing = px(piece.letterSpacingPt);
+  if (piece.wordSpacingPt !== 0) style.wordSpacing = px(piece.wordSpacingPt);
   style.color = css(piece.color);
-  if (piece.highlight !== null) style.background = css(piece.highlight);
-  if (piece.risePt !== 0) {
-    style.position = 'relative';
-    style.top = px(-piece.risePt);
-  }
   el.textContent = piece.text;
   return el;
 }
 
-/**
- * An empty box as tall as a line, which holds the baseline where the layout put it.
- *
- * Beside it everything has `line-height: 0`, so no font's own box, which a browser rounds to whole
- * pixels, moves the line. ADR 0067.
- */
-function strutElement(document: Document, heightPt: number, dropPt: number): HTMLElement {
-  const el = document.createElement('span');
-  const style = el.style;
-  style.display = 'inline-block';
-  style.width = '0';
-  style.height = px(heightPt);
-  style.verticalAlign = px(dropPt - heightPt);
-  return el;
+/** A baseline in a line: where it starts along it, and how far it lies below the line's top. */
+interface Baseline {
+  readonly leftPt: number;
+  readonly dropPt: number;
+  /** From the baseline to the line's bottom, which a selection covers with the rest. */
+  readonly belowPt: number;
 }
 
 /**
- * One glyph stood upright inside a turned line, placed from its own pen.
+ * Inline elements on one baseline, whatever faces they are in. Its transforms turn about the pen.
  *
- * Laid out with its baseline `sizePt` below its top, then turned a quarter back about that point.
+ * An empty box holds the baseline down, taller than any glyph beside it. Those have `line-height: 0`,
+ * so no face's own box, which a browser rounds to whole pixels, moves it. ADR 0067.
  */
-function uprightElement(document: Document, piece: TextPiece, glyph: UprightGlyph): HTMLElement {
-  const el = pieceElement(document, piece);
-  const style = el.style;
-  const sizePt = piece.font.sz / 100;
+function baselineElement(
+  document: Document,
+  inlines: readonly HTMLElement[],
+  pieces: readonly TextPiece[],
+  { leftPt, dropPt, belowPt }: Baseline,
+): HTMLElement {
+  const reachPt = Math.max(dropPt, ...pieces.map(({ font }) => font.sz / 100));
+  const strut = document.createElement('span');
+  strut.style.display = 'inline-block';
+  strut.style.height = px(reachPt + belowPt);
+  strut.style.verticalAlign = px(-belowPt);
+  const el = document.createElement('div');
+  const { style } = el;
   style.position = 'absolute';
-  style.left = px(glyph.alongPt - piece.risePt);
-  style.top = px(glyph.acrossPt - sizePt);
-  style.transformOrigin = `0 ${px(sizePt)}`;
-  style.transform = 'rotate(-90deg)';
-  el.textContent = glyph.text;
-  el.prepend(strutElement(document, sizePt, sizePt));
+  style.left = px(leftPt);
+  style.top = px(dropPt - reachPt);
+  style.transformOrigin = `0 ${px(reachPt)}`;
+  el.append(strut, ...inlines);
+  return el;
+}
+
+/** Pieces beside each other, from where the first of them starts. */
+function flowElements(document: Document, pieces: readonly TextPiece[]): readonly HTMLElement[] {
+  let penPt = pieces[0]?.leftPt ?? 0;
+  return pieces.map((piece) => {
+    const el = pieceElement(document, piece);
+    const { style } = el;
+    // A piece moves the pen only where it does not start where the last one ended.
+    const gap = px(piece.leftPt - penPt);
+    if (gap !== '0px') style.marginLeft = gap;
+    if (piece.risePt !== 0) {
+      style.position = 'relative';
+      style.top = px(-piece.risePt);
+    }
+    penPt = piece.leftPt + piece.widthPt;
+    return el;
+  });
+}
+
+/** One glyph stood upright inside a turned line, a quarter back from it. */
+function uprightElement(document: Document, piece: TextPiece, glyph: UprightGlyph): HTMLElement {
+  const inline = pieceElement(document, piece);
+  inline.textContent = glyph.text;
+  const pen = { leftPt: glyph.alongPt, dropPt: glyph.acrossPt, belowPt: 0 };
+  const el = baselineElement(document, [inline], [piece], pen);
+  el.style.transform = 'rotate(-90deg)';
   return el;
 }
 
 function lineElement(document: Document, line: TextLine): HTMLElement {
-  const baseline = line.baselinePt - line.topPt;
+  const dropPt = line.baselinePt - line.topPt;
+  const belowPt = line.heightPt - dropPt;
   const el = document.createElement('div');
   const style = el.style;
   style.position = 'absolute';
@@ -162,34 +177,24 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
   style.top = px(line.topPt);
   style.width = px(line.widthPt);
   style.height = px(line.heightPt);
-  style.lineHeight = '0';
-  style.fontSize = '0';
-  style.whiteSpace = 'pre';
-  if (line.wordSpacingPt !== 0) style.wordSpacing = px(line.wordSpacingPt);
-  el.appendChild(strutElement(document, line.heightPt, baseline));
-
-  for (const piece of [...line.bullet, ...line.pieces]) {
-    if (piece.upright.length > 0) {
-      for (const glyph of piece.upright) el.appendChild(uprightElement(document, piece, glyph));
-      continue;
-    }
-    const run = pieceElement(document, piece);
-    // A bullet is placed from the line's left edge, outside the flow the line's pieces share.
-    if (line.bullet.includes(piece)) {
-      run.style.position = 'absolute';
-      run.style.left = px(piece.leftPt);
-      run.style.top = px(-piece.risePt);
-      run.prepend(strutElement(document, line.heightPt, baseline));
-    }
-    el.appendChild(run);
+  if (line.highlights.length > 0) {
+    // Behind the text, and still over whatever the layer covers.
+    style.isolation = 'isolate';
+    const behind = paintElement(document, highlightNodes(line), line);
+    behind.style.zIndex = '-1';
+    el.appendChild(behind);
   }
-
-  for (const piece of line.pieces) {
-    const color = css(piece.color);
-    for (const rule of piece.rules) {
-      el.appendChild(ruleElement(document, rule, piece.leftPt, baseline - piece.risePt, color));
+  for (const pieces of [line.bullet, line.pieces]) {
+    for (const piece of pieces) {
+      el.append(...piece.upright.map((glyph) => uprightElement(document, piece, glyph)));
     }
+    const flowing = pieces.filter(({ upright }) => upright.length === 0);
+    const [first] = flowing;
+    if (first === undefined) continue;
+    const baseline = { leftPt: first.leftPt, dropPt, belowPt };
+    el.appendChild(baselineElement(document, flowElements(document, flowing), flowing, baseline));
   }
+  if (line.rules.length > 0) el.appendChild(paintElement(document, ruleNodes(line), line));
   return el;
 }
 
@@ -212,12 +217,10 @@ function blockElement(document: Document, entry: LayerBlock): HTMLElement {
 }
 
 /**
- * Mount a text layer into a host, over a slide of `size` points.
+ * Mount a text layer into a host, over a slide of `size` points. The host is emptied first.
  *
- * The host is emptied first. The layer is sized in points and scaled with one
- * transform, which is the plan's rule: font metrics are not linear in point
- * size, so a renderer that re-laid out per zoom would change its line breaks as
- * the user zoomed.
+ * The layer is sized in points and scaled with one transform: font metrics are not linear in point
+ * size, so a layout per zoom would change its line breaks as the user zoomed.
  */
 export function mountTextLayer(
   host: Element,
@@ -235,6 +238,14 @@ export function mountTextLayer(
 
   const root = document.createElement('div');
   const style = root.style;
+  // Whatever else the page's own text inherits would move what the layout has set.
+  style.all = 'initial';
+  style.direction = 'ltr';
+  style.color = 'inherit';
+  style.visibility = 'inherit';
+  style.fontSize = '0';
+  style.lineHeight = '0';
+  style.whiteSpace = 'pre';
   style.position = 'absolute';
   style.left = '0';
   style.top = '0';

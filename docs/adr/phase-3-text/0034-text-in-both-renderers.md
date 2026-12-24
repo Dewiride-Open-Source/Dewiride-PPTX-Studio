@@ -390,3 +390,7 @@ two apart because every one of them ran on Latin text.
 11. **The HTML layer's baseline is within one CSS pixel and not exact**, because Chromium rounds a
     font's ascent before laying a line out. Whether a `transform` on each line could close it without
     a per-line DOM measurement is untried.
+
+> Question 11 is answered in [0067](./0067-every-baseline-follows-from-the-face.md): an empty box as tall as the line holds the baseline
+> where the layout put it, to a 64th of a pixel and with nothing measured. It was not within one
+> pixel before: small text sat up to 3 px too low.

@@ -1,8 +1,7 @@
 /**
  * A text body into everything a layout pass needs: every property of every run, answered.
  *
- * Nothing here measures or positions; `lines.ts` and `layout.ts` do. A shape's body and a table
- * cell's differ only in their `TextSource`.
+ * Nothing here measures or positions; `lines.ts` and `layout.ts` do.
  */
 
 import {
@@ -45,6 +44,7 @@ import {
   effectiveFontSize,
   numberParagraphs,
   storedScale,
+  type BreakTailoring,
   type DrawableBullet,
   type LineSpacing,
   type ResolvedBullet,
@@ -70,6 +70,9 @@ export interface ResolvedRun {
   readonly caps: Caps | undefined;
   /** `a:rPr/@baseline`, thousandths of a percent. */
   readonly baseline: number;
+  /** `@lang` and `@altLang`, each inherited on its own (T15). */
+  readonly lang: string | undefined;
+  readonly altLang: string | undefined;
 }
 
 /** What stands between two `a:br`, or between one and an end of the paragraph. */
@@ -90,6 +93,8 @@ export interface ResolvedParagraph {
   readonly lineSpacing: LineSpacing;
   readonly spaceBefore: LineSpacing;
   readonly spaceAfter: LineSpacing;
+  /** What the cascade says of where a line may end. */
+  readonly tailoring: BreakTailoring;
   /** At least one: an empty paragraph is one segment with no run. */
   readonly segments: readonly ResolvedSegment[];
   /** What is drawn in front of the first line, or null where the cascade names no bullet. */
@@ -122,7 +127,7 @@ export interface ResolvedText {
 }
 
 /** A body to resolve: whose cascade it reads, and the frame it is set in. */
-export interface TextSource {
+interface TextSource {
   readonly body: TextBody;
   readonly context: TextContext;
   readonly colors: ColorContext;
@@ -191,6 +196,8 @@ function runOf(
     strike: ask((props) => props.strike),
     caps: ask((props) => props.cap),
     baseline: ask((props) => props.baseline) ?? 0,
+    lang: ask((props) => props.lang),
+    altLang: ask((props) => props.altLang),
   };
 }
 
@@ -300,6 +307,10 @@ function paragraphOf(
       ask((props) => props.spcAft),
       NO_SPACING,
     ),
+    tailoring: {
+      latinLnBrk: ask((props) => props.latinLnBrk),
+      hangingPunct: ask((props) => props.hangingPunct),
+    },
     segments,
     bullet: drawn === null || drawn.kind === 'none' ? null : drawn,
   };
@@ -346,7 +357,7 @@ export function resolveText(placed: Placed, defaultTextStyle?: ListStyle): Resol
 }
 
 /** Any body's text, once its frame is known. */
-export function resolveSource(source: TextSource): ResolvedText {
+function resolveSource(source: TextSource): ResolvedText {
   const { body, frame } = source;
   const bullets = body.paragraphs.map((paragraph) => bulletSpecOf(source, paragraph));
   // Numbering is a property of a paragraph's place among those that hold something, so every

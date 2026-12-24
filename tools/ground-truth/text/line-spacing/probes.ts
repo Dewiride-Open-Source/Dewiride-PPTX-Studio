@@ -2,8 +2,8 @@
  * Experiment T15 - how tall a spaced block's last line is, and where every line's baseline sits.
  *
  * Each of `PROBES` is one face at one `a:lnSpc`: two lines in a text box anchored to the top, in
- * one anchored to the bottom, and in a table cell. `OUTER`, `STACKS`, `JUSTIFIED` and `BODIES` ask
- * what else moves a line. Lengths are multiples of the font size.
+ * one anchored to the bottom, and in a table cell. `OUTER`, `STACKS` and `BODIES` ask what else
+ * moves a line, and what is painted on it. `models.ts` holds the readings.
  */
 
 export const EMU_PER_POINT = 12700;
@@ -161,6 +161,17 @@ export const STACKS: readonly StackProbe[] = [
   stack('bare-after-runs', 'unstated', { items: [['A', 40], br(40), ['B', 30]] }, { items: [] }),
   stack('bare-after-mark', 'unstated', { items: [['A', 40]], end: 24 }, { items: [] }),
   stack('bare-after-break', 'unstated', { items: [['A', 40], br(24)] }, { items: [] }),
+  stack(
+    'bare-after-nothing',
+    'unstated',
+    {
+      items: [
+        ['A', 40],
+        ['', 10],
+      ],
+    },
+    { items: [] },
+  ),
   stack('before-falling', 'space', A, { items: [['B', 40], br(), ['C', 10]], before: FULL }, Z),
   stack('before-rising', 'space', A, { items: [['B', 10], br(), ['C', 40]], before: FULL }, Z),
   stack('after-falling', 'space', A, { items: [['B', 40], br(), ['C', 10]], after: FULL }, Z),
@@ -179,6 +190,7 @@ export const STACKS: readonly StackProbe[] = [
   stack('bullet-empty', 'marker', marked('bullet', [], 20), Z),
   stack('bullet-empty-bare', 'marker', marked('bullet', []), Z),
   stack('bullet-space', 'marker', marked('bullet', [[' ', 20]]), Z),
+  stack('bullet-nothing', 'marker', marked('bullet', [['', 20]], 20), Z),
   stack('bullet-break-text', 'marker', marked('bullet', [br(), ['A', 20]]), Z),
   stack('bullet-break', 'marker', marked('bullet', [br()], 20), Z),
   stack(
@@ -200,192 +212,6 @@ export const STACKS: readonly StackProbe[] = [
 /** Baseline to baseline, as a multiple of the size. */
 export const advanceOf = ({ size, spacing }: Probe): number =>
   'pct' in spacing ? (spacing.pct / 100) * NATURAL : spacing.pts / size;
-
-/* -------------------------------------------------------------------------- */
-/* the readings                                                               */
-/* -------------------------------------------------------------------------- */
-
-/** The last line's height for an advance and the face's natural descent. */
-export type LastLine = (advance: number, descent: number) => number;
-
-const trimmed = (cap: number, reach: (descent: number) => number): LastLine => {
-  return (advance, descent) => {
-    const fitted = 0.75 * advance + Math.min(descent, cap);
-    // A boundary the spacing lands on exactly belongs to the whole line.
-    return advance <= reach(descent) + 1e-9 ? Math.max(advance, fitted) : fitted;
-  };
-};
-
-/** Three quarters of the advance and the descent, which counts for a quarter of a line at most. */
-export const lastLine = trimmed(NATURAL / 4, (descent) => Math.max(NATURAL, 4 * descent));
-
-export const LAST_LINE_RIVALS: Readonly<Record<string, LastLine>> = {
-  'the whole advance': (advance) => advance,
-  'the whole descent': trimmed(Infinity, (descent) => Math.max(NATURAL, 4 * descent)),
-  'whole up to single spacing only': trimmed(NATURAL / 4, () => NATURAL),
-  "Arial's numbers for every face": (advance) =>
-    trimmed(NATURAL / 4, () => NATURAL)(advance, 0.227618991),
-};
-
-/** The baseline's depth below the top of its line, given the last line's height. */
-export type Baseline = (advance: number, descent: number, last: number, box: Box) => number;
-
-export const baseline: Baseline = (_, descent, last) => last - descent;
-
-export const BASELINE_RIVALS: Readonly<Record<string, Baseline>> = {
-  "the face's share of the advance": (advance, descent) => advance * (1 - descent / NATURAL),
-  'the natural descent above the next line': (advance, descent) => advance - descent,
-  'three quarters down': (advance) => 0.75 * advance,
-  'CSS half-leading': (advance, _, __, box) =>
-    (advance - box.ascent - box.descent) / 2 + box.ascent,
-};
-
-/** What the outer spacing adds: above the first line, below the last, and to the block's height. */
-export type Outer = (probe: OuterProbe) => { above: number; height: number; whole: boolean };
-
-export const outer: Outer = ({ kept, before, after }) =>
-  kept
-    ? { above: before, height: before + after, whole: true }
-    : { above: 0, height: 0, whole: false };
-
-export const OUTER_RIVALS: Readonly<Record<string, Outer>> = {
-  'the flag ignored': () => ({ above: 0, height: 0, whole: false }),
-  'counted in the height alone': ({ kept, before, after }) => ({
-    above: 0,
-    height: kept ? before + after : 0,
-    whole: kept,
-  }),
-  'the last line still trimmed': (probe) => ({ ...outer(probe), whole: false }),
-};
-
-/** The two baselines below the top of the body, in points, under a reading of the outer spacing. */
-export function outerBaselines(probe: OuterProbe, rule: Outer, descent: number): [number, number] {
-  const advance = (probe.pct / 100) * NATURAL;
-  const last = lastLine(advance, descent);
-  const { above, height, whole } = rule(probe);
-  const pitch = advance * OUTER_SIZE + probe.before + probe.after;
-  const block = pitch + (whole ? advance : last) * OUTER_SIZE + height;
-  const start = { t: 0, ctr: (HEIGHT - block) / 2, b: HEIGHT - block }[probe.anchor];
-  const first = start + above + baseline(advance, descent, last, NO_BOX) * OUTER_SIZE;
-  return [first, first + pitch];
-}
-
-/** One answer to each question about a stack; `STACK_RIVALS` lists the others. */
-export interface StackRules {
-  /** What sizes a line with nothing on it but the break that ends it. */
-  readonly empty: 'its break' | 'the break before' | 'the line before';
-  /** What sizes the empty line a paragraph ends on. */
-  readonly trailing: 'the mark, else the break' | 'the break' | 'the mark alone';
-  /** What sizes an empty paragraph with no mark of its own. */
-  readonly unstated: 'the mark before it' | 'nothing' | 'the first run before it';
-  /** Whose natural line a percentage of space is a percentage of. */
-  readonly space: 'the line it touches' | 'the largest line' | 'the first line';
-  /** Whether an empty paragraph has its space before and after. */
-  readonly paid: 'yes' | 'no';
-  /** Which paragraphs draw their marker. */
-  readonly marker: 'any with a character or a break' | 'every one' | 'any with text';
-  /** Whether an empty paragraph takes a number. */
-  readonly counted: 'no' | 'yes';
-}
-
-export const STACK_WINNERS: StackRules = {
-  empty: 'its break',
-  trailing: 'the mark, else the break',
-  unstated: 'the mark before it',
-  space: 'the line it touches',
-  paid: 'yes',
-  marker: 'any with a character or a break',
-  counted: 'no',
-};
-
-export const STACK_RIVALS: { readonly [Q in StackQuestion]: readonly StackRules[Q][] } = {
-  empty: ['the break before', 'the line before'],
-  trailing: ['the break', 'the mark alone'],
-  unstated: ['nothing', 'the first run before it'],
-  space: ['the largest line', 'the first line'],
-  paid: ['no'],
-  marker: ['every one', 'any with text'],
-  counted: ['yes'],
-};
-
-/** Whatever size nothing states. */
-const UNSTATED = 18;
-
-/** Each text a stack draws, markers included, with its baseline from the top; and the height. */
-export function stackOf(
-  { paras }: StackProbe,
-  rules: StackRules,
-  descent: number,
-): { lines: [text: string, baseline: number][]; height: number } {
-  const lines: [string, number][] = [];
-  let at = 0;
-  let number = 0;
-  let inherited = UNSTATED;
-  paras.forEach((para, index) => {
-    const breaks = para.items.filter((item) => 'br' in item).map((item) => item.br ?? UNSTATED);
-    const unstated = para.items.length === 0 ? inherited : UNSTATED;
-    const mark = {
-      'the mark, else the break': para.end ?? breaks.at(-1) ?? unstated,
-      'the break': breaks.at(-1) ?? para.end ?? unstated,
-      'the mark alone': para.end ?? unstated,
-    }[rules.trailing];
-    const sized = para.items.map((item) => ('br' in item ? (item.br ?? UNSTATED) : item[1]));
-    inherited = {
-      'the mark before it': para.end ?? sized.at(-1) ?? inherited,
-      nothing: UNSTATED,
-      'the first run before it': sized[0] ?? inherited,
-    }[rules.unstated];
-    const rows: { text: string; size: number }[] = [{ text: '', size: 0 }];
-    for (const item of para.items) {
-      const row = rows.at(-1) as (typeof rows)[number];
-      if ('br' in item) rows.push({ text: '', size: 0 });
-      else rows[rows.length - 1] = { text: row.text + item[0], size: Math.max(row.size, item[1]) };
-    }
-    rows.forEach((row, i) => {
-      if (row.size > 0) return;
-      const own = i === breaks.length ? mark : (breaks[i] ?? mark);
-      const earlier = i === 0 ? undefined : { break: breaks[i - 1], line: rows[i - 1]?.size };
-      rows[i] = {
-        text: '',
-        size:
-          i === breaks.length || rules.empty === 'its break'
-            ? own
-            : ((rules.empty === 'the break before' ? earlier?.break : earlier?.line) ?? own),
-      };
-    });
-    const sizes = rows.map((row) => row.size);
-    const spaceOf = (spacing: Spacing | undefined, touching: number | undefined): number => {
-      if (spacing === undefined || (para.items.length === 0 && rules.paid === 'no')) return 0;
-      if ('pts' in spacing) return spacing.pts;
-      const size = {
-        'the line it touches': touching,
-        'the largest line': Math.max(...sizes),
-        'the first line': sizes[0],
-      }[rules.space];
-      return (spacing.pct / 100) * NATURAL * (size ?? 0);
-    };
-    if (index > 0) at += spaceOf(para.before, sizes[0]);
-    const characters = rows.some((row) => row.text !== '');
-    const drawsMarker = {
-      'any with a character or a break': para.items.length > 0,
-      'every one': true,
-      'any with text': characters,
-    }[rules.marker];
-    if (para.marker === 'number' && (para.items.length > 0 || rules.counted === 'yes')) number += 1;
-    rows.forEach((row, i) => {
-      const y = at + baseline(NATURAL, descent, lastLine(NATURAL, descent), NO_BOX) * row.size;
-      if (i === 0 && para.marker !== undefined && drawsMarker) {
-        lines.push([para.marker === 'bullet' ? '•' : `${String(number)}.`, y]);
-      }
-      if (row.text.trim() !== '') lines.push([row.text, y]);
-      at += NATURAL * row.size;
-    });
-    if (index < paras.length - 1) at += spaceOf(para.after, sizes.at(-1));
-  });
-  return { lines, height: at };
-}
-
-const NO_BOX: Box = { ascent: 0, descent: 0 };
 
 /** The browser's font box, in ems. */
 export interface Box {
@@ -424,12 +250,14 @@ const textBox = (
   left: number,
   anchor: string,
   paras: string,
-  body = '',
+  attrs = '',
+  width = WIDTH,
 ): string =>
   `<p:sp><p:nvSpPr><p:cNvPr id="${String(id)}" name="${name}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
-  `<p:spPr><a:xfrm><a:off x="${emu(left)}" y="${emu(TOP)}"/><a:ext cx="${emu(WIDTH)}" cy="${emu(HEIGHT)}"/></a:xfrm>` +
+  `<p:spPr><a:xfrm><a:off x="${emu(left)}" y="${emu(TOP)}"/><a:ext cx="${emu(width)}" cy="${emu(HEIGHT)}"/></a:xfrm>` +
   `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody>` +
-  `<a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}"${body}><a:noAutofit/></a:bodyPr>` +
+  `<a:bodyPr${attrs.includes(' wrap=') ? '' : ' wrap="square"'} lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}"${attrs}>` +
+  `<a:noAutofit/></a:bodyPr>` +
   `<a:lstStyle/>${paras}</p:txBody></p:sp>`;
 
 /** One slide: A and B from the top, C and D up from the bottom, E and F in a cell. */
@@ -494,49 +322,33 @@ export function stackXml({ paras }: StackProbe): string {
 export const stackShape = (probe: StackProbe): string =>
   textBox(2, 'stack', LEFTS[0], 't', stackXml(probe));
 
-/** A justified paragraph of two lines, a break between them. */
-export interface JustifiedProbe {
-  readonly align: 'just' | 'justLow' | 'dist';
-}
-export const JUSTIFIED: readonly JustifiedProbe[] = [
-  { align: 'just' },
-  { align: 'justLow' },
-  { align: 'dist' },
-];
-
-/** Which of the two lines reach the right edge: the one the break ends, then the last. */
-export type Justified = (probe: JustifiedProbe) => readonly [boolean, boolean];
-
-export const justified: Justified = ({ align }) => [true, align === 'dist'];
-
-export const JUSTIFIED_RIVALS: Readonly<Record<string, Justified>> = {
-  'a break ends a line as a paragraph does': ({ align }) => [align === 'dist', align === 'dist'],
-  'every line': () => [true, true],
-};
-/** The right edge the lines may reach, in points on the slide. */
-export const RIGHT = LEFTS[0] + WIDTH;
-
-export function justifiedShape({ align }: JustifiedProbe): string {
-  const run = (text: string): string =>
-    `<a:r><a:rPr lang="en-US" sz="2000"/><a:t>${text}</a:t></a:r>`;
-  const paras = `<a:p><a:pPr algn="${align}"/>${run('aa bb cc')}<a:br><a:rPr lang="en-US" sz="2000"/></a:br>${run('dd ee ff')}</a:p>`;
-  return textBox(2, 'justified', LEFTS[0], 't', paras);
-}
-
 /* -------------------------------------------------------------------------- */
 /* whole bodies                                                               */
 /* -------------------------------------------------------------------------- */
 
 export type BodyQuestion =
-  'width' | 'travel' | 'right' | 'shared' | 'turned' | 'column' | 'mirrored';
+  | 'width'
+  | 'travel'
+  | 'right'
+  | 'sized'
+  | 'shared'
+  | 'turned'
+  | 'column'
+  | 'stacked'
+  | 'mirrored'
+  | 'tagged'
+  | 'aligned'
+  | 'centred'
+  | 'hyphened'
+  | 'stretched'
+  | 'shaped'
+  | 'ruled'
+  | 'lit';
 
-export interface BodyRun {
-  readonly text: string;
-  readonly face: string;
-  readonly size: number;
-  /** `@baseline`, in thousandths of a percent. */
-  readonly shift?: number;
-  readonly smallCaps?: boolean;
+/** What a run says it is written in; either attribute may be left out. */
+export interface Tag {
+  readonly lang?: string;
+  readonly altLang?: string;
 }
 
 /** A break or a paragraph mark, which draws nothing. */
@@ -547,19 +359,34 @@ export interface BodyMark {
   readonly shift?: number;
 }
 
+export interface BodyRun extends BodyMark {
+  readonly text: string;
+  /** English where absent. */
+  readonly tag?: Tag;
+  readonly smallCaps?: boolean;
+  /** `@u`. */
+  readonly underline?: 'sng' | 'words' | 'heavy' | 'dbl';
+  readonly struck?: true;
+  /** Its colour, black where absent, and its highlight's. */
+  readonly color?: string;
+  readonly lit?: string;
+}
+
 export interface BodyPara {
   /** The paragraph's lines before any wrapping, and the break that ends each but the last. */
   readonly rows: readonly { readonly runs: readonly BodyRun[]; readonly br?: BodyMark }[];
   /** `a:endParaRPr`; absent, the mark is the last run or break. */
   readonly mark?: BodyMark;
   readonly pct?: number;
-  readonly before?: number;
-  readonly after?: number;
+  readonly before?: Spacing;
+  readonly after?: Spacing;
   readonly marL?: number;
   readonly indent?: number;
   readonly marR?: number;
-  readonly align?: 'ctr' | 'r';
+  readonly align?: 'ctr' | 'r' | 'just' | 'justLow' | 'thaiDist' | 'dist';
   readonly marker?: 'bullet' | 'number' | BodyMarker;
+  /** What its `a:defRPr` says every run in it is written in. */
+  readonly inherits?: Tag;
 }
 
 /** A bullet in a face and at a size of its own. */
@@ -578,46 +405,134 @@ export interface BodyProbe {
   readonly vert?: 'eaVert' | 'mongolianVert' | 'wordArtVert' | 'wordArtVertRtl';
   /** `@spcFirstLastPara`. */
   readonly kept?: boolean;
+  /** `@anchorCtr`, and `@wrap="none"`. */
+  readonly centred?: boolean;
+  readonly unwrapped?: boolean;
 }
 
+const [LATIN, DEEP, SHALLOW, KANJI, FIXED] = [
+  'Arial',
+  'MV Boli',
+  'Comic Sans MS',
+  'MS Gothic',
+  'Courier New',
+] as const;
 const WORDS = 'aaaa bbbb cccc dddd';
-/** Courier New at this size advances 12 points a character. */
-const FIXED: BodyMark = { face: 'Courier New', size: 20 };
-const [LATIN, DEEP, SHALLOW, KANJI] = ['Arial', 'MV Boli', 'Comic Sans MS', 'MS Gothic'] as const;
+const SUP = { shift: 30000 } as const;
+const SUB = { shift: -25000 } as const;
+const CAPS = { smallCaps: true } as const;
 
-const line = (...runs: BodyRun[]): BodyPara => ({ rows: [{ runs }] });
 const text = (face: string, size = 40, more: Partial<BodyRun> = {}, letters = 'ab'): BodyRun => ({
   text: letters,
   face,
   size,
   ...more,
 });
-const opening = (
-  id: string,
+/** Courier New, which advances twelve points a character at this size. */
+const fixed = (letters: string, more: Partial<BodyRun> = {}, size = 20): BodyRun =>
+  text(FIXED, size, more, letters);
+const line = (...runs: BodyRun[]): BodyPara => ({ rows: [{ runs }] });
+const body = (
   asks: BodyQuestion,
-  width: number,
-  more: Partial<BodyPara>,
-  words = WORDS,
+  id: string,
+  paras: BodyPara | readonly BodyPara[],
+  more: Partial<BodyProbe> = {},
 ): BodyProbe => ({
   id,
   asks,
-  width,
-  paras: [{ ...line({ ...FIXED, text: words }), ...more }],
-});
-const HUNG = { marL: 18, indent: -18 };
-
-/** Two of one paragraph: the first line's baseline and the last line's height hold the answer. */
-const shared = (id: string, para: BodyPara, pct = 200): BodyProbe => ({
-  id: `${id}@${String(pct)}`,
-  asks: 'shared',
   width: 600,
-  paras: [
-    { ...para, pct },
-    { ...para, pct },
-  ],
+  paras: 'rows' in paras ? [paras] : paras,
+  ...more,
 });
+/** Two of one paragraph: the first line's baseline and the last line's height hold the answer. */
+const twice = (
+  asks: BodyQuestion,
+  id: string,
+  para: BodyPara,
+  pct = 200,
+  more: Partial<BodyProbe> = {},
+): BodyProbe => {
+  const spaced = { ...para, pct };
+  return body(asks, `${id}@${String(pct)}`, [spaced, spaced], more);
+};
 
-const SPACED = ['before', 'after'] as const;
+/** Where a first line starts, and what it is wrapped in. */
+const openings = (): readonly BodyProbe[] => {
+  const opening = (
+    asks: BodyQuestion,
+    id: string,
+    width: number,
+    more: Partial<BodyPara>,
+    words = WORDS,
+  ): BodyProbe => body(asks, id, { ...line(fixed(words)), ...more }, { width });
+  const hung = { marL: 18, indent: -18 };
+  const mark = { face: FIXED, size: 20 };
+  const broken = { rows: [{ runs: [fixed(WORDS)], br: mark }, { runs: [fixed(WORDS)] }] };
+  return [
+    ...[133, 145, 157, 170].flatMap((width) => [
+      opening('width', `indent-${String(width)}`, width, { indent: 36 }),
+      opening('width', `hung-${String(width)}`, width, { marL: 36, indent: -36 }),
+      opening('width', `bullet-${String(width)}`, width, { ...hung, marker: 'bullet' }),
+      opening('width', `number-${String(width)}`, width, { ...hung, marker: 'number' }),
+    ]),
+    body('width', 'indent-break', { ...broken, indent: 36 }, { width: 145 }),
+    body('width', 'hung-break', { ...broken, marL: 36, indent: -36 }, { width: 145 }),
+    ...([undefined, 'ctr', 'r'] as const).flatMap((algn) => {
+      const align = algn === undefined ? {} : { align: algn };
+      const named = algn ?? 'l';
+      const inset = { marL: 36, indent: -18, marker: 'bullet', ...align } as const;
+      const numbered = { ...hung, marker: 'number', ...align } as const;
+      return [
+        opening('travel', `bullet-${named}`, 300, inset, 'aaaa bb'),
+        opening('travel', `number-${named}`, 300, numbered, 'aaaa bb'),
+        opening('right', `right-${named}`, 300, { marR: 60, ...align }, `${WORDS} eeee ffff`),
+        opening('right', `right-hung-${named}`, 300, { marL: 36, marR: 60, ...align }),
+      ];
+    }),
+  ];
+};
+
+/** What a line's natural height follows. */
+const sizes = (): readonly BodyProbe[] => {
+  const small = text(LATIN, 20, {}, 'cd');
+  const plain = (size: number): BodyMark => ({ face: LATIN, size });
+  const single = (id: string, para: BodyPara, width = 600): BodyProbe =>
+    twice('sized', id, para, 100, { width });
+  return [
+    single('sup', line(text(LATIN, 40, SUP))),
+    twice('sized', 'sup', line(text(LATIN, 40, SUP)), 190),
+    ...[10, 80].map((size) =>
+      single(`sup-mark-${String(size)}`, { ...line(text(LATIN, 40, SUP)), mark: plain(size) }),
+    ),
+    single('sup-beside-20', line(text(LATIN, 40, SUP), small)),
+    single('sup-beside-30', line(text(LATIN, 40, SUP), text(LATIN, 30, {}, 'cd'))),
+    single('caps', line(text(LATIN, 40, CAPS))),
+    single('caps-beside', line(text(LATIN, 40, CAPS), small)),
+    single('capital-beside', line(text(LATIN, 40, CAPS, 'aBa'), small)),
+    single('caps-sup-beside', line(text(LATIN, 40, { ...CAPS, ...SUP }), small)),
+    single('caps-sub-beside', line(text(LATIN, 40, { ...CAPS, ...SUB }), small)),
+    single('empty-sup', { rows: [{ runs: [] }], mark: { ...plain(40), ...SUP } }),
+    single('break-sup', {
+      rows: [{ runs: [], br: { ...plain(40), ...SUP } }, { runs: [text(LATIN, 40)] }],
+    }),
+    single('caps-break', {
+      rows: [{ runs: [text(LATIN, 40, CAPS)], br: plain(10) }, { runs: [small] }],
+    }),
+    single('caps-wrapped', line(fixed('aaaaaaaaaaaaaaaa', CAPS)), 100),
+    single('caps-hanging', line(fixed('aaaaaaaa bbbbbbbb', CAPS)), 100),
+    single('caps-hanging-plain', line(fixed('aaaa', CAPS), fixed(' '), fixed('bbbb', CAPS)), 60),
+    single(
+      'sup-wrapped',
+      { ...line(fixed('aaaa bbbb cccc', SUP, 40)), mark: { face: FIXED, size: 40 } },
+      200,
+    ),
+    body('sized', 'sup-space', [
+      line(small),
+      { ...line(text(LATIN, 40, SUP)), before: FULL, after: { pct: 50 } },
+      line(small),
+    ]),
+  ];
+};
 
 /** A first line far enough in to hold any marker beside it. */
 const beside = (face: string, percent: number, char = '•'): Partial<BodyPara> => ({
@@ -626,82 +541,62 @@ const beside = (face: string, percent: number, char = '•'): Partial<BodyPara> 
   marker: { char, face, percent },
 });
 
-export const BODIES: readonly BodyProbe[] = [
-  ...[133, 145, 157, 170].flatMap((width) => [
-    opening(`indent-${String(width)}`, 'width', width, { indent: 36 }),
-    opening(`hung-${String(width)}`, 'width', width, { marL: 36, indent: -36 }),
-    opening(`bullet-${String(width)}`, 'width', width, { ...HUNG, marker: 'bullet' }),
-    opening(`number-${String(width)}`, 'width', width, { ...HUNG, marker: 'number' }),
-  ]),
-  ...([undefined, 'ctr', 'r'] as const).flatMap((algn) => {
-    const align = algn === undefined ? {} : { align: algn };
-    const named = algn ?? 'l';
-    return [
-      opening(
-        `bullet-${named}`,
-        'travel',
-        300,
-        { marL: 36, indent: -18, marker: 'bullet', ...align },
-        'aaaa bb',
-      ),
-      opening(`number-${named}`, 'travel', 300, { ...HUNG, marker: 'number', ...align }, 'aaaa bb'),
-      opening(`right-${named}`, 'right', 300, { marR: 60, ...align }, `${WORDS} eeee ffff`),
-      opening(`right-hung-${named}`, 'right', 300, { marL: 36, marR: 60, ...align }),
-    ];
-  }),
-  ...[90, 100, 200].flatMap((pct) => [
-    shared('arial-courier', line(text(LATIN), text('Courier New', 40, {}, 'cd')), pct),
-    shared('courier-arial', line(text('Courier New'), text(LATIN, 40, {}, 'cd')), pct),
-    shared('arial-deep', line(text(LATIN), text(DEEP, 40, {}, 'cd')), pct),
-  ]),
-  ...[38, 36, 30, 24].map((size) =>
-    shared(`arial-deep-${String(size)}`, line(text(LATIN), text(DEEP, size, {}, 'cd'))),
-  ),
-  ...[38, 30].map((size) =>
-    shared(`gothic-arial-${String(size)}`, line(text(KANJI), text(LATIN, size, {}, 'cd'))),
-  ),
-  ...[30000, -25000].map((shift) =>
-    shared(`deep-shifted-${String(shift)}`, line(text(LATIN), text(DEEP, 40, { shift }, 'cd'))),
-  ),
-  shared('deep-small-caps', {
-    ...line(text(DEEP, 40, { smallCaps: true })),
-    mark: { face: LATIN, size: 40 },
-  }),
-  ...[10, 40, 80].map((size) =>
-    shared(`mark-deep-${String(size)}`, { ...line(text(LATIN)), mark: { face: DEEP, size } }),
-  ),
-  ...[30, 20].map((size) =>
-    shared(`mark-after-${String(size)}`, {
-      ...line(text(LATIN), text(LATIN, size, {}, 'cd')),
-      mark: { face: DEEP, size: 40 },
+/** Whose boxes divide a line that several faces share. */
+const mixtures = (): readonly BodyProbe[] => {
+  const shared = (id: string, para: BodyPara, pct = 200): BodyProbe =>
+    twice('shared', id, para, pct);
+  const deep = (size: number): BodyMark => ({ face: DEEP, size });
+  return [
+    ...[90, 100, 200].flatMap((pct) => [
+      shared('arial-courier', line(text(LATIN), text(FIXED, 40, {}, 'cd')), pct),
+      shared('courier-arial', line(text(FIXED), text(LATIN, 40, {}, 'cd')), pct),
+      shared('arial-deep', line(text(LATIN), text(DEEP, 40, {}, 'cd')), pct),
+    ]),
+    ...[38, 36, 30, 24].map((size) =>
+      shared(`arial-deep-${String(size)}`, line(text(LATIN), text(DEEP, size, {}, 'cd'))),
+    ),
+    ...[38, 30].map((size) =>
+      shared(`gothic-arial-${String(size)}`, line(text(KANJI), text(LATIN, size, {}, 'cd'))),
+    ),
+    ...[SUP, SUB].map(({ shift }) =>
+      shared(`deep-shifted-${String(shift)}`, line(text(LATIN), text(DEEP, 40, { shift }, 'cd'))),
+    ),
+    shared('deep-small-caps', {
+      ...line(text(DEEP, 40, CAPS)),
+      mark: { face: LATIN, size: 40 },
     }),
-  ),
-  shared('mark-after-shift', {
-    ...line(text(LATIN), text(LATIN, 36, { shift: 30000 }, 'cd')),
-    mark: { face: DEEP, size: 40 },
-  }),
-  shared('mark-after-small-caps', {
-    ...line(text(LATIN), text(LATIN, 36, { smallCaps: true }, 'cd')),
-    mark: { face: DEEP, size: 40 },
-  }),
-  shared('mark-shifted', { ...line(text(LATIN)), mark: { face: DEEP, size: 40, shift: 30000 } }),
-  shared('mark-of-small-caps', line(text(LATIN), text(DEEP, 40, { smallCaps: true }, 'cd'))),
-  shared('mark-unstated', line(text(LATIN), text(DEEP, 10, {}, 'cd'))),
-  shared('mark-gothic', { ...line(text(LATIN)), mark: { face: KANJI, size: 40 } }),
-  shared('mark-shallow', { ...line(text(LATIN)), mark: { face: SHALLOW, size: 40 } }),
-  ...[10, 80].map((size) =>
-    shared(`break-deep-${String(size)}`, {
-      rows: [
-        { runs: [text(LATIN)], br: { face: DEEP, size } },
-        { runs: [text(LATIN, 40, {}, 'cd')] },
-      ],
+    ...[10, 40, 80].map((size) =>
+      shared(`mark-deep-${String(size)}`, { ...line(text(LATIN)), mark: deep(size) }),
+    ),
+    ...[30, 20].map((size) =>
+      shared(`mark-after-${String(size)}`, {
+        ...line(text(LATIN), text(LATIN, size, {}, 'cd')),
+        mark: deep(40),
+      }),
+    ),
+    shared('mark-after-shift', {
+      ...line(text(LATIN), text(LATIN, 36, SUP, 'cd')),
+      mark: deep(40),
     }),
-  ),
-  shared('empty-gothic', { rows: [{ runs: [] }], mark: { face: KANJI, size: 40 } }),
-  ...[100, 200].flatMap((pct): BodyProbe[] => {
-    const para = { ...line({ ...FIXED, text: WORDS }), mark: { face: DEEP, size: 20 }, pct };
-    return [
-      { id: `mark-wrapped@${String(pct)}`, asks: 'shared', width: 133, paras: [para, para] },
+    shared('mark-after-small-caps', {
+      ...line(text(LATIN), text(LATIN, 36, CAPS, 'cd')),
+      mark: deep(40),
+    }),
+    shared('mark-shifted', { ...line(text(LATIN)), mark: { ...deep(40), ...SUP } }),
+    shared('mark-of-small-caps', line(text(LATIN), text(DEEP, 40, CAPS, 'cd'))),
+    shared('mark-unstated', line(text(LATIN), text(DEEP, 10, {}, 'cd'))),
+    shared('mark-gothic', { ...line(text(LATIN)), mark: { face: KANJI, size: 40 } }),
+    shared('mark-shallow', { ...line(text(LATIN)), mark: { face: SHALLOW, size: 40 } }),
+    ...[10, 80].map((size) =>
+      shared(`break-deep-${String(size)}`, {
+        rows: [{ runs: [text(LATIN)], br: deep(size) }, { runs: [text(LATIN, 40, {}, 'cd')] }],
+      }),
+    ),
+    shared('empty-gothic', { rows: [{ runs: [] }], mark: { face: KANJI, size: 40 } }),
+    ...[100, 200].flatMap((pct) => [
+      twice('shared', 'mark-wrapped', { ...line(fixed(WORDS)), mark: deep(20) }, pct, {
+        width: 133,
+      }),
       ...[50, 200].map((percent) =>
         shared(
           `marker-deep-${String(percent)}`,
@@ -709,354 +604,709 @@ export const BODIES: readonly BodyProbe[] = [
           pct,
         ),
       ),
+    ]),
+  ];
+};
+
+/** Where glyphs sit across a line of an East Asian column. */
+const turnings = (): readonly BodyProbe[] =>
+  (['eaVert', 'mongolianVert'] as const).flatMap((vert) => {
+    const turned = (id: string, paras: BodyPara | readonly BodyPara[]): BodyProbe =>
+      body('turned', `${vert}-${id}`, paras, { width: 300, vert });
+    const kanji = (letters: string, more: Partial<BodyRun> = {}): BodyRun =>
+      text(KANJI, 40, more, letters);
+    const small = text(LATIN, 20, {}, 'cd');
+    return [
+      ...[80, 90, 100, 120, 150, 190, 210, 250].map((pct) =>
+        turned(String(pct), [
+          { ...line(text(LATIN), small), pct },
+          { ...line(kanji('日')), pct },
+        ]),
+      ),
+      ...(
+        [
+          ['half', LATIN, 50, '•'],
+          ['double', LATIN, 200, '•'],
+          ['deep', DEEP, 50, '•'],
+          ['kanji', KANJI, 100, '中'],
+          ['kanji-half', KANJI, 50, '・'],
+        ] as const
+      ).map(([name, face, percent, char]) =>
+        turned(`marker-${name}`, { ...line(text(LATIN)), ...beside(face, percent, char) }),
+      ),
+      ...(vert === 'eaVert' ? [100, 120] : [120]).flatMap((pct) =>
+        (
+          [
+            ['sup', line(text(LATIN), text(LATIN, 40, SUP, 'cd'))],
+            ['kanji-sup', line(kanji('日'), kanji('本', SUP))],
+            ['kanji-sub', line(kanji('日'), kanji('本', SUB))],
+            ['sup-alone', line(kanji('日', SUP), text(LATIN, 40, SUP, 'cd'))],
+            ['caps', line(text(LATIN, 40, CAPS), small)],
+            ['mixed', line(kanji('日ab本c'), text(LATIN, 20, {}, 'd'), kanji('語'))],
+          ] as const
+        ).map(([name, para]) => turned(`${name}@${String(pct)}`, { ...para, pct })),
+      ),
     ];
-  }),
-  ...(['eaVert', 'mongolianVert'] as const).flatMap((vert) =>
-    [80, 90, 100, 120, 150, 190, 210, 250].map((pct): BodyProbe => ({
-      id: `${vert}-${String(pct)}`,
-      asks: 'turned',
-      width: 300,
-      vert,
-      paras: [
-        { ...line(text(LATIN), text(LATIN, 20, {}, 'cd')), pct },
-        { ...line(text(KANJI, 40, {}, '日')), pct },
-      ],
-    })),
-  ),
-  ...(['eaVert', 'mongolianVert'] as const).flatMap((vert) =>
-    (
-      [
-        ['half', LATIN, 50, '•'],
-        ['double', LATIN, 200, '•'],
-        ['deep', DEEP, 50, '•'],
-        ['kanji', KANJI, 100, '中'],
-        ['kanji-half', KANJI, 50, '・'],
-      ] as const
-    ).map(([name, face, percent, char]): BodyProbe => ({
-      id: `${vert}-marker-${name}`,
-      asks: 'turned',
-      width: 300,
-      vert,
-      paras: [{ ...line(text(LATIN)), ...beside(face, percent, char) }],
-    })),
-  ),
-  ...(['wordArtVert', 'wordArtVertRtl'] as const).flatMap((vert) => [
-    ...[50, 90, 100, 150, 250].map((pct): BodyProbe => {
-      const para = { ...line(text(LATIN, 20, {}, 'A')), pct };
-      return {
-        id: `${vert}-${String(pct)}`,
-        asks: 'column',
-        width: 300,
-        vert,
-        paras: [para, para, para],
-      };
-    }),
-    {
-      id: `${vert}-empty`,
-      asks: 'column' as const,
-      width: 300,
-      vert,
-      paras: [
-        line(text(LATIN, 20, {}, 'A')),
-        { rows: [{ runs: [] }], mark: { face: LATIN, size: 40 } },
-        line(text(LATIN, 20, {}, 'A')),
-      ],
-    },
-  ]),
-  ...(['mongolianVert', 'wordArtVert', 'eaVert', 'wordArtVertRtl'] as const).flatMap((vert) =>
+  });
+
+/** How wide a stacked column is, and where its text breaks. */
+const columns = (): readonly BodyProbe[] =>
+  (['wordArtVert', 'wordArtVertRtl'] as const).flatMap((vert) => {
+    const a = (size = 20, more: Partial<BodyRun> = {}): BodyRun => text(LATIN, size, more, 'A');
+    const column = (id: string, paras: readonly BodyPara[]): BodyProbe =>
+      body('column', `${vert}-${id}`, paras, { width: 300, vert });
+    const words = (id: string, letters: string, more: Partial<BodyPara> = {}): BodyProbe =>
+      body(
+        'stacked',
+        `${vert}-${id}`,
+        { ...line(text(LATIN, 20, {}, letters)), ...more },
+        { width: 300, vert },
+      );
+    const three = 'BBBBBBBB EEEEEEEE BBBBBBBB';
+    const plain = { face: LATIN, size: 40 };
+    return [
+      ...[50, 90, 100, 150, 250].map((pct) => {
+        const para = { ...line(a()), pct };
+        return column(String(pct), [para, para, para]);
+      }),
+      column('empty', [line(a()), { rows: [{ runs: [] }], mark: plain }, line(a())]),
+      column('empty-sup', [
+        line(a()),
+        { rows: [{ runs: [] }], mark: { ...plain, ...SUP } },
+        line(a()),
+      ]),
+      ...(
+        [
+          ['sup', line(a(40, SUP), text(LATIN, 20, {}, 'B'))],
+          ['sup-mark', { ...line(a(40, SUP)), mark: plain }],
+          ['caps', line(text(LATIN, 40, CAPS, 'b'), text(LATIN, 20, {}, 'B'))],
+          ['mark-deep', { ...line(a(40)), mark: { face: DEEP, size: 10 } }],
+        ] as const
+      ).map(([id, para]) => column(id, [para, para, line(a())])),
+      words('words', three),
+      words('full', 'BBBBBBBBB EEEEEEEEE BBBB'),
+      words('long', 'B'.repeat(25)),
+      words('hyphen', 'BBBBBBBBBBB-EEEEEEEEEEE'),
+      words('indent', three, { marL: 52, indent: 26 }),
+      words('hung', three, { marL: 52, indent: -52 }),
+      words('ctr', three, { align: 'ctr' }),
+      words('r', three, { align: 'r' }),
+    ];
+  });
+
+/** Which side a paragraph's space is on. */
+const sides = (): readonly BodyProbe[] =>
+  (['mongolianVert', 'wordArtVert', 'eaVert', 'wordArtVertRtl'] as const).flatMap((vert) =>
     [false, true].flatMap((kept) =>
-      SPACED.map((side): BodyProbe => ({
-        id: `${vert}-${side}${kept ? '-kept' : ''}`,
-        asks: 'mirrored',
-        width: 300,
-        vert,
-        kept,
-        paras: [10, 20, 40].map((space) => ({
-          ...line(text(LATIN, 20, {}, 'A')),
-          [side]: space,
-        })),
-      })),
+      (['before', 'after'] as const).map((side) =>
+        body(
+          'mirrored',
+          `${vert}-${side}${kept ? '-kept' : ''}`,
+          [10, 20, 40].map((pts) => ({
+            ...line(text(LATIN, 20, {}, 'A')),
+            [side]: { pts },
+          })),
+          { width: 300, vert, kept },
+        ),
+      ),
     ),
-  ),
+  );
+
+const LINE = { underline: 'sng' } as const;
+const NBSP = String.fromCharCode(0xa0);
+const SOFT_HYPHEN = String.fromCharCode(0xad);
+/** U+20BB7, a kanji past the basic plane. */
+const ROOF = String.fromCodePoint(0x20bb7);
+const ENGLISH: Tag = { lang: 'en-US' };
+const JAPANESE: Tag = { lang: 'ja-JP', altLang: 'en-US' };
+const THAI: Tag = { lang: 'th-TH' };
+/** MS Gothic, which advances twenty points an ideograph at this size and ten a letter. */
+const gothic = (letters: string, tag = JAPANESE, more: Partial<BodyRun> = {}, size = 20): BodyRun =>
+  text(KANJI, size, { tag, ...more }, letters);
+
+/** Which tags keep a mark from starting a line, hang it past the edge, or spread the characters. */
+const tags = (): readonly BodyProbe[] => {
+  const tagged = (id: string, runs: readonly BodyRun[], width = 105, just = false): BodyProbe =>
+    body(
+      'tagged',
+      `tagged-${id}`,
+      { ...line(...runs), ...(just ? { align: 'just' } : {}) },
+      { width },
+    );
+  const pairs: readonly Tag[] = [
+    JAPANESE,
+    { lang: 'ja-JP' },
+    { lang: 'ja' },
+    { altLang: 'ja-JP' },
+    { lang: 'en-US', altLang: 'ja-JP' },
+    { lang: 'zh-CN', altLang: 'en-US' },
+    { lang: 'zh-TW', altLang: 'en-US' },
+    { lang: 'en-US', altLang: 'zh-CN' },
+    { lang: 'ko-KR', altLang: 'en-US' },
+    { lang: 'en-US', altLang: 'ko-KR' },
+    { lang: 'fr-FR', altLang: 'en-US' },
+    ENGLISH,
+    {},
+  ];
+  const mixed = [
+    ['no-start', '日本語日本', 'ー日本'],
+    ['hung', '日本語日本', '。日本'],
+    ['no-end', '日本語日「', '本語日'],
+  ] as const;
+  return [
+    ...pairs.map((tag) =>
+      tagged(
+        `${tag.lang ?? 'none'}-${tag.altLang ?? 'none'}`,
+        [gothic('日本語日本。日本語日', tag)],
+        105,
+        true,
+      ),
+    ),
+    ...mixed.flatMap(([id, before, after]) =>
+      [ENGLISH, JAPANESE].flatMap((first) =>
+        [ENGLISH, JAPANESE].map((second) =>
+          tagged(`${id}-${String(first.lang)}-${String(second.lang)}`, [
+            gothic(before, first),
+            gothic(after, second),
+          ]),
+        ),
+      ),
+    ),
+    ...[ENGLISH, JAPANESE].flatMap((tag) => [
+      tagged(`stop-${String(tag.lang)}`, [fixed('aaaa bbbb.', { tag })], 115),
+      tagged(`comma-space-${String(tag.lang)}`, [fixed('aaaa bbbb, cc', { tag })], 115),
+    ]),
+    tagged('comma-space-kanji', [gothic('日本語日本、 日本')]),
+    tagged('space-comma', [gothic('ああ いい 、うう')], 95),
+    tagged('space-comma-en', [gothic('ああ いい 、うう', ENGLISH)], 95),
+    tagged('bracket-space', [gothic('ああ いい「 うう')], 115),
+    tagged('bracket-space-en', [gothic('ああ いい「 うう', ENGLISH)], 115),
+    tagged('bracket-space-latin', [gothic('ああ いい「 aaa')], 115),
+    tagged('latin-space-comma', [gothic('ああ aaa 、うう')], 85),
+    ...(
+      [
+        ['lang', { lang: 'ja-JP' }, {}],
+        ['altLang', { altLang: 'ja-JP' }, {}],
+        ['lang-under-its-own', { lang: 'ja-JP' }, ENGLISH],
+        ['altLang-beside-its-own', { altLang: 'ja-JP' }, ENGLISH],
+      ] as const
+    ).map(([id, inherits, own]) =>
+      body(
+        'tagged',
+        `tagged-inherits-${id}`,
+        { ...line(gothic('日本語日本。日本語日', own)), align: 'just', inherits },
+        { width: 105 },
+      ),
+    ),
+  ];
+};
+
+/** Where alignment puts a line that ends in a mark, or is wider than its column. */
+const alignments = (): readonly BodyProbe[] => {
+  const aligned = (
+    id: string,
+    align: 'ctr' | 'r',
+    run: BodyRun,
+    width: number,
+    para: Partial<BodyPara> = {},
+  ): BodyProbe =>
+    body('aligned', `aligned-${align}-${id}`, { ...line(run), align, ...para }, { width });
+  const stop = '日本語日本。日本';
+  return (['ctr', 'r'] as const).flatMap((align) => [
+    aligned('alone', align, gothic('日本。'), 300),
+    aligned('alone-en', align, gothic('日本。', ENGLISH), 300),
+    aligned('fits', align, gothic(stop), 125),
+    ...[101, 105, 119].map((width) =>
+      aligned(`hangs-${String(width)}`, align, gothic(stop), width),
+    ),
+    aligned('hangs-indented', align, gothic(stop), 125, { marL: 20 }),
+    aligned('hangs-latin', align, fixed('aaaa bbbb.', { tag: JAPANESE }), 115),
+    aligned('wide', align, gothic('日本', ENGLISH, {}, 80), 60),
+  ]);
+};
+
+/** Where a body narrower or wider than its box is put. */
+const blocks = (): readonly BodyProbe[] => {
+  type Aligned = readonly [align: NonNullable<BodyPara['align']> | 'l', para: BodyPara];
+  const block = (id: string, paras: readonly Aligned[], more: Partial<BodyProbe> = {}): BodyProbe =>
+    body(
+      'centred',
+      `centred-${id}`,
+      paras.map(([align, para]) => ({ ...para, ...(align === 'l' ? {} : { align }) })),
+      { width: 100, ...more },
+    );
+  const mark = { face: FIXED, size: 20 };
+  const middling = line(fixed('cccc'));
+  const small = line(fixed('bb'));
+  const two: BodyPara = { rows: [{ runs: [fixed('cccc')], br: mark }, { runs: [fixed('bb')] }] };
+  const wide: BodyPara = {
+    rows: [{ runs: [fixed('aaaaaaaaa')], br: mark }, { runs: [fixed('bb')] }],
+  };
+  const spaced = line(fixed('cccc  '));
+  const hung = line(gothic('日本語日本。日本'));
+  const short = line(gothic('日本'));
+  const centred = { centred: true } as const;
+  const unwrapped = { unwrapped: true } as const;
+  const narrow = { width: 105 } as const;
+  return [
+    ...(['l', 'ctr', 'r'] as const).flatMap((align) => [
+      block(`two-${align}`, [[align, two]], centred),
+      block(`wrapped-${align}`, [[align, line(fixed('aa bb cc dd ee'))]], centred),
+      block(`hung-${align}`, [[align, hung]], { ...centred, ...narrow }),
+      block(`none-${align}`, [[align, two]], { ...centred, ...unwrapped }),
+      block(`none-wide-${align}`, [[align, wide]], { ...centred, ...unwrapped }),
+      block(`none-wide-${align}-off`, [[align, wide]], unwrapped),
+      block(`none-spaced-${align}`, [[align, spaced]], { ...centred, ...unwrapped }),
+      block(`none-spaced-${align}-off`, [[align, spaced]], unwrapped),
+      block(`spaced-${align}`, [[align, spaced]], centred),
+    ]),
+    ...(
+      [
+        ['l', 'ctr'],
+        ['l', 'r'],
+        ['ctr', 'l'],
+        ['ctr', 'r'],
+        ['r', 'ctr'],
+      ] as const
+    ).map(([one, other]) =>
+      block(
+        `${one}-${other}`,
+        [
+          [one, middling],
+          [other, small],
+        ],
+        centred,
+      ),
+    ),
+    block('margin-l', [['l', { ...two, marL: 10 }]], centred),
+    block('margin-ctr', [['ctr', { ...two, marL: 10 }]], centred),
+    block('margin-r', [['r', { ...two, marR: 10 }]], centred),
+    block('margin-hung', [['l', { ...two, marL: 20, indent: -20 }]], centred),
+    ...(['just', 'dist'] as const).map((align) =>
+      block(`none-${align}-off`, [[align, two]], unwrapped),
+    ),
+    ...(
+      [
+        ['ctr', hung, 'ctr', short],
+        ['ctr', hung, 'l', short],
+        ['ctr', hung, 'r', short],
+        ['l', short, 'ctr', hung],
+        ['r', hung, 'ctr', short],
+        ['ctr', { ...hung, marL: 10 }, 'ctr', short],
+        ['ctr', hung, 'ctr', { ...short, marL: 10 }],
+      ] as const
+    ).map(([one, first, other, second], i) =>
+      block(
+        `off-${one}-${other}-${String(i)}`,
+        [
+          [one, first],
+          [other, second],
+        ],
+        i === 5 ? { width: 115 } : narrow,
+      ),
+    ),
+  ];
+};
+
+/** What a line that breaks at a soft hyphen draws, and what that counts for. */
+const hyphens = (): readonly BodyProbe[] => {
+  const word = (more: Partial<BodyRun> = {}): BodyRun => fixed(`aa bb${SOFT_HYPHEN}cccc`, more);
+  const hyphened = (id: string, para: BodyPara, width = 80): BodyProbe =>
+    body('hyphened', `hyphened-${id}`, para, { width });
+  return [
+    hyphened('left', line(word())),
+    ...(['ctr', 'r', 'just'] as const).map((align) => hyphened(align, { ...line(word()), align })),
+    hyphened('paid', line(word()), 70),
+    hyphened('ruled', line(word(LINE))),
+    hyphened('sizes', line(fixed(`aa bb${SOFT_HYPHEN}`), fixed('cccc', {}, 40)), 100),
+    hyphened('inside', line(word()), 300),
+    hyphened('last', { ...line(fixed(`aa bb${SOFT_HYPHEN}`)), align: 'r' }),
+  ];
+};
+
+/** Where a justified or a distributed line puts its spare room. */
+const stretches = (): readonly BodyProbe[] => {
+  const words = 'aa bb cc dd ee ff gg';
+  const mark = { face: FIXED, size: 20 };
+  const set = (
+    id: string,
+    align: 'just' | 'justLow' | 'thaiDist' | 'dist',
+    para: BodyPara,
+    width = 130,
+    vert?: BodyProbe['vert'],
+  ): BodyProbe =>
+    body(
+      'stretched',
+      `stretched-${id}`,
+      { ...para, align },
+      { width, ...(vert === undefined ? {} : { vert }) },
+    );
+  const stacked = text(LATIN, 20, {}, 'BBBBBBBB EEEE BB EEEE BBBBBB');
+  return [
+    ...(['just', 'justLow', 'dist'] as const).map((align) =>
+      set(
+        `break-${align}`,
+        align,
+        { rows: [{ runs: [fixed('aa bb cc')], br: mark }, { runs: [fixed('dd ee ff')] }] },
+        200,
+      ),
+    ),
+    ...(['just', 'justLow', 'thaiDist', 'dist'] as const).map((align) =>
+      set(`wrapped-${align}`, align, line(fixed(words))),
+    ),
+    set('wide', 'just', line(fixed(words)), 170),
+    set('double', 'just', line(fixed('aa  bb cc dd ee'))),
+    set('hanging', 'just', line(fixed('aa bb cc   dd ee'))),
+    set('long', 'just', line(fixed('aaaaaaaa bbbbbbbb'))),
+    ...(
+      [
+        ['word', 'just', 'cccc'],
+        ['word', 'justLow', 'cccc'],
+        ['word-closing', 'just', 'cccc '],
+        ['letter-closing', 'dist', 'c '],
+      ] as const
+    ).map(([id, align, letters]) =>
+      set(`lone-${id}-${align}`, align, {
+        rows: [{ runs: [fixed(letters)], br: mark }, { runs: [fixed('bb')] }],
+      }),
+    ),
+    set('lone-kanji', 'just', line(gothic('日本', ENGLISH, {}, 40)), 60),
+    set('lone-kanji-dist', 'dist', line(gothic('日本', ENGLISH, {}, 40)), 60),
+    set('lone-kanji-tagged', 'just', line(gothic('日本', JAPANESE, {}, 40)), 60),
+    set('marker', 'just', { ...line(fixed(words)), marL: 36, indent: -36, marker: 'bullet' }, 166),
+    set('sizes', 'dist', line(fixed('ab '), fixed('cd', {}, 40)), 300),
+    set('alone', 'dist', line(fixed('a', {}, 40)), 300),
+    set('alone-turned', 'dist', line(text(KANJI, 40, {}, '日')), 300, 'eaVert'),
+    set('closing', 'dist', line(fixed('ab  ', {}, 40)), 300),
+    set('kanji', 'dist', line(text(KANJI, 40, {}, '日本')), 300),
+    set(
+      'turned',
+      'just',
+      line(text(KANJI, 40, {}, '日 ab 本 cd 語 ef 文 gh 中 ij 日 ab')),
+      300,
+      'eaVert',
+    ),
+    set('turned-dist', 'dist', line(text(KANJI, 40, {}, '日本ab')), 300, 'eaVert'),
+    set('stacked', 'just', line(stacked), 300, 'wordArtVert'),
+    set('stacked-dist', 'dist', line(stacked), 300, 'wordArtVert'),
+    set('no-break', 'just', line(fixed(`aa bb${NBSP}cc dd ee ff gg`))),
+    set('tagged', 'just', line(gothic('日本ab cd語日本語日本')), 165),
+    set('tagged-latin', 'just', line(gothic('aa bb cc dd ee ff gg'))),
+    set('tagged-digits', 'just', line(gothic('日本2024年日本語日本語')), 145),
+    set(
+      'tagged-sizes',
+      'just',
+      line(gothic('日本'), gothic('語日', JAPANESE, {}, 30), gothic('本語日本語日本')),
+      165,
+    ),
+    set(
+      'tagged-around',
+      'just',
+      line(gothic('日本語'), gothic('ab cd', ENGLISH), gothic('日本語日本語')),
+      165,
+    ),
+    set(
+      'tagged-between',
+      'just',
+      line(gothic('日本語', ENGLISH), gothic('日本語'), gothic('日本語日本語', ENGLISH)),
+      165,
+    ),
+    set('tagged-break', 'just', {
+      rows: [{ runs: [gothic('日本語')], br: mark }, { runs: [gothic('日本語日')] }],
+    }),
+    set('tagged-hung', 'just', line(gothic('ああ いい うう、ええ おお')), 150),
+    set('tagged-fitting', 'just', line(gothic('ああ いい うう、ええ おお')), 170),
+    set('tagged-hung-dist', 'dist', line(gothic('ああ いい うう、ええ おお')), 150),
+    ...(['just', 'dist'] as const).flatMap((align) => [
+      set(`astral-${align}`, align, {
+        rows: [{ runs: [gothic(`日本${ROOF}語本日`)], br: mark }, { runs: [fixed('bb')] }],
+      }),
+      set(`astral-alone-${align}`, align, {
+        rows: [{ runs: [gothic(`日${ROOF}語`)], br: mark }, { runs: [fixed('bb')] }],
+      }),
+    ]),
+    ...['abab', 'ab ab'].map((letters, i) =>
+      set(`thai-latin-${String(i)}`, 'thaiDist', {
+        rows: [{ runs: [fixed(letters, { tag: THAI })], br: mark }, { runs: [fixed('bb')] }],
+      }),
+    ),
+    set('astral-wrapped', 'just', line(gothic(`日本${ROOF}語本日日本${ROOF}語本日`))),
+    ...(['justLow', 'thaiDist'] as const).map((align) =>
+      set(`tagged-${align}`, align, line(gothic('日本 語日 本語日本語')), 125),
+    ),
+    set(
+      'tagged-turned',
+      'just',
+      line(gothic('日本語日本語日本語日本語日本語', JAPANESE, {}, 40)),
+      300,
+      'eaVert',
+    ),
+    set(
+      'tagged-stacked',
+      'just',
+      line(gothic('日本語日本語日本語日本語日本語', JAPANESE, {}, 40)),
+      300,
+      'wordArtVert',
+    ),
+  ];
+};
+
+/** What a run that is shaped shares spare room between. */
+const shapings = (): readonly BodyProbe[] => {
+  const [KO, KHO, NGO, ACUTE] = [0xe01, 0xe02, 0xe07, 0x301].map((code) =>
+    String.fromCharCode(code),
+  ) as [string, string, string, string];
+  const thai = (letters: string, tag = THAI): BodyRun => text('Tahoma', 20, { tag }, letters);
+  const shaped = (
+    align: 'just' | 'justLow' | 'thaiDist' | 'dist',
+    id: string,
+    run: BodyRun,
+    ends = true,
+  ): BodyProbe =>
+    body(
+      'shaped',
+      `shaped-${align}-${id}`,
+      {
+        rows: ends
+          ? [{ runs: [run], br: { face: LATIN, size: 20 } }, { runs: [text(LATIN, 20, {}, 'a')] }]
+          : [{ runs: [run] }],
+        align,
+      },
+      { width: 200 },
+    );
+  const word = KO + KHO + NGO;
+  const words = `${word} ${KO + KHO}`;
+  const marked = `ab${ACUTE}cd`;
+  const markedWords = `ab cd${ACUTE} ab`;
+  return [
+    shaped('dist', 'marked', fixed(marked)),
+    shaped('dist', 'marked-words', fixed(markedWords)),
+    shaped('dist', 'thai', thai(word)),
+    shaped('dist', 'thai-en', thai(word, ENGLISH)),
+    shaped('dist', 'thai-words', thai(words)),
+    shaped('just', 'marked', fixed(marked, { tag: JAPANESE })),
+    shaped('just', 'marked-words', fixed(markedWords, { tag: JAPANESE })),
+    shaped('just', 'thai-ja', thai(word, JAPANESE)),
+    shaped('just', 'thai', thai(word)),
+    shaped('just', 'thai-words', thai(words)),
+    shaped('justLow', 'thai-words', thai(words)),
+    shaped('justLow', 'marked-words', fixed(markedWords)),
+    shaped('thaiDist', 'thai', thai(word)),
+    shaped('thaiDist', 'thai-alt', thai(word, { lang: 'en-US', altLang: 'th-TH' })),
+    shaped('thaiDist', 'thai-words', thai(words)),
+    shaped('thaiDist', 'thai-digits', thai(`${KO + KHO}12.${NGO}`)),
+    shaped('thaiDist', 'last', thai(word), false),
+  ];
+};
+
+/** Where a run's underline and its strike lie. */
+const ruleds = (): readonly BodyProbe[] => {
+  const ruled = (
+    id: string,
+    runs: readonly BodyRun[],
+    para: Partial<BodyPara> = {},
+    more: Partial<BodyProbe> = {},
+  ): BodyProbe => body('ruled', `ruled-${id}`, { ...line(...runs), ...para }, more);
+  const arial = (letters: string, more: Partial<BodyRun> = LINE, size = 40): BodyRun =>
+    text(LATIN, size, more, letters);
+  const kanji = (letters: string, more: Partial<BodyRun> = LINE): BodyRun =>
+    text(KANJI, 40, more, letters);
+  const upper = { ...LINE, ...SUP };
+  const lower = { ...LINE, ...SUB };
+  const struck = { struck: true } as const;
+  const turned = { width: 300, vert: 'eaVert' } as const;
+  const narrow = { width: 200 } as const;
+  const LONG = 'eeeeeeeeeeeeeee';
+  return [
+    ruled('two-runs', [arial('ab '), arial('cd')]),
+    ruled('two-colours', [
+      arial('ab ', { ...LINE, color: 'FF0000' }),
+      arial('cd', { ...LINE, color: '0000FF' }),
+    ]),
+    ruled('before-plain', [arial('ab '), arial('cd', {})]),
+    ruled('spaces-between', [arial('ab', {}), arial('   '), arial('cd', {})]),
+    ruled('spaces-closing', [arial('ab', {}), arial('   ')]),
+    ruled('closing', [arial('ab   ')]),
+    ruled('words', [arial('ab cd', { underline: 'words' })]),
+    ruled('wrapped', [fixed(WORDS, LINE)], {}, { width: 133 }),
+    ruled('justified', [fixed(WORDS, LINE)], { align: 'just' }, { width: 133 }),
+    ruled('distributed', [fixed('ab cd', LINE)], { align: 'dist' }, { width: 200 }),
+    ruled('sizes-long', [arial('ab'), arial('cdcdcdcdcdcd', LINE, 20)]),
+    ruled('sizes-short', [arial('abababab'), arial('c', LINE, 20)]),
+    ruled('faces', [arial('ab'), fixed('cd', LINE, 40)]),
+    ruled(
+      'sizes-wrapped',
+      [fixed('aaaa ', LINE, 40), fixed('bbbb cccc dddd', LINE)],
+      {},
+      {
+        width: 170,
+      },
+    ),
+    ruled('closing-sizes', [fixed('ab', LINE, 40), fixed(` c d      ${LONG}`, LINE)], {}, narrow),
+    ruled(
+      'closing-just',
+      [fixed('ab', LINE, 40), fixed(` c d      ${LONG}`, LINE)],
+      { align: 'just' },
+      narrow,
+    ),
+    ruled(
+      'closing-run',
+      [fixed('ab', LINE, 40), fixed(' c d', LINE), fixed('          ', LINE, 40)],
+      {},
+      narrow,
+    ),
+    ruled('opening-run', [fixed('     ', LINE, 40), fixed('ab', LINE)], {}, narrow),
+    ruled('sup-beside', [arial('ab'), arial('cd', upper)]),
+    ruled('sup-between', [arial('ab'), arial('cd', upper), arial('ab', LINE, 20)]),
+    ruled('sup-alone', [arial('ab', upper)]),
+    ruled('sub-after-plain', [arial('ab', {}), arial('cd', lower)]),
+    ruled('sub-beside', [arial('ab'), arial('cd', lower)]),
+    ruled('sub-between', [arial('ab'), arial('cd', lower), arial('ab', LINE, 20)]),
+    ruled('subs-alike', [arial('ab', lower), arial('cd', { ...lower, struck: true })]),
+    ruled('sups-falling', [arial('ab', upper), arial('cd', upper, 20)]),
+    ruled('sups-rising', [arial('ab', upper, 20), arial('cd', upper)]),
+    ruled('subs-rising', [arial('ab', lower), arial('cd', lower, 20)]),
+    ruled('subs-falling', [arial('ab', lower, 20), arial('cd', lower)]),
+    ruled('sup-sub', [arial('ab', upper), arial('cd', lower)]),
+    ruled('caps', [arial('abCab', { ...LINE, ...CAPS })]),
+    ruled('caps-struck', [arial('abCab', { ...struck, ...CAPS })]),
+    ruled('struck', [arial('ab ', struck), arial('cdcd  ', struck, 20)]),
+    ruled('struck-sup', [arial('ab', struck), arial('cd', { ...struck, ...SUP })]),
+    ruled('styles', [arial('ab'), arial('cd', { underline: 'dbl' })]),
+    ...(['heavy', 'dbl'] as const).map((underline) =>
+      ruled(underline, [arial('ab', { underline }), arial('cdcd', { underline }, 20)]),
+    ),
+    ruled('turned-kanji', [kanji('日ab')], {}, turned),
+    ruled('turned-kanji-first', [kanji('日'), arial('ab')], {}, turned),
+    ruled('turned-kanji-last', [arial('abababab'), kanji('日')], {}, turned),
+    ruled('turned-sizes', [arial('ab', LINE, 20), arial('cd')], {}, turned),
+    ruled('turned-faces', [fixed('ababab', LINE, 40), arial('cd')], {}, turned),
+    ruled('turned-sup', [kanji('日'), kanji('本', upper)], {}, turned),
+    ruled('turned-sup-alone', [kanji('本', upper)], {}, turned),
+    ruled('turned-struck', [kanji('日', struck), arial('ab', struck)], {}, turned),
+    ruled(
+      'mirrored-kanji',
+      [kanji('日'), arial('ab')],
+      {},
+      {
+        width: 300,
+        vert: 'mongolianVert',
+      },
+    ),
+  ];
+};
+
+/** What a highlight covers. */
+const lights = (): readonly BodyProbe[] => {
+  const lit = 'FFFF00';
+  const on = (face: string, letters = 'ab', size = 40, more: Partial<BodyRun> = {}): BodyRun =>
+    text(face, size, { lit, ...more }, letters);
+  const pair = (id: string, para: BodyPara, pct = 100, more: Partial<BodyProbe> = {}): BodyProbe =>
+    twice('lit', id, para, pct, more);
+  const one = (
+    id: string,
+    runs: readonly BodyRun[],
+    para: Partial<BodyPara> = {},
+    more: Partial<BodyProbe> = {},
+  ): BodyProbe => body('lit', id, { ...line(...runs), ...para }, more);
+  const turned = { width: 300, vert: 'eaVert' } as const;
+  return [
+    ...[50, 200].map((pct) => pair('arial', line(on(LATIN)), pct)),
+    pair('deep', line(on(DEEP))),
+    pair('gothic', line(on(KANJI)), 150),
+    pair('lit-arial-courier', line(on(LATIN), on(FIXED, 'cd'))),
+    pair('lit-impact-courier', line(on('Impact'), on(FIXED, 'cd')), 120),
+    pair('lit-arial-deep', line(on(LATIN), on(DEEP, 'cd', 20))),
+    pair('lit-sup', line(on(LATIN, 'ab', 40, SUP))),
+    pair('lit-sup-mark', {
+      ...line(on(LATIN, 'ab', 40, SUP)),
+      mark: { face: LATIN, size: 40 },
+    }),
+    pair('lit-sup-beside', line(on(LATIN, 'ab', 40, SUP), on(LATIN, 'cd', 20))),
+    pair('lit-mark', { ...line(on(LATIN)), mark: { face: DEEP, size: 10 } }),
+    ...[100, 150].map((pct) =>
+      pair('lit-marker', { ...line(on(LATIN)), ...beside(DEEP, 200) }, pct),
+    ),
+    pair('lit-caps', line(on(FIXED, 'aaaaaaaaaaaaaaaa', 20, CAPS)), 100, { width: 100 }),
+    one('lit-before-plain', [on(LATIN, 'ab '), text(LATIN, 40, {}, 'cd')]),
+    one('lit-two-colours', [on(LATIN, 'ab '), on(LATIN, 'cd', 40, { lit: '00FF00' })]),
+    one('lit-wrapped', [on(FIXED, `${WORDS}  `, 20)], {}, { width: 133 }),
+    one('lit-hanging', [on(FIXED, 'aaaa bbbb   cc', 20)], { align: 'r' }, { width: 133 }),
+    one('lit-justified', [on(FIXED, WORDS, 20)], { align: 'just' }, { width: 133 }),
+    body('lit', 'lit-break', {
+      rows: [
+        { runs: [on(FIXED, 'aa bb   ', 20)], br: { face: LATIN, size: 20 } },
+        { runs: [on(FIXED, 'cc', 20)] },
+      ],
+    }),
+    ...[100, 150].map((pct) => pair('lit-turned', line(on(LATIN)), pct, turned)),
+    pair('lit-turned-kanji', line(on(KANJI, '日ab')), 120, turned),
+    pair('lit-turned-sizes', line(on(LATIN, 'ab', 20), on(FIXED, 'cd')), 100, turned),
+    pair('lit-turned-sup', line(on(LATIN, 'ab', 40, SUP), on(LATIN, 'cd')), 100, turned),
+    pair('lit-mirrored', line(on(KANJI, '日'), on(LATIN, 'cd')), 120, {
+      width: 300,
+      vert: 'mongolianVert',
+    }),
+  ];
+};
+
+export const BODIES: readonly BodyProbe[] = [
+  ...openings(),
+  ...sizes(),
+  ...mixtures(),
+  ...turnings(),
+  ...columns(),
+  ...sides(),
+  ...tags(),
+  ...alignments(),
+  ...blocks(),
+  ...hyphens(),
+  ...stretches(),
+  ...ruleds(),
+  ...lights(),
 ];
 
-/** One answer to each question about a body; `BODY_RIVALS` lists the others. */
-export interface BodyRules {
-  /** What a paragraph's first line is wrapped in. */
-  readonly width: 'the column past its start' | 'the column past marL' | 'the whole column';
-  /** Where a marker goes when its line is centred or set right. */
-  readonly travel: 'with its line' | 'nowhere';
-  /** What `@marR` does. */
-  readonly right: 'narrows the column' | 'nothing';
-  /** Whose box divides a line of several faces; the mark's is at the size the run before it asks. */
-  readonly shared:
-    | 'every run at its drawn size, and the mark'
-    | 'every run at its drawn size'
-    | 'every run at its asked size, and the mark'
-    | 'every run at its drawn size, and the mark at its own'
-    | "every run at its drawn size, and the mark at the line's"
-    | "every run at its drawn size, and the mark at that run's drawn size"
-    | 'every run at its drawn size, and the mark unshifted'
-    | 'every run at its drawn size, and the mark on every line'
-    | 'every run at its drawn size, and the mark and the marker'
-    | 'the largest run'
-    | 'the boxes unscaled';
-  /** Where glyphs sit across a line of an East Asian column, a marker's among them. */
-  readonly turned:
-    | 'centred on half a line'
-    | 'centred on half a line, a marker on the baseline beside it'
-    | 'centred on half the advance'
-    | "on the face's baseline";
-  /** How wide a stacked column is. */
-  readonly column: 'its cell at the line spacing' | 'its cell' | 'its cell, or nothing if empty';
-  /** Which side a paragraph's space is on where lines stack from the left. */
-  readonly mirrored: 'after first, before last' | 'before first, after last';
+/** In a deck read last: once a session has shaped text, it draws even plain text as glyph ids. */
+export const SHAPED: readonly BodyProbe[] = shapings();
+
+/** The faces the ruled probes are set in, each alone and large, which says where its own rules lie. */
+export const RULED_FACES: readonly string[] = [LATIN, FIXED, KANJI];
+export const RULED_SIZE = 100;
+export const OWN_RULES: readonly BodyProbe[] = RULED_FACES.map((face) =>
+  body('ruled', face, line(text(face, RULED_SIZE, { ...LINE, struck: true }))),
+);
+
+const tagXml = ({ lang, altLang }: Tag): string =>
+  (lang === undefined ? '' : ` lang="${lang}"`) +
+  (altLang === undefined ? '' : ` altLang="${altLang}"`);
+
+const propsXml = (
+  tag: string,
+  { face, size, shift }: BodyMark,
+  attrs = '',
+  paint = '',
+  language = ENGLISH,
+): string =>
+  `<a:${tag}${tagXml(language)}` +
+  ` sz="${String(size * 100)}"${shift === undefined ? '' : ` baseline="${String(shift)}"`}${attrs}>` +
+  `${paint}<a:latin typeface="${face}"/><a:ea typeface="${face}"/></a:${tag}>`;
+
+function runXml(run: BodyRun): string {
+  const solid = (color: string): string => `<a:srgbClr val="${color}"/>`;
+  const attrs =
+    (run.smallCaps === true ? ' cap="small"' : '') +
+    (run.underline === undefined ? '' : ` u="${run.underline}"`) +
+    (run.struck === undefined ? '' : ' strike="sngStrike"');
+  const paint =
+    (run.color === undefined ? '' : `<a:solidFill>${solid(run.color)}</a:solidFill>`) +
+    (run.lit === undefined ? '' : `<a:highlight>${solid(run.lit)}</a:highlight>`);
+  const props = propsXml('rPr', run, attrs, paint, run.tag);
+  // Thai is set in the complex-script face, which every other probe can leave out.
+  const shaped = /\p{Script=Thai}/u.test(run.text)
+    ? props.replace('</a:rPr>', `<a:cs typeface="${run.face}"/></a:rPr>`)
+    : props;
+  return `<a:r>${shaped}<a:t>${run.text}</a:t></a:r>`;
 }
-
-export const BODY_WINNERS: BodyRules = {
-  width: 'the column past its start',
-  travel: 'with its line',
-  right: 'narrows the column',
-  shared: 'every run at its drawn size, and the mark',
-  turned: 'centred on half a line',
-  column: 'its cell at the line spacing',
-  mirrored: 'after first, before last',
-};
-
-export const BODY_RIVALS: { readonly [Q in BodyQuestion]: readonly BodyRules[Q][] } = {
-  width: ['the column past marL', 'the whole column'],
-  travel: ['nowhere'],
-  right: ['nothing'],
-  shared: [
-    'every run at its drawn size',
-    'every run at its asked size, and the mark',
-    'every run at its drawn size, and the mark at its own',
-    "every run at its drawn size, and the mark at the line's",
-    "every run at its drawn size, and the mark at that run's drawn size",
-    'every run at its drawn size, and the mark unshifted',
-    'every run at its drawn size, and the mark on every line',
-    'every run at its drawn size, and the mark and the marker',
-    'the largest run',
-    'the boxes unscaled',
-  ],
-  turned: [
-    'centred on half a line, a marker on the baseline beside it',
-    'centred on half the advance',
-    "on the face's baseline",
-  ],
-  column: ['its cell', 'its cell, or nothing if empty'],
-  mirrored: ['before first, after last'],
-};
-
-/** One drawn string: where it starts along its line, if known, and its baseline across. */
-export type Drawn = readonly [text: string, along: number | null, across: number];
-
-/** The size a run's glyphs are drawn at. */
-const drawnSize = ({ size, shift, smallCaps }: BodyRun): number =>
-  size * (shift === undefined ? 1 : 2 / 3) * (smallCaps === true ? 0.8 : 1);
-
-/** The size a line's closing mark counts at, under each reading. */
-function markSize(runs: readonly BodyRun[], mark: BodyMark, rule: BodyRules['shared']): number {
-  const before = runs.at(-1);
-  const drawn = mark.shift === undefined ? 1 : 2 / 3;
-  switch (rule) {
-    case 'every run at its drawn size, and the mark at its own':
-      return mark.size * drawn;
-    case "every run at its drawn size, and the mark at the line's":
-      return Math.max(...runs.map((run) => run.size)) * drawn;
-    case "every run at its drawn size, and the mark at that run's drawn size":
-      return before === undefined ? 0 : drawnSize(before);
-    case 'every run at its drawn size, and the mark unshifted':
-      return before?.size ?? 0;
-    default:
-      return (before?.size ?? 0) * drawn;
-  }
-}
-
-/** Seven sixths of the font's box, the cell of a stacked glyph (T6). */
-const CELL = 7 / 6;
-/** The advance of Arial's A, in ems, which centres it in its column. */
-const LETTER_A = 1366 / 2048;
-/** The advance of the marker, in ems of Arial for the bullet and of Courier New for the number. */
-const MARKERS = {
-  bullet: { text: '•', em: 717 / 2048 },
-  number: { text: '1000.', em: 5 * 0.6 },
-} as const;
-
-/** The words of a line that fit a width, twelve points a character, and what is left. */
-function fit(words: string, width: number): [string, string] {
-  const all = words.split(' ');
-  let n = 1;
-  while (n < all.length && all.slice(0, n + 1).join(' ').length * 12 <= width) n += 1;
-  return [all.slice(0, n).join(' '), all.slice(n).join(' ')];
-}
-
-/** Where a body draws its strings under a set of rules, and its height where PowerPoint says. */
-export function bodyOf(
-  { paras, width, vert, kept = false }: BodyProbe,
-  rules: BodyRules,
-  boxes: Readonly<Record<string, Box>>,
-): { drawn: Drawn[]; height: number | null } {
-  const boxOf = (face: string): Box => boxes[face] as Box;
-  const share = (face: string): number => {
-    const { ascent, descent } = boxOf(face);
-    return descent / (ascent + descent);
-  };
-  const stacked = vert === 'wordArtVert' || vert === 'wordArtVertRtl';
-  const turned = vert === 'eaVert' || vert === 'mongolianVert';
-  const mirrored = vert === 'mongolianVert' || vert === 'wordArtVert';
-
-  interface Line {
-    readonly runs: readonly BodyRun[];
-    readonly mark?: BodyMark | undefined;
-    readonly along: number;
-    readonly marker?: (BodyRun & { readonly along: number }) | undefined;
-    readonly pct: number;
-  }
-  const drawn: Drawn[] = [];
-  let at = 0;
-  paras.forEach((para, index) => {
-    const { marL = 0, indent = 0, pct = 100, before = 0, after = 0 } = para;
-    const column = width - (rules.right === 'nothing' ? 0 : (para.marR ?? 0));
-    const lines: Line[] = [];
-    para.rows.forEach(({ runs, br }, row) => {
-      const mark = br ?? (row === para.rows.length - 1 ? (para.mark ?? runs.at(-1)) : undefined);
-      const [only] = runs;
-      if (typeof para.marker === 'object') {
-        const { char, face, percent } = para.marker;
-        const size = ((only?.size ?? 0) * percent) / 100;
-        const marker = { text: char, face, size, along: marL + indent };
-        lines.push({ runs, mark, along: marL, pct, ...(row === 0 ? { marker } : {}) });
-        return;
-      }
-      if (only?.face !== FIXED.face || runs.length > 1) {
-        lines.push({ runs, mark, along: marL + indent, pct });
-        return;
-      }
-      const marker = para.marker === undefined ? undefined : MARKERS[para.marker];
-      const markerAt = Math.max(0, marL + Math.min(0, indent));
-      const start =
-        marker === undefined
-          ? marL + indent
-          : Math.max(marL, -indent, markerAt + marker.em * only.size);
-      let rest = only.text;
-      for (let n = 0; rest !== ''; n += 1) {
-        const left = n === 0 ? start : marL;
-        const past = { 'the column past marL': marL, 'the whole column': 0 }[rules.width as string];
-        const [words, more] = fit(rest, column - (n === 0 ? (past ?? left) : left));
-        rest = more;
-        const spare = column - left - words.length * 12;
-        const offset = { ctr: spare / 2, r: spare, l: 0 }[para.align ?? 'l'];
-        const marked =
-          rest === '' || rules.shared === 'every run at its drawn size, and the mark on every line';
-        lines.push({
-          runs: [{ ...only, text: words }],
-          ...(marked ? { mark } : {}),
-          along: left + offset,
-          pct,
-          ...(n === 0 && marker !== undefined
-            ? {
-                marker: {
-                  text: marker.text,
-                  face: LATIN,
-                  size: only.size,
-                  along: markerAt + (rules.travel === 'nowhere' ? 0 : offset),
-                },
-              }
-            : {}),
-        });
-      }
-    });
-
-    const swap = mirrored && rules.mirrored === 'after first, before last';
-    const paid = {
-      before: index > 0 || kept ? before : 0,
-      after: index < paras.length - 1 || kept ? after : 0,
-    };
-    at += swap ? paid.after : paid.before;
-    lines.forEach(({ runs, mark, along, marker, pct: percent }, n) => {
-      const last = index === paras.length - 1 && n === lines.length - 1 && !kept;
-      const asked = Math.max(
-        ...runs.map((run) => run.size),
-        runs.length === 0 ? (mark?.size ?? 0) : 0,
-      );
-      const largest = runs.find((run) => run.size === asked);
-      const face = largest?.face ?? mark?.face ?? LATIN;
-      const cell = CELL * (boxOf(face).ascent + boxOf(face).descent) * asked;
-      const natural = stacked ? cell : NATURAL * asked;
-      const empty = runs.length === 0;
-      const advance = stacked
-        ? {
-            'its cell at the line spacing': (percent / 100) * cell,
-            'its cell': cell,
-            'its cell, or nothing if empty': empty ? 0 : (percent / 100) * cell,
-          }[rules.column]
-        : (percent / 100) * natural;
-
-      const counted = [
-        ...runs.map((run) => ({
-          face: run.face,
-          size:
-            rules.shared === 'every run at its asked size, and the mark'
-              ? run.size
-              : drawnSize(run),
-        })),
-        ...(empty ? [{ face, size: asked }] : []),
-        ...(mark === undefined || empty || rules.shared === 'every run at its drawn size'
-          ? []
-          : [{ face: mark.face, size: markSize(runs, mark, rules.shared) }]),
-        ...(marker !== undefined &&
-        rules.shared === 'every run at its drawn size, and the mark and the marker'
-          ? [marker]
-          : []),
-      ];
-      const parts = rules.shared === 'the largest run' ? [{ face, size: asked }] : counted;
-      const raw = rules.shared === 'the boxes unscaled';
-      const down = Math.max(
-        ...parts.map(({ face: one, size }) => (raw ? boxOf(one).descent : share(one)) * size),
-      );
-      const up = Math.max(
-        ...parts.map(({ face: one, size }) => (raw ? boxOf(one).ascent : 1 - share(one)) * size),
-      );
-      const halved = stacked || (turned && rules.turned !== "on the face's baseline");
-      const descent = halved ? natural / 2 : (natural * down) / (up + down);
-      // The rule of `lastLine`, over this line's own natural height.
-      const height =
-        natural *
-        NATURAL ** -1 *
-        lastLine((advance / natural) * NATURAL, (descent / natural) * NATURAL);
-      const drop =
-        turned && rules.turned === 'centred on half the advance' ? advance / 2 : height - descent;
-      const box = last ? height : advance;
-      const offsetOf = ({ face: one, size }: BodyMark): number => {
-        const { ascent, descent: below } = boxOf(one);
-        if (stacked) return (LETTER_A * size) / 2;
-        return halved ? ((ascent - below) / 2) * size : 0;
-      };
-      const acrossOf = (from: number): number => at + (mirrored ? box - from : from);
-      if (marker !== undefined) {
-        const beside =
-          rules.turned === 'centred on half a line, a marker on the baseline beside it';
-        const offset = offsetOf(beside ? (runs[0] ?? marker) : marker);
-        drawn.push([marker.text, marker.along, acrossOf(drop + offset)]);
-      }
-      runs.forEach((run, k) => {
-        const raised = ((run.shift ?? 0) / 100000) * run.size;
-        drawn.push([
-          run.smallCaps === true ? run.text.toUpperCase() : run.text,
-          k === 0 && !stacked ? along : null,
-          acrossOf(drop + offsetOf(run) - raised),
-        ]);
-      });
-      at += box;
-    });
-    at += swap ? paid.before : paid.after;
-  });
-  return { drawn, height: vert === undefined ? at : null };
-}
-
-const markXml = (tag: string, { face, size, shift }: BodyMark, more = ''): string =>
-  `<a:${tag} lang="en-US" sz="${String(size * 100)}"${shift === undefined ? '' : ` baseline="${String(shift)}"`}${more}><a:latin typeface="${face}"/><a:ea typeface="${face}"/></a:${tag}>`;
 
 function markerXml(marker: BodyPara['marker']): string {
   if (marker === undefined) return '';
@@ -1080,37 +1330,34 @@ export function bodyXml({ paras }: BodyProbe): string {
       ].join('');
       const kids =
         (para.pct === undefined ? '' : spacingXml('lnSpc', { pct: para.pct })) +
-        (para.before === undefined ? '' : spacingXml('spcBef', { pts: para.before })) +
-        (para.after === undefined ? '' : spacingXml('spcAft', { pts: para.after })) +
-        markerXml(para.marker);
+        (para.before === undefined ? '' : spacingXml('spcBef', para.before)) +
+        (para.after === undefined ? '' : spacingXml('spcAft', para.after)) +
+        markerXml(para.marker) +
+        (para.inherits === undefined ? '' : `<a:defRPr${tagXml(para.inherits)}/>`);
       const rows = para.rows
         .map(
           ({ runs, br: ends }) =>
-            runs
-              .map((run) => {
-                const more = run.smallCaps === true ? ' cap="small"' : '';
-                return `<a:r>${markXml('rPr', run, more)}<a:t>${run.text}</a:t></a:r>`;
-              })
-              .join('') + (ends === undefined ? '' : `<a:br>${markXml('rPr', ends)}</a:br>`),
+            runs.map(runXml).join('') +
+            (ends === undefined ? '' : `<a:br>${propsXml('rPr', ends)}</a:br>`),
         )
         .join('');
-      const end = para.mark === undefined ? '' : markXml('endParaRPr', para.mark);
+      const end = para.mark === undefined ? '' : propsXml('endParaRPr', para.mark);
       return `<a:p><a:pPr${attrs}>${kids}</a:pPr>${rows}${end}</a:p>`;
     })
     .join('');
 }
 
 /** The attributes of a body besides its zero insets. */
-export const bodyAttrs = ({ vert, kept }: BodyProbe): string =>
-  (vert === undefined ? '' : ` vert="${vert}"`) + (kept === true ? ' spcFirstLastPara="1"' : '');
+export const bodyAttrs = ({ vert, kept, centred, unwrapped }: BodyProbe): string =>
+  (vert === undefined ? '' : ` vert="${vert}"`) +
+  (unwrapped === true ? ' wrap="none"' : '') +
+  (centred === true ? ' anchorCtr="1"' : '') +
+  (kept === true ? ' spcFirstLastPara="1"' : '');
 
 export const bodyShape = (probe: BodyProbe): string =>
-  textBox(2, 'body', LEFTS[0], 't', bodyXml(probe), bodyAttrs(probe)).replace(
-    `cx="${emu(WIDTH)}"`,
-    `cx="${emu(probe.width)}"`,
-  );
+  textBox(2, 'body', LEFTS[0], 't', bodyXml(probe), bodyAttrs(probe), probe.width);
 
-/** A drawn origin on the slide, in points, as a distance along its line and across the stack. */
+/** A place on the slide, in points, as a distance along a body's lines and across its stack. */
 export function placed(
   { vert, width }: BodyProbe,
   x: number,

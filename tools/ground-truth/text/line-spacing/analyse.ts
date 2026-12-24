@@ -2,63 +2,69 @@
  * Experiment T15, step 4 - score every reading of a spaced line and write the fixture.
  *
  * ```
- * node tools/ground-truth/text/line-spacing/analyse.ts <work-dir> [--fixture]
+ * node tools/ground-truth/text/line-spacing/analyse.ts <work-dir> [--fixture] [--show <id>,<id>]
  * ```
  *
  * Throws unless the rule fits every probe of every face, every rival misses one, a table cell's text
  * lands where a text box's does, and only `OTHER_BOX`'s faces are divided by another box.
+ * `--show` prints whole bodies as they were read beside what the rules predict.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { repoPath } from '../../../repo/root.ts';
-import { readEmf } from '../../lib/emf.ts';
+import { readEmf, type EmfText } from '../../lib/emf.ts';
 import { fixtureJson } from '../../lib/json.ts';
 import {
-  advanceOf,
   baseline,
   BASELINE_RIVALS,
-  BODIES,
+  BODY_MODEL,
   BODY_RIVALS,
-  BODY_WINNERS,
-  bodyAttrs,
   bodyOf,
-  bodyXml,
-  FACES,
-  HEIGHT,
-  JUSTIFIED,
-  justified,
-  JUSTIFIED_RIVALS,
+  joined,
   LAST_LINE_RIVALS,
   lastLine,
-  NATURAL,
-  OTHER_BOX,
-  OUTER,
   outer,
-  OUTER_FACE,
   OUTER_RIVALS,
   outerBaselines,
-  placed,
-  PROBES,
-  RIGHT,
   STACK_RIVALS,
   STACK_WINNERS,
   stackOf,
+  type Baseline,
+  type BodyModel,
+  type Face,
+  type Glyph,
+  type LastLine,
+  type Outer,
+  type Painted,
+  type StackRules,
+} from './models.ts';
+import {
+  advanceOf,
+  BODIES,
+  bodyAttrs,
+  bodyXml,
+  FACES,
+  HEIGHT,
+  NATURAL,
+  OTHER_BOX,
+  OUTER,
+  OUTER_FACE,
+  OWN_RULES,
+  placed,
+  PROBES,
+  SHAPED,
+  RULED_FACES,
+  RULED_SIZE,
   STACKS,
   stackXml,
   TOP,
-  type Baseline,
+  type BodyProbe,
   type BodyQuestion,
-  type BodyRules,
   type Box,
-  type Drawn,
-  type Justified,
-  type LastLine,
-  type Outer,
   type Probe,
   type StackQuestion,
-  type StackRules,
 } from './probes.ts';
 
 const FIXTURE = repoPath('corpus/ground-truth/line-spacing.json');
@@ -67,6 +73,10 @@ const UNIT = 72 / 600;
 /** How far a drawn baseline and a height from the object model may be off, in points. */
 const DRAWN = UNIT * 1.1;
 const REPORTED = 0.01;
+/** The same where a rise or a cell was rounded before it was added. */
+const SUMMED = UNIT * 1.7;
+/** How far the sum of a line's advances may drift, each of them rounded to a whole unit. */
+const DRIFT = 0.003;
 
 const args = process.argv.slice(2);
 const dir = args[0];
@@ -105,8 +115,9 @@ const deckReading = (name: string): DeckReading =>
 /** The slide's baselines by letter, each held to the face it was asked for. */
 function lettersOf(emf: string, face: string): (letter: string) => number {
   const at = new Map<string, number>();
-  for (const text of readEmf(readFileSync(join(dir ?? '', emf))).texts) {
-    const letter = text.text.trim();
+  for (const [i, text] of readEmf(readFileSync(join(dir ?? '', emf))).texts.entries()) {
+    // Once a session has drawn shaped text it draws a table's as glyph ids: the same letters in turn.
+    const letter = text.glyphIndices ? 'ABCDEF'.charAt(i) : text.text.trim();
     if (!/^[A-F]$/.test(letter)) continue;
     if (text.font?.face !== face)
       throw new Error(`${emf}: ${letter} is in ${String(text.font?.face)}`);
@@ -170,32 +181,93 @@ const stacks = slidesOf('stacks', STACKS.length).map((slide, i) => ({
     .map((text): [string, number] => [text.text, text.origin[1] * UNIT - TOP]),
 }));
 
-/** The right end of each drawn line, in points on the slide, from the top down. */
-function endsOf(emf: string): readonly number[] {
-  const ends = new Map<number, number>();
-  for (const text of readEmf(readFileSync(join(dir ?? '', emf))).texts) {
-    const across = text.dx.reduce((sum, advance) => sum + advance, 0) * Math.abs(text.transform[0]);
-    const y = Math.round(text.origin[1]);
-    ends.set(y, Math.max(ends.get(y) ?? 0, (text.origin[0] + across) * UNIT));
-  }
-  return [...ends].sort((a, b) => a[0] - b[0]).map(([, end]) => end);
-}
-const justifieds = slidesOf('justified', JUSTIFIED.length).map((slide, i) => ({
-  probe: JUSTIFIED[i] as (typeof JUSTIFIED)[number],
-  ends: endsOf(slide.emf),
-}));
+/** One string PowerPoint drew: where its first and last visible characters start, and its baseline. */
+type Drawn = readonly [text: string, along: number, across: number, last: number];
 
-const bodies = slidesOf('bodies', BODIES.length).map((slide, i) => {
-  const probe = BODIES[i] as (typeof BODIES)[number];
-  return {
-    probe,
-    height: slide.block,
-    drawn: readEmf(readFileSync(join(dir, slide.emf))).texts.map(({ text, origin }): Drawn => [
-      text.trim(),
-      ...placed(probe, origin[0] * UNIT, origin[1] * UNIT),
-    ]),
-  };
-});
+/** A body's records with their characters, which a shaped run's holds as one glyph each. */
+function spelled(probe: BodyProbe, texts: readonly EmfText[]): readonly EmfText[] {
+  if (!texts.some(({ glyphIndices }) => glyphIndices)) return texts;
+  const letters = probe.paras.flatMap(({ rows: lines }) =>
+    lines.flatMap(({ runs }) => runs.flatMap((run) => [...run.text])),
+  );
+  let at = 0;
+  return texts.map((record) => {
+    const here = letters.slice(at, (at += record.dx.length));
+    const text = here.join('');
+    if (!record.glyphIndices && record.text !== text)
+      throw new Error(`${probe.id} drew ${record.text} for ${text}`);
+    return { ...record, text };
+  });
+}
+
+function drawnOn(probe: BodyProbe, emf: string): readonly Drawn[] {
+  return spelled(probe, readEmf(readFileSync(join(dir ?? '', emf))).texts).flatMap(
+    ({ text, dx, origin, transform }): Drawn[] => {
+      if (text.trim() === '') return [];
+      /** Where the character that follows this much of the string starts. */
+      const after = (length: number): readonly [number, number] => {
+        const skipped = dx.slice(0, length).reduce((sum, advance) => sum + advance, 0);
+        const x = origin[0] + skipped * transform[0];
+        const y = origin[1] + skipped * transform[1];
+        return placed(probe, x * UNIT, y * UNIT);
+      };
+      const [along, across] = after(text.length - text.trimStart().length);
+      // An advance belongs to a code point, and a combining mark is placed by its face.
+      const seen = [...text.replace(/[\s\p{M}]+$/u, '')];
+      return [[text.trim(), along, across, after(seen.length - 1)[0]]];
+    },
+  );
+}
+
+/** What is painted on a body, its slide's own white aside. */
+function paintedOn(probe: BodyProbe, emf: string): readonly Painted[] {
+  const boxes = readEmf(readFileSync(join(dir ?? '', emf))).marks.flatMap((mark): Painted[] => {
+    if (mark.kind !== 'fill' || mark.color === 'FFFFFF' || mark.points.length === 0) return [];
+    // A polygon's points sit half a unit before the place they stand for.
+    const corners = mark.points.map(([x, y]) => placed(probe, (x + 0.5) * UNIT, (y + 0.5) * UNIT));
+    const spanOf = (axis: 0 | 1): readonly [number, number] => {
+      const values = corners.map((corner) => corner[axis]);
+      return [Math.min(...values), Math.max(...values)];
+    };
+    return [{ color: mark.color, along: spanOf(0), across: spanOf(1) }];
+  });
+  return joined(boxes, SUMMED);
+}
+
+const bodies = (
+  [
+    ['bodies', BODIES],
+    ['shaped', SHAPED],
+  ] as const
+).flatMap(([deck, probes]) =>
+  slidesOf(deck, probes.length).map((slide, i) => {
+    const probe = probes[i] as BodyProbe;
+    return {
+      probe,
+      height: slide.block,
+      drawn: drawnOn(probe, slide.emf),
+      painted: paintedOn(probe, slide.emf),
+    };
+  }),
+);
+
+/** Where each ruled face's own rules lie, in ems from its baseline. */
+const ownRules = new Map(
+  slidesOf('rules', OWN_RULES.length).map((slide, i): [string, NonNullable<Face['rules']>] => {
+    const probe = OWN_RULES[i] as BodyProbe;
+    const [run] = drawnOn(probe, slide.emf);
+    const [strike, underline] = paintedOn(probe, slide.emf).map(({ across: [top, bottom] }) => ({
+      offset: (top - (run?.[2] ?? NaN)) / RULED_SIZE,
+      thickness: (bottom - top) / RULED_SIZE,
+    }));
+    if (strike === undefined || underline === undefined)
+      throw new Error(`${probe.id} has no rules`);
+    return [RULED_FACES[i] as string, { underline, strike }];
+  }),
+);
+const faces: Readonly<Record<string, Face>> = Object.fromEntries(
+  FACES.map((face) => [face, { box: boxes[face] as Box, rules: ownRules.get(face) }]),
+);
 
 const near = (a: number, b: number, within: number): boolean => Math.abs(a - b) <= within;
 const wrong: string[] = [];
@@ -295,16 +367,6 @@ const questions = {
       return near(lines[0], first, DRAWN) && near(lines[1], second, DRAWN);
     },
   ),
-  justified: score<(typeof justifieds)[number], Justified>(
-    'justified',
-    justifieds,
-    ({ probe }) => probe.align,
-    justified,
-    JUSTIFIED_RIVALS,
-    // A line of eight characters at 20 pt is far from the edge unless it was stretched to it.
-    ({ probe, ends }, rule) =>
-      rule(probe).every((full, i) => near(ends[i] ?? 0, RIGHT, 2) === full),
-  ),
 };
 for (const [question, rivals] of Object.entries(STACK_RIVALS) as [
   StackQuestion,
@@ -329,35 +391,89 @@ for (const [question, rivals] of Object.entries(STACK_RIVALS) as [
     },
   );
 }
+/** Whether strings read off a slide are these characters, each starting and ending where they say. */
+function spells(drawn: readonly Drawn[], glyphs: readonly Glyph[]): boolean {
+  let at = 0;
+  const starts = drawn.map(([text, along, across, last]) => {
+    const visible = [...text.replace(/[\s\p{M}]/gu, '')];
+    const chars = glyphs.slice(at, (at += visible.length));
+    const [first] = chars;
+    return (
+      first !== undefined &&
+      chars.map(({ char }) => char).join('') === visible.join('') &&
+      reaches(along, first.along) &&
+      reaches(last, chars.at(-1)?.along ?? null) &&
+      near(across, first.across, SUMMED)
+    );
+  });
+  return at === glyphs.length && starts.every(Boolean);
+}
+
+/** Whether a place along a line is where it is said to be, if that is known. */
+const reaches = (seen: number | null, said: number | null): boolean =>
+  seen !== null && (said === null || near(seen, said, SUMMED + DRIFT * seen));
+
+const coincide = (seen: readonly Painted[], said: readonly Painted[]): boolean =>
+  seen.length === said.length &&
+  seen.every((one, i) => {
+    const other = said[i] as Painted;
+    return (
+      one.color === other.color &&
+      ([0, 1] as const).every(
+        (end) =>
+          reaches(one.along[end], other.along[end]) &&
+          near(one.across[end], other.across[end], SUMMED),
+      )
+    );
+  });
+
+const predicted = (probe: BodyProbe, model: BodyModel): ReturnType<typeof bodyOf> => {
+  const body = bodyOf(probe, model, faces);
+  return { ...body, painted: joined(body.painted, SUMMED) };
+};
 for (const [question, rivals] of Object.entries(BODY_RIVALS) as [
   BodyQuestion,
-  readonly string[],
+  Readonly<Record<string, Partial<BodyModel>>>,
 ][]) {
-  const asked = (rule: string): BodyRules => ({ ...BODY_WINNERS, [question]: rule });
-  bodyScores[question] = score<(typeof bodies)[number], string>(
+  bodyScores[question] = score<(typeof bodies)[number], BodyModel>(
     question,
     bodies.filter(({ probe }) => probe.asks === question),
     ({ probe }) => probe.id,
-    BODY_WINNERS[question],
-    Object.fromEntries(rivals.map((rival) => [rival, rival])),
-    ({ probe, drawn, height }, rule) => {
-      const predicted = bodyOf(probe, asked(rule), boxes);
-      // A stacked glyph's advance and a shifted run's rise are each rounded before they are added.
-      const within = ['column', 'mirrored', 'shared'].includes(question) ? DRAWN * 1.6 : DRAWN;
+    BODY_MODEL,
+    Object.fromEntries(
+      Object.entries(rivals).map(([name, switched]) => [name, { ...BODY_MODEL, ...switched }]),
+    ),
+    ({ probe, drawn, painted, height }, model) => {
+      const body = predicted(probe, model);
       return (
-        (predicted.height === null || near(predicted.height, height, REPORTED)) &&
-        predicted.drawn.length === drawn.length &&
-        predicted.drawn.every(([text, along, across], i) => {
-          const [seen, seenAlong, seenAcross] = drawn[i] as Drawn;
-          return (
-            seen === text &&
-            (along === null || near(seenAlong ?? NaN, along, DRAWN)) &&
-            near(seenAcross, across, within)
-          );
-        })
+        (body.height === null || near(body.height, height, REPORTED)) &&
+        spells(drawn, body.glyphs) &&
+        coincide(painted, body.painted)
       );
     },
   );
+}
+const shown = args[args.indexOf('--show') + 1]?.split(',') ?? [];
+if (args.includes('--show')) {
+  const at = (value: number | null): string => (value === null ? '?' : value.toFixed(2));
+  const boxed = ({ color, along, across }: Painted): string =>
+    `${color} ${along.map(at).join('..')} by ${across.map(at).join('..')}`;
+  for (const { probe, drawn, painted, height } of bodies.filter((one) =>
+    shown.includes(one.probe.id),
+  )) {
+    const body = predicted(probe, BODY_MODEL);
+    console.log(`\n${probe.id}: ${at(height)} high, predicted ${at(body.height)}`);
+    console.log(
+      '  read',
+      drawn.map(([text, x, y, last]) => `${text} ${at(x)}..${at(last)},${at(y)}`).join(' | '),
+    );
+    console.log(
+      '  said',
+      body.glyphs.map(({ char, along, across }) => `${char} ${at(along)},${at(across)}`).join(' '),
+    );
+    console.log('  painted', painted.map(boxed).join(' | '));
+    console.log('  said   ', body.painted.map(boxed).join(' | '));
+  }
 }
 for (const row of rows) {
   const { size, face } = row.probe;
@@ -376,17 +492,29 @@ console.log(`a cell's text lands where a text box's does, ${String(rows.length)}
 if (args.includes('--fixture')) {
   const { session } = deckReading('control');
   const round = (value: number, digits: number): number => Number(value.toFixed(digits));
+  const rounded = (rules: Face['rules']): Face['rules'] =>
+    rules && {
+      underline: {
+        offset: round(rules.underline.offset, 4),
+        thickness: round(rules.underline.thickness, 4),
+      },
+      strike: {
+        offset: round(rules.strike.offset, 4),
+        thickness: round(rules.strike.thickness, 4),
+      },
+    };
   writeFileSync(
     FIXTURE,
     fixtureJson({
       $comment:
-        "T15: two lines at one a:lnSpc, in points. drop is the first baseline below the top of the text, block both lines' height; a table cell gave the same. outer is two paragraphs with space before and after in a 500 pt body, both baselines below its top. stacks are paragraphs in the theme's Arial, each text drawn with its baseline, and the block's height. bodies are paragraphs of any face in a body of that width and those attributes, each text with where it starts along its line and its baseline across the lines, from the corner they start at. justified is two lines with a break between them and where each ends, in a body whose right edge is 220. tools/ground-truth/text/line-spacing.",
+        "T15: two lines at one a:lnSpc, in points. drop is the first baseline below the top of the text, block both lines' height; a table cell gave the same. outer is two paragraphs with space before and after in a 500 pt body, both baselines below its top. stacks are paragraphs in the theme's Arial, each text drawn with its baseline, and the block's height. bodies are paragraphs of any face in a body of that width and those attributes: each text with where its first visible character starts along its line, its baseline across the lines, from the corner they start at, and where its last one starts, and each rule or highlight as a colour, its two ends along and its two across. rules are a face's own underline and strike in ems, the top edge below the baseline. tools/ground-truth/text/line-spacing.",
       measuredOn: `PowerPoint ${session.version} build ${session.build}, Chromium ${chromium}`,
       questions: { ...questions, ...stackScores, ...bodyScores },
       faces: FACES.map((face) => ({
         face,
         ...(boxes[face] as Box),
         ...(OTHER_BOX.includes(face) ? { dividedAt: round(inPowerPoint(face) / NATURAL, 4) } : {}),
+        ...(ownRules.has(face) ? { rules: rounded(ownRules.get(face)) } : {}),
       })),
       rows: rows.map(({ probe: { face, size, spacing }, drop, block }) => ({
         face,
@@ -399,22 +527,22 @@ if (args.includes('--fixture')) {
         ...probe,
         lines: lines.map((line) => round(line, 2)),
       })),
-      justified: justifieds.map(({ probe, ends }) => ({
-        ...probe,
-        ends: ends.map((end) => round(end, 1)),
-      })),
-      bodies: bodies.map(({ probe, drawn, height }) => ({
+      bodies: bodies.map(({ probe, drawn, painted, height }) => ({
         id: probe.id,
         asks: probe.asks,
         width: probe.width,
         attrs: bodyAttrs(probe).trim(),
         xml: bodyXml(probe),
         ...(probe.vert === undefined ? { height: round(height, 3) } : {}),
-        drawn: drawn.map(([text, along, across]) => [
-          text,
-          round(along ?? NaN, 2),
-          round(across, 2),
-        ]),
+        drawn: drawn.map(([text, ...at]) => [text, ...at.map((value) => round(value, 2))]),
+        ...(painted.length === 0
+          ? {}
+          : {
+              painted: painted.map(({ color, along, across }) => [
+                color,
+                ...[...along, ...across].map((value) => round(value ?? NaN, 2)),
+              ]),
+            }),
       })),
       stacks: stacks.map(({ probe, lines, height }) => ({
         id: probe.id,

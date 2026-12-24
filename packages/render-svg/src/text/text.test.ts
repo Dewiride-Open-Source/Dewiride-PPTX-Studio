@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseSheet, parseTheme, type Sheet } from '@pptx-studio/model';
-import { turnedInsets } from '@pptx-studio/text';
+import { SOFT_HYPHEN, turnedInsets } from '@pptx-studio/text';
 import { parseXmlString } from '@pptx-studio/xml';
 
 import fixture from '../../../../corpus/ground-truth/text-rendering.json' with { type: 'json' };
@@ -18,14 +18,9 @@ import type { FaceBox, RunFont } from '@pptx-studio/text';
 
 import { createTextEngine, textBlockOf } from './draw.js';
 import { textNodes } from './emit.js';
+import { alignOffset, stretches } from './align.js';
 import { layoutText, textTurn, type TextBlock } from './layout.js';
-import {
-  SHIFT_SIZE_RATIO,
-  SMALL_CAPS_RATIO,
-  alignOffset,
-  capStretches,
-  stretches,
-} from './lines.js';
+import { SHIFT_SIZE_RATIO, SMALL_CAPS_RATIO, capStretches } from './pieces.js';
 import {
   resolveText,
   type ResolvedFrame,
@@ -70,15 +65,6 @@ const alignRows = fixture.powerpoint.align as readonly {
   width: number;
   naturalWidth: number;
   anchorWidth: number;
-}[];
-
-const baselineRows = fixture.powerpoint.baseline.rows as readonly {
-  probe: string;
-  face: string;
-  size: number;
-  sizes: readonly number[];
-  lineHeight: number;
-  drop: number;
 }[];
 
 const capsRows = fixture.powerpoint.caps as readonly {
@@ -133,6 +119,8 @@ function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
     strike: undefined,
     caps: undefined,
     baseline: 0,
+    lang: undefined,
+    altLang: undefined,
     ...over,
   };
 }
@@ -151,6 +139,7 @@ function paragraph(
     lineSpacing: { kind: 'percent', value: 100000 },
     spaceBefore: { kind: 'points', value: 0 },
     spaceAfter: { kind: 'points', value: 0 },
+    tailoring: {},
     segments: [{ runs, mark: runs.at(-1) ?? run('') }],
     bullet: null,
     ...over,
@@ -478,64 +467,115 @@ describe('layoutText', () => {
     expect(spaced.lines[0]?.leftPt).toBeCloseTo(bare.lines[0]?.leftPt ?? 0, 10);
   });
 
-  it('stretches a justified line with word-spacing and not with positions', () => {
-    const block = laid(body([paragraph([run('a b c')], { align: 'dist' })]));
-    const line = block.lines[0];
-    expect(line?.wordSpacingPt).toBeGreaterThan(0);
-    expect(line?.pieces[0]?.leftPt).toBe(0);
+  it('parts the words of a wrapped justified line, and leaves the last line as it is', () => {
+    const block = laid(body([paragraph([run('aaa bbb ccc ddd eee')], { align: 'just' })]));
+    // Fifteen characters of 32 points leave 120 of the 600 to three gaps, none to the closing space.
+    expect(block.lines.map(({ widthPt }) => widthPt)).toEqual([600, 96]);
+    expect(
+      block.lines.map(({ pieces }) =>
+        pieces.map((piece) => [
+          piece.text,
+          piece.leftPt,
+          piece.letterSpacingPt,
+          piece.wordSpacingPt,
+        ]),
+      ),
+    ).toEqual([
+      [
+        ['aaa bbb ccc ddd', 0, 0, 40],
+        [' ', 600, 0, 0],
+      ],
+      [['eee', 0, 0, 0]],
+    ]);
   });
 
-  it('leaves a justified line with no space alone', () => {
-    const block = laid(body([paragraph([run('abc')], { align: 'dist' })]));
-    expect(block.lines[0]?.wordSpacingPt).toBe(0);
+  it('parts every letter of a distributed line, the last one too', () => {
+    const [line] = laid(body([paragraph([run('a b c')], { align: 'dist' })])).lines;
+    // Four gaps share what five characters leave of the 600.
+    expect(line?.widthPt).toBe(600);
+    expect(line?.pieces.map((piece) => [piece.letterSpacingPt, piece.wordSpacingPt])).toEqual([
+      [110, 0],
+    ]);
   });
 
-  it('never gives a justified line a negative word spacing', () => {
-    // A line wider than its column has nothing to share out, and pulling the
-    // words together would be a stretch in the other direction.
-    const block = laid(
-      body([paragraph([run('a b', { font: { family: 'Arial', sz: 90000 } })], { align: 'dist' })]),
-    );
-    const line = block.lines[0];
-    const ink = (line?.pieces ?? []).reduce((sum, piece) => sum + piece.widthPt, 0);
-    expect(ink).toBeGreaterThan(600);
-    expect(line?.wordSpacingPt).toBe(0);
+  it('adds what a line shares out to the spacing a run already asks for', () => {
+    const spaced = run('a b c', { font: { family: 'Arial', sz: 3200, spc: 200 } });
+    const [line] = laid(body([paragraph([spaced], { align: 'dist' })])).lines;
+    expect(line?.pieces.map((piece) => piece.letterSpacingPt)).toEqual([2 + 110]);
   });
 
-  it('places a rule over the characters it covers and not the trailing space', () => {
-    const block = laid(body([paragraph([run('ab ', { underline: 'sng' })])]));
-    const rule = block.lines[0]?.pieces[0]?.rules[0];
-    expect(rule?.leftPt).toBe(0);
-    expect(rule?.widthPt).toBeCloseTo(2 * 32, 10);
-    expect(rule?.topPt).toBeCloseTo(0.1 * 32, 10);
+  it('starts a second run after the room the first was given', () => {
+    const [line] = laid(
+      body([paragraph([run('ab'), run('cd', { baseline: 30000 })], { align: 'dist' })]),
+    ).lines;
+    // 64 points, 42.67 of the raised two, and three gaps: the second run starts after two of them.
+    const sharePt = (600 - 64 - (64 * 2) / 3) / 3;
+    expect(line?.pieces.map((piece) => piece.leftPt)).toEqual([
+      0,
+      expect.closeTo(64 + 2 * sharePt, 9),
+    ]);
   });
 
-  it('places a rule per word for u="words"', () => {
-    const block = laid(body([paragraph([run('ab cd', { underline: 'words' })])]));
-    const rules = block.lines[0]?.pieces[0]?.rules ?? [];
-    expect(rules.length).toBe(2);
-    expect(rules[1]?.leftPt).toBeCloseTo(3 * 32, 10);
+  it('centres a distributed line with nothing to part, but not one that wraps', () => {
+    const starts = (text: string): readonly number[] =>
+      laid(body([paragraph([run(text)], { align: 'dist' })]), { widthPt: 40 }).lines.map(
+        ({ leftPt }) => leftPt,
+      );
+    expect(starts('ab')).toEqual([0, (40 - 32) / 2]);
+  });
+
+  it('never draws the letters of a line wider than its column together', () => {
+    // The hyphen a line ends in is drawn past the edge where a letter leaves it no room.
+    const text = `a${SOFT_HYPHEN}b`;
+    const [line] = laid(body([paragraph([run(text)], { align: 'dist' })]), { widthPt: 40 }).lines;
+    expect(line?.pieces.map((piece) => [piece.text, piece.letterSpacingPt])).toEqual([['a-', 0]]);
+    expect(line?.widthPt).toBe(64);
+  });
+
+  it('places a rule under the characters it covers and not the closing space', () => {
+    const [line] = laid(body([paragraph([run('ab ', { underline: 'sng' })])])).lines;
+    expect(line?.rules).toEqual([
+      expect.objectContaining({ leftPt: 0, widthPt: 2 * 32, topPt: expect.closeTo(0.1 * 32, 10) }),
+    ]);
+  });
+
+  it('draws one rule under two runs alike, and two where a colour parts them', () => {
+    const widths = (color: ResolvedRun['color']): readonly number[][] => {
+      const runs = [
+        run('ab ', { underline: 'sng' }),
+        run('cd', { underline: 'sng', color, font: { family: 'Arial', sz: 1600 } }),
+      ];
+      const [line] = laid(body([paragraph(runs)])).lines;
+      return (line?.rules ?? []).map((rule) => [rule.leftPt, rule.widthPt]);
+    };
+    expect(widths(null)).toEqual([[0, 3 * 32 + 2 * 16]]);
+    expect(widths({ r: 1, g: 0, b: 0, a: 1 })).toEqual([
+      [0, 3 * 32],
+      [3 * 32, 2 * 16],
+    ]);
+  });
+
+  it('draws u="words" under the spaces between words as well', () => {
+    const [line] = laid(body([paragraph([run('ab cd', { underline: 'words' })])])).lines;
+    expect(line?.rules.map((rule) => [rule.leftPt, rule.widthPt])).toEqual([[0, 5 * 32]]);
   });
 
   it('stops a strikethrough at the last glyph too, with no underline asked for', () => {
-    const block = laid(body([paragraph([run('ab  ', { strike: 'sngStrike' })])]));
-    const rules = block.lines[0]?.pieces[0]?.rules ?? [];
-    expect(rules.map((rule) => rule.widthPt)).toEqual([2 * 32]);
+    const [line] = laid(body([paragraph([run('ab  ', { strike: 'sngStrike' })])])).lines;
+    expect(line?.rules.map((rule) => rule.widthPt)).toEqual([2 * 32]);
   });
 
   it.each([
-    ['a no-break space', 'ab '],
+    ['a no-break space', 'ab\u00a0'],
     ['a tab', 'ab\t'],
-    ['an ideographic space', 'ab　'],
+    ['an ideographic space', 'ab\u3000'],
   ])('keeps the rule under %s, which is a glyph', (_label, text) => {
-    const rule = laid(body([paragraph([run(text, { underline: 'sng' })])])).lines[0]?.pieces[0]
-      ?.rules[0];
-    expect(rule?.widthPt).toBeCloseTo(3 * 32, 10);
+    const [line] = laid(body([paragraph([run(text, { underline: 'sng' })])])).lines;
+    expect(line?.rules.map((rule) => rule.widthPt)).toEqual([3 * 32]);
   });
 
   it('rules a long run of spaces before a glyph on one unwrapped line in linear time', () => {
-    // At 5 pt a character the whole run fits one line, so the rule's piece
-    // holds spaces with a glyph after them: the shape that is quadratic for / +$/.
+    // The shape that is quadratic for / +$/, and for a rule measured again at every space.
     const spaces = 1 << 17;
     const text = 'a' + ' '.repeat(spaces) + 'b';
     const small = { family: 'Arial', sz: 500 };
@@ -547,9 +587,19 @@ describe('layoutText', () => {
     );
     expect(performance.now() - started).toBeLessThan(2000);
     expect(block.lines.length).toBe(1);
-    const piece = block.lines[0]?.pieces[0];
-    expect(piece?.text).toBe(text);
-    expect(piece?.rules.map((rule) => rule.widthPt)).toEqual([(spaces + 2) * 5, (spaces + 2) * 5]);
+    expect(block.lines[0]?.pieces.map((piece) => piece.text)).toEqual([text]);
+    expect(block.lines[0]?.rules.map((rule) => rule.widthPt)).toEqual([
+      (spaces + 2) * 5,
+      (spaces + 2) * 5,
+    ]);
+  });
+
+  it('lights the spaces a line wraps at, but not those a paragraph ends in', () => {
+    const lit = run('aaa bbb ', { highlight: { r: 1, g: 1, b: 0, a: 1 } });
+    const block = laid(body([paragraph([lit])]), { widthPt: 150 });
+    expect(
+      block.lines.map(({ highlights }) => highlights.map((band) => [band.leftPt, band.widthPt])),
+    ).toEqual([[[0, 4 * 32]], [[0, 3 * 32]]]);
   });
 
   it('draws every ST_TextVerticalType there is', () => {
@@ -997,9 +1047,61 @@ describe('textNodes', () => {
     expect(svg).toContain('fill-opacity="0.5"');
   });
 
-  it('draws a rule as its own element', () => {
-    const svg = svgOf(laid(body([paragraph([run('ab', { underline: 'sng' })])])));
-    expect(svg).toContain('<rect');
+  it('paints a highlight behind its text and a rule over it, each where the layout has it', () => {
+    const yellow = { r: 1, g: 1, b: 0, a: 1 };
+    const block = laid(
+      body([paragraph([run('ab'), run('cd', { highlight: yellow, underline: 'sng' })])]),
+    );
+    const line = block.lines[0]!;
+    const [band, rule] = [line.highlights[0]!, line.rules[0]!];
+    const group = textNodes(block, FRAME_EMU)[0] as SvgElement;
+    const drawn = group.children.map((node) => (node.kind === 'element' ? node : null));
+    expect(drawn.map((node) => node?.tag)).toEqual(['rect', 'text', 'rect']);
+    expect(drawn[0]?.attrs).toEqual({
+      x: 2 * 32,
+      y: line.baselinePt + band.topPt,
+      width: 2 * 32,
+      height: band.heightPt,
+      fill: '#FFFF00',
+    });
+    expect(drawn[2]?.attrs).toMatchObject({
+      x: 2 * 32,
+      y: line.baselinePt + rule.topPt,
+      width: 2 * 32,
+      height: rule.thickness,
+    });
+  });
+
+  it('starts a sideways run after the upright glyphs before it', () => {
+    const block = vertical('日本Ab', { vertical: 'eaVert' }, 72);
+    const [upright, sideways] = block.lines[0]?.pieces ?? [];
+    expect(upright?.upright).toHaveLength(2);
+    const texts = textElements(textNodes(block, FRAME_EMU)[0] as SvgNode);
+    const flowing = texts.filter(({ attrs }) => attrs['transform'] === undefined);
+    expect(flowing.map(({ attrs }) => attrs['x'])).toEqual([
+      (block.lines[0]?.leftPt ?? NaN) + 2 * 18,
+    ]);
+    expect(sideways?.leftPt).toBe(2 * 18);
+  });
+
+  it('writes what a line shares out as the spacing the browser adds', () => {
+    const spacingOf = (align: ResolvedParagraph['align']): readonly unknown[] => {
+      const block = laid(body([paragraph([run('aaa bbb ccc ddd eee')], { align })]));
+      const [line] = textElements(textNodes(block, FRAME_EMU)[0] as SvgNode);
+      const attrs = (line?.children ?? []).flatMap((node) =>
+        node.kind === 'element' ? [node.attrs] : [],
+      );
+      return attrs.map((one) => [one['letter-spacing'], one['word-spacing']]);
+    };
+    expect(spacingOf('l')).toEqual([[undefined, undefined]]);
+    expect(spacingOf('just')).toEqual([
+      [undefined, 40],
+      [undefined, undefined],
+    ]);
+    expect(spacingOf('dist')).toEqual([
+      [expect.closeTo(120 / 14, 9), undefined],
+      [undefined, undefined],
+    ]);
   });
 
   it('draws a patterned rule as a dashed stroke', () => {
@@ -1565,30 +1667,14 @@ describe('upright East Asian glyphs', () => {
     expect(numbered('vert').lines[0]?.bullet.map(({ text }) => text)).toEqual(['一.']);
   });
 
-  it('refuses an underline nobody measured under upright text', () => {
-    expect(() => vertical(CJK, { vertical: 'eaVert' }, 54)).not.toThrow();
-    expect(() =>
-      layoutText(
-        body(
-          [
-            paragraph([
-              run(CJK, { font: { family: 'Yu Gothic', sz: PROBE_SIZE }, underline: 'sng' }),
-            ]),
-          ],
-          { vertical: 'eaVert', insets: { left: 0, top: 0, right: 0, bottom: 0 }, wrap: 'none' },
-        ),
-        {
-          widthPt: 200,
-          heightPt: 200,
-          rot: 0,
-          flipH: false,
-          flipV: false,
-          measurer: probeMeasurer(54, CJK),
-          faceBox: flatFaceBox,
-          rulesFor: () => flatRules,
-        },
-      ),
-    ).toThrow(RenderError);
+  it('rules upright text, and refuses a rule on a WordArt column, which nobody draws yet', () => {
+    const ruled = (vert: ResolvedFrame['vertical'], over: Partial<ResolvedRun>): TextBlock =>
+      laid(body([paragraph([run(CJK, over)])], { vertical: vert }));
+    expect(ruled('eaVert', { underline: 'sng' }).lines[0]?.rules).toHaveLength(1);
+    for (const over of [{ underline: 'sng' }, { strike: 'sngStrike' }] as const) {
+      expect(() => ruled('wordArtVert', over)).toThrow(RenderError);
+    }
+    expect(() => ruled('wordArtVert', { underline: 'none' })).not.toThrow();
   });
 });
 
@@ -1742,11 +1828,7 @@ function drawnColumns(block: TextBlock): { glyph: string; xPt: number; yPt: numb
     line.pieces.flatMap((piece) =>
       piece.upright.map((glyph) => ({
         glyph: glyph.text,
-        ...screenPoint(
-          block,
-          line.leftPt + glyph.alongPt - piece.risePt,
-          line.topPt + glyph.acrossPt,
-        ),
+        ...screenPoint(block, line.leftPt + glyph.alongPt, line.topPt + glyph.acrossPt),
       })),
     ),
   );

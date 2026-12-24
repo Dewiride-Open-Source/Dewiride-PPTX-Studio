@@ -15,6 +15,7 @@ import {
   type FaceBox,
 } from './baseline.js';
 import { NATURAL_LINE_FACTOR, blockHeight, lineAdvance, type LineSpacing } from './line-model.js';
+import type { MeasuringContext } from '../runs/measure.js';
 
 /* -------------------------------------------------------------------------- */
 /* the fixture                                                                */
@@ -322,6 +323,7 @@ describe('what the baseline refuses', () => {
     for (const bad of [
       { ascent: 0, descent: 0, ideographic: 0 },
       { ascent: -1, descent: 1, ideographic: 0 },
+      { ascent: -0.2, descent: 1, ideographic: 0 },
       { ascent: 1, descent: -0.2, ideographic: 0 },
       { ascent: Number.NaN, descent: 1, ideographic: 0 },
     ]) {
@@ -357,6 +359,21 @@ describe('createFaceBoxProbe', () => {
     const box = createFaceBoxProbe().box('Arial');
     expect(box.ideographic).toBeGreaterThan(0.05);
     expect(box.ideographic).toBeLessThan(0.5);
+  });
+
+  it('refuses a face the browser reports no box for', () => {
+    const blank: MeasuringContext = {
+      font: '',
+      letterSpacing: '0px',
+      fontKerning: 'normal',
+      measureText: () => ({
+        width: 0,
+        fontBoundingBoxAscent: 0,
+        fontBoundingBoxDescent: 0,
+        ideographicBaseline: 0,
+      }),
+    };
+    expect(() => createFaceBoxProbe(blank).box('Blank')).toThrow(TextError);
   });
 
   it('gives the same box twice, from the cache', () => {

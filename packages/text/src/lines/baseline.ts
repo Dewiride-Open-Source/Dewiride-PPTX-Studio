@@ -68,6 +68,12 @@ export function naturalDescent(sizePt: number, box: BaselineSplit): number {
 /** The split of a line of upright or stacked glyphs, which are centred on it whatever the face. */
 export const CENTRED_SPLIT: BaselineSplit = { ascent: 0.5, descent: 0.5 };
 
+/** How far below the middle of a turned line a face's baseline lies, where its box is centred. */
+export function centredDrop(sizePt: number, { ascent, descent }: BaselineSplit): number {
+  checkLength(sizePt, 'a font size');
+  return ((ascent - descent) / 2) * sizePt;
+}
+
 /**
  * The split of a line of several faces: the tallest part above the baseline over the deepest below,
  * each part's natural line first divided by its own face, at the size it is drawn.

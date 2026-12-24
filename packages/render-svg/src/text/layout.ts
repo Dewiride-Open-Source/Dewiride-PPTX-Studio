@@ -24,7 +24,8 @@ import {
 
 import { swapsExtents } from '../transform.js';
 
-import { askedFamily, setText, STACKS_FROM_LEFT, type SetText, type TextLine } from './lines.js';
+import { setText, STACKS_FROM_LEFT, type TextLine } from './lines.js';
+import { askedFamily } from './pieces.js';
 import type { ResolvedFrame, ResolvedText } from './resolve.js';
 
 export interface TextBlock {
@@ -50,8 +51,6 @@ export interface LayoutTextOptions {
   readonly rulesFor: (typeface: string) => FaceRules;
   /** The CSS `font-family` a piece is drawn in; defaults to the run's own family, quoted. */
   readonly cssFamilyFor?: ((font: RunFont) => string) | undefined;
-  /** This text already set in this column, where the caller needed its height first. */
-  readonly set?: SetText | undefined;
 }
 
 /**
@@ -116,14 +115,16 @@ export function layoutText(text: ResolvedText, options: LayoutTextOptions): Text
     rtlCol: frame.rtlColumns,
   });
 
-  const { lines, heightPt } =
-    options.set ??
-    setText(text, column.widthPt, {
-      measurer: options.measurer ?? createCanvasMeasurer(),
-      faceBox: options.faceBox ?? createFaceBoxProbe(),
-      rulesFor: options.rulesFor,
-      cssFamilyFor: options.cssFamilyFor ?? askedFamily,
-    });
+  const {
+    lines,
+    heightPt,
+    edgesPt: [fromPt, toPt],
+  } = setText(text, column.widthPt, {
+    measurer: options.measurer ?? createCanvasMeasurer(),
+    faceBox: options.faceBox ?? createFaceBoxProbe(),
+    rulesFor: options.rulesFor,
+    cssFamilyFor: options.cssFamilyFor ?? askedFamily,
+  });
   const kept = lines.slice(0, drawnLines(lines, column.heightPt, frame.vertOverflow).count);
 
   const backwards = STACKS_FROM_LEFT.has(frame.vertical);
@@ -131,9 +132,10 @@ export function layoutText(text: ResolvedText, options: LayoutTextOptions): Text
     content: column,
     axes: { ...frameAxes('horz'), anchorFrom: backwards ? 'bottom' : 'top' },
     anchor: frame.anchor,
-    anchorCtr: frame.anchorCtr,
+    // A body centred throughout is centred as one, whatever `@anchorCtr` says (T15).
+    anchorCtr: frame.anchorCtr || text.paragraphs.every(({ align }) => align === 'ctr'),
     blockAcrossPt: heightPt,
-    blockAlongPt: Math.max(0, ...kept.map((line) => line.leftPt + line.widthPt)),
+    blockAlongPt: fromPt + toPt,
   });
 
   return {

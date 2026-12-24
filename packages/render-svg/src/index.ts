@@ -60,34 +60,21 @@ export {
   type TextOptions,
 } from './text/draw.js';
 
-export { textNodes } from './text/emit.js';
+export { highlightNodes, ruleNodes, textNodes } from './text/emit.js';
 
 export { layoutText, textTurn, type LayoutTextOptions, type TextBlock } from './text/layout.js';
 
-export {
-  SHIFT_SIZE_RATIO,
-  SMALL_CAPS_RATIO,
-  alignOffset,
-  capStretches,
-  setText,
-  stretches,
-  type LineTools,
-  type PieceRule,
-  type SetText,
-  type TextLine,
-  type TextPiece,
-  type UprightGlyph,
-} from './text/lines.js';
+export type { TextHighlight, TextRule } from './text/decoration.js';
+export type { TextLine } from './text/lines.js';
+export type { TextPiece, UprightGlyph } from './text/pieces.js';
 
 export {
-  resolveSource,
   resolveText,
   type ResolvedFrame,
   type ResolvedParagraph,
   type ResolvedRun,
   type ResolvedSegment,
   type ResolvedText,
-  type TextSource,
 } from './text/resolve.js';
 
 export {

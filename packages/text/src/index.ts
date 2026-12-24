@@ -21,6 +21,7 @@ export {
   CENTRED_SPLIT,
   FACE_BOX_PX,
   baselineDrop,
+  centredDrop,
   createFaceBoxProbe,
   lastLineHeight,
   naturalDescent,
@@ -33,15 +34,17 @@ export {
 export {
   APPROXIMATE_FACE_RULES,
   MEASURED_FACE_RULES,
-  decoratedStretches,
   faceRules,
   hasFaceRules,
+  highlightReach,
   strikeRules,
   underlineRules,
   type DrawnRule,
   type FaceRules,
+  type HighlightReach,
   type RuleMetrics,
   type RulePattern,
+  type RuledRun,
   type Strike,
   type Underline,
 } from './runs/decoration.js';
@@ -54,6 +57,7 @@ export {
 } from './lines/kinsoku.js';
 
 export {
+  SOFT_HYPHEN,
   breakOpportunities,
   isEastAsian,
   toCodePoints,
@@ -143,6 +147,8 @@ export {
 } from './fields/fields.js';
 
 export { FIELD_DATE_PATTERNS } from './fields/field-formats.gen.js';
+
+export { holdsMarks, isThai, spreadsCharacters, type RunLanguages } from './runs/languages.js';
 
 export {
   scriptSlotOf,
