@@ -21,7 +21,7 @@ the merge than after. See [`LEGAL.md`](./LEGAL.md).
 
 ## Getting set up
 
-Node ≥ 24.11, pnpm ≥ 11.
+Node ≥ 26.15, pnpm ≥ 11.
 
 ```sh
 pnpm install

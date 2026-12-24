@@ -21,36 +21,36 @@ allowBuilds:
 # `catalog:`. The protocol is rewritten to a concrete range on publish/pack.
 catalog:
   # runtime
-  fflate: ^0.8.3
+  fflate: ^0.8.4
 
   # language + build
   typescript: 6.0.3
-  tsdown: 0.23.0
-  turbo: 2.11.4
+  tsdown: 0.23.11
+  turbo: 2.11.17
 
   # lint + format
-  eslint: 10.11.0
+  eslint: 10.17.0
   '@eslint/js': ^10.0.1
-  globals: ^17.12.0
-  typescript-eslint: 8.70.1
-  '@typescript-eslint/parser': 8.70.1
-  eslint-config-prettier: 10.1.8
-  prettier: 3.9.9
+  globals: ^17.15.1
+  typescript-eslint: 8.77.0
+  '@typescript-eslint/parser': 8.77.0
+  eslint-config-prettier: 10.2.0
+  prettier: 3.10.3
 
   # test
-  vitest: 5.0.2
-  '@vitest/browser-playwright': 5.0.2
-  '@vitest/ui': 5.0.2
-  vite: 8.2.2
+  vitest: 5.1.2
+  '@vitest/browser-playwright': 5.1.2
+  '@vitest/ui': 5.1.2
+  vite: 8.4.5
   playwright: 1.63.0
 
   # package QA + release
-  publint: 0.3.24
-  '@arethetypeswrong/cli': 0.18.5
-  '@changesets/cli': 3.0.3
+  publint: 0.3.25
+  '@arethetypeswrong/cli': 0.18.6
+  '@changesets/cli': 3.2.0
 
   # tooling
   yaml: ^2.9.1
 
   # types
-  '@types/node': ^26.6.3
+  '@types/node': ^26.6.12

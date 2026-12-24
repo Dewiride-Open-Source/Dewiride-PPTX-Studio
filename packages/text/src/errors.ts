@@ -39,7 +39,7 @@ export type TextErrorCode =
   | 'TEXT_FACE_METRICS'
   /** An `@u` or `@strike` value that is not in its ST_ simple type. */
   | 'TEXT_DECORATION'
-  /** An `a:buAutoNum/@type` that is not one of the 41 schemes PowerPoint accepts. */
+  /** An `a:buAutoNum` type that is not one of the 41 schemes PowerPoint accepts. */
   | 'TEXT_AUTONUMBER_SCHEME'
   /**
    * One of the two schemes T5 measured but could not read.
@@ -62,13 +62,10 @@ export type TextErrorCode =
   /** A bullet whose kind and content disagree - an `autonum` with no scheme, say. */
   | 'TEXT_BULLET'
   /**
-   * A date field whose `@lang` and `@type` were never measured.
+   * A date field whose language and type were never measured.
    *
-   * PowerPoint formats dates with Windows' own per-locale patterns, and
-   * `Intl.DateTimeFormat` reproduces them on a quarter of the readings. So the
-   * patterns are a measured table, and a cell outside it is a gap the caller
-   * has to handle - by showing the cached text, which is what `renderField`
-   * does - rather than a licence to invent a plausible date.
+   * PowerPoint's date patterns are Windows' own per locale, and `Intl.DateTimeFormat` matches a
+   * quarter of them, so the caller decides, as `renderField` does by showing the cached text.
    */
   | 'TEXT_FIELD_LOCALE'
   /** A field kind or slide number that cannot be rendered as asked. */

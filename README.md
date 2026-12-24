@@ -241,7 +241,7 @@ workflow here needs write access to anything.
 
 ## Development
 
-Requires Node ≥ 24.11 and pnpm ≥ 11.
+Requires Node ≥ 26.15 and pnpm ≥ 11.
 
 ```sh
 pnpm install

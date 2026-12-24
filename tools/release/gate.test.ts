@@ -118,6 +118,42 @@ describe('the image a job runs on', () => {
   });
 });
 
+describe('the oldest Node the packages name', () => {
+  const floors = readdirSync(repoPath('packages')).map((dir) => {
+    const manifest = readFileSync(repoPath(`packages/${dir}/package.json`), 'utf8');
+    return (JSON.parse(manifest) as { engines: { node: string } }).engines.node;
+  });
+  const [floor = ''] = floors;
+  const steps = ci.jobs['candidate']?.steps ?? [];
+
+  it('is the same in every package', () => {
+    expect(floor).toMatch(/^>=\d+\.\d+\.\d+$/);
+    expect(new Set(floors).size).toBe(1);
+  });
+
+  it('runs the packed packages in CI, as a library and as a command', () => {
+    const chosen = steps.findIndex((step) => step.with?.['node-version'] !== undefined);
+    expect(`>=${String(steps[chosen]?.with?.['node-version'])}`).toBe(floor);
+    const packed = steps.findIndex((step) => step.run?.includes('candidate.ts'));
+    expect(packed).toBeGreaterThan(-1);
+    expect(chosen).toBeGreaterThan(packed);
+    expect(steps[chosen + 1]?.run).toMatch(/^node smoke\.mjs\nnode_modules\/\.bin\/pptx-studio /);
+  });
+
+  it('is what the command is compiled for and what the site tells a reader', () => {
+    const major = /^>=(\d+)/.exec(floor)?.[1];
+    const said = (file: string, pattern: RegExp): string | undefined =>
+      pattern.exec(readFileSync(repoPath(file), 'utf8'))?.[1];
+    expect(said('packages/cli/tsdown.config.ts', /target: 'node(\d+)'/)).toBe(major);
+    for (const file of [
+      'content/docs/cli.mdx',
+      'content/docs/index.mdx',
+      'src/landing/install.tsx',
+    ])
+      expect(said(`website/${file}`, /Node (\d+) or newer/), file).toBe(major);
+  });
+});
+
 describe('the canary', () => {
   it('is a monitor, so it runs on a schedule and never on a push', () => {
     expect(Object.keys(canary.on ?? {}).sort()).toEqual(['schedule', 'workflow_dispatch']);

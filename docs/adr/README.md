@@ -101,3 +101,4 @@ date.
 | [0063](phase-4-tables-and-smartart/0063-a-table-draws-the-built-in-its-guid-names.md) | A table draws the built-in its GUID names |
 | [0064](phase-4-tables-and-smartart/0064-the-parts-compose-in-schema-order.md)         | The parts compose in schema order         |
 | [0065](phase-4-tables-and-smartart/0065-the-runner-image-is-part-of-the-baseline.md)  | The runner image is part of the baseline  |
+| [0066](phase-4-tables-and-smartart/0066-node-26-and-a-clean-audit.md)                 | Node 26, and a clean audit                |
