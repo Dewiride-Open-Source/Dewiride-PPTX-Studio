@@ -56,9 +56,8 @@ export type ModelErrorCode =
   /**
    * A bullet that contradicts itself or omits what the schema requires.
    *
-   * The four kinds are an exclusive group, `a:buAutoNum` must carry a @type and
-   * `a:buBlip` must resolve to a relationship. A file that breaks one of those is
-   * one PowerPoint would repair, and repairing it here quietly would hide which.
+   * The four kinds exclude each other, `a:buAutoNum` needs a type and `a:buBlip` a relationship
+   * that resolves. PowerPoint repairs a file that breaks one, and a refusal says which.
    */
   | 'MODEL_TEXT_BULLET'
   /** A paragraph level that is not an integer. */

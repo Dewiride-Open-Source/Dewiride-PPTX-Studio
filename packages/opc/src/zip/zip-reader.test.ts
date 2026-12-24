@@ -346,12 +346,13 @@ describe('input that is not the archive it claims to be', () => {
     expect(['ERR_INFLATE_FAILED', 'ERR_CRC_MISMATCH', 'ERR_TRUNCATED']).toContain(code);
   });
 
-  it('wraps the raw RangeError fflate throws on a stored-block overrun', () => {
-    // Empirically: with a caller-supplied output buffer, fflate silently drops
-    // surplus bytes on the Huffman path but throws a bare
-    // `RangeError: offset is out of bounds` on the stored-block path. A raw
-    // RangeError escaping this package would break the parser invariant the
-    // fuzzing harness in 12.5 asserts, so it is wrapped.
+  it('wraps what fflate throws at a block type DEFLATE does not have', () => {
+    const zip = buildZip([{ name: 'ppt/x.xml', data: bytes('<x/>'.repeat(200)) }]);
+    zip[readZip(zip).entries[0]!.dataOffset] = 0xff;
+    expect(codeOf(() => readZip(zip).readByName('ppt/x.xml'))).toBe('ERR_INFLATE_FAILED');
+  });
+
+  it('cuts a stored block to the size its entry declares, and fails its CRC', () => {
     const archive = readZip(
       buildZip([
         {
@@ -362,7 +363,7 @@ describe('input that is not the archive it claims to be', () => {
         },
       ]),
     );
-    expect(codeOf(() => archive.readByName('ppt/x.xml'))).toBe('ERR_INFLATE_FAILED');
+    expect(codeOf(() => archive.readByName('ppt/x.xml'))).toBe('ERR_CRC_MISMATCH');
   });
 });
 

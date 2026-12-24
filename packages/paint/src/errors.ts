@@ -50,7 +50,7 @@ export type PaintErrorCode =
   | 'LINE_DASH_UNKNOWN'
   /** An `a:ln/@cmpd` outside the five `ST_CompoundLine` values. Also refused. */
   | 'LINE_COMPOUND_UNKNOWN'
-  /** A `headEnd`/`tailEnd` `@type` outside the six. Also refused. */
+  /** A `headEnd`/`tailEnd` type outside the six. Also refused. */
   | 'LINE_END_UNKNOWN'
   /** A line end `@w` or `@len` that is not `sm`, `med` or `lg`. Also refused. */
   | 'LINE_END_SIZE'

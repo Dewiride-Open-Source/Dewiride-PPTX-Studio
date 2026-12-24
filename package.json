@@ -9,9 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio.git"
   },
-  "packageManager": "pnpm@11.27.1",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
-    "node": "^24.18.1 || >=26.5.1",
+    "node": ">=26.15.0",
     "pnpm": ">=11.11.0"
   },
   "scripts": {

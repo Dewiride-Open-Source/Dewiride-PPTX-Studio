@@ -10,7 +10,7 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-Node ≥ 24.11. Use **npm here, not pnpm**: this directory is deliberately outside
+Node ≥ 26.15. Use **npm here, not pnpm**: this directory is deliberately outside
 `pnpm-workspace.yaml`, so `npm install` fetches the real tarballs from the public registry instead
 of linking the workspace. That exclusion is the whole point - a site wired to the local packages
 would prove nothing about what was published, and it is also the third consumer of the tarballs
