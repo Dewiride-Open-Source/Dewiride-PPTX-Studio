@@ -51,9 +51,9 @@ one — and because a test that has to stub a global is a test that can pass for
 
 ## What it does not do yet
 
-Text (3.8), the overlay canvas and adjust-handle chrome (2.11), selection and gestures (Phase 5),
-and slide virtualization (12.1). The host is emptied on mount; anything a caller wants beside the
-slide is a sibling of the host, not a child of it.
+Selection and gestures (Phase 5), typing (Phase 6) and slide virtualization (12.1). The host is
+emptied on mount; anything a caller wants beside the slide is a sibling of the host, not a child of
+it.
 
 ## The text layer
 
@@ -61,9 +61,9 @@ slide is a sibling of the host, not a child of it.
 `@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the same
 rule rectangles. Real text nodes, so selection, an IME and a screen reader all work on them.
 
-There is one set of line boxes and both renderers read it, which is what stops them drifting. The
-one place the HTML layer is not exact is the baseline: a browser puts an inline baseline a
-half-leading plus an ascent below the line box, from font metrics it has rounded to whole pixels,
-so the `line-height` that reconciles the two lands within one CSS pixel and no closer. The SVG
-emitter, where a baseline is a coordinate, is exact — which is the right way round, since that is
-what thumbnails and export go through.
+There is one set of line boxes and both renderers read it, which is what stops them drifting. A
+browser would put an inline baseline a half-leading plus an ascent below the line box, from font
+metrics it has rounded to whole pixels, so no `line-height` is exact. Each line starts instead with
+an empty box of the line's own height, set to hang from the baseline, and everything beside it has
+`line-height: 0`. That puts every baseline within a 64th of a pixel of the SVG's, measured over
+1,920 mixtures of face, size and spacing, down to about 40% line spacing.

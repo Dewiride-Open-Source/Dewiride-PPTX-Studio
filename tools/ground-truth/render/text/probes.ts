@@ -102,7 +102,7 @@ export const TURN_FRAME: Rect = { x: 280, y: 190, w: 400, h: 160 };
 /** A string with no descender below the baseline, so ink bottom is the baseline. */
 export const FLAT_TEXT = 'xxxxxxxx';
 
-/** The six faces `MEASURED_FACE_METRICS` covers, plus the two Office defaults. */
+/** T4's six faces, plus the two Office defaults. */
 export const FACES: readonly string[] = [
   'Arial',
   'Times New Roman',

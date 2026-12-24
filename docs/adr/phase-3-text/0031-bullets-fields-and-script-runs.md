@@ -249,6 +249,9 @@ tables or a second measurement at a different time of day, and both are outside 
 
 ## Open questions
 
+> Question 7 is answered in [0067](./0067-every-baseline-follows-from-the-face.md): a bullet keeps its distance from the text under
+> every alignment.
+
 1. **The two Arabic alphabetic schemes**, above. 8.1.
 2. **118 date-pattern cells**, above. Needs Windows NLS data or a second measurement at another hour.
 3. **Why 780, and why 392?** 780 is 26 × 30 and 392 is nothing recognisable × 22. Both are measured

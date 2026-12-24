@@ -92,6 +92,9 @@ paragraph, and its pens are 13.08, 28.68, 61.68, 98.04:
 So the two axes disagree about which box they follow, and only a mixed column
 shows it.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** A column is as wide as its cell at single spacing;
+> `a:lnSpc` scales it, 12 of 12 against 4, and an empty paragraph has a column of its mark's cell.
+
 ## The lines stacked the wrong way, and that was a bug
 
 Laying `wordArtVert` out meant reading the turn code again, and its lines came

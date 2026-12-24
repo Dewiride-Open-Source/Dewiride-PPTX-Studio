@@ -171,6 +171,10 @@ the descent alone produces both. `fontBoundingBoxAscent + fontBoundingBoxDescent
 (1.2153) above Courier New (1.1328) where `C` puts it below. Both were measured in Chromium 151 at
 4096px, where the whole-pixel quantisation of these numbers is four decimal places below the ratio.
 
+> **Corrected in [0067](./0067-every-baseline-follows-from-the-face.md).** The browser's box supplies both, read as a proportion and
+> not as a descent: with `D = 1.2 × descent / (ascent + descent)`, `b` is `D` and at most 0.3, and
+> `C` is `4 × D` and at least 1.2. The table of six faces is gone from the package.
+
 So `packages/text` carries the six measured faces as data, `faceLineMetrics()` **throws** for a face
 it does not know, and `APPROXIMATE_FACE_METRICS` exists under a name that has to be typed. The
 approximation is bounded: `b` spans 0.0947 across six faces and multiplies the size of exactly one
@@ -191,6 +195,9 @@ One observation that belongs to 3.6 rather than here: with the flag on, `BoundHe
 `spcBef` but `BoundTop` does not move and the first line still sits exactly on the frame top. The
 extra space is somewhere other than above the first line. The _height_ is what the fit test needs
 and the height is measured; where the space goes is an anchoring question.
+
+> **Corrected in [0067](./0067-every-baseline-follows-from-the-face.md).** The space is above the first line, 36 of 36 baselines read
+> from the drawing. `BoundTop` is the top of the block, which is above that space.
 
 ### 6. The fit test is against the box minus the insets
 

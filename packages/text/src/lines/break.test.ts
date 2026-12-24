@@ -16,6 +16,7 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../../../../corpus/ground-truth/line-breaks.json' with { type: 'json' };
+import spacing from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 
 import {
   breakOpportunities,
@@ -571,6 +572,43 @@ describe('the fit test', () => {
     for (let i = 1; i < lines.length; i += 1) {
       expect(lines[i]?.start).toBe(lines[i - 1]?.end);
     }
+  });
+});
+
+describe('a first line of its own width', () => {
+  const WORDS = 'aaaa bbbb cccc dddd';
+  /** Courier New at 20 pt, which T15 set these bodies in. */
+  const measure = (from: number, to: number): number => (to - from) * 12;
+  const linesOf = (widthPt: number, firstWidthPt?: number, text = WORDS): readonly string[] =>
+    wrapText({ text, widthPt, firstWidthPt, measure, hyphenWidthPt: 0 }).map(({ start, end }) =>
+      text.slice(start, end).trim(),
+    );
+  const bodies = (
+    spacing.bodies as unknown as readonly { id: string; width: number; drawn: [string][] }[]
+  ).filter(({ id }) => /^(indent|hung)-/.test(id));
+
+  it('is the column past where the line starts, as PowerPoint wrapped it', () => {
+    expect(bodies).toHaveLength(8);
+    for (const { id, width, drawn } of bodies) {
+      // Both are 36 points: one indents the first line, the other every line but the first.
+      const [first, rest] = id.startsWith('indent') ? [width - 36, width] : [width, width - 36];
+      expect(linesOf(rest, first), id).toEqual(drawn.map(([text]) => text));
+    }
+  });
+
+  it('breaks a word too long for it where it ends, and the rest where the others end', () => {
+    expect(linesOf(60, 36, 'abcdefghij')).toEqual(['abc', 'defgh', 'ij']);
+    expect(linesOf(36, 60, 'abcdefghij')).toEqual(['abcde', 'fgh', 'ij']);
+  });
+
+  it('is the width of every other line where none is given', () => {
+    expect(linesOf(120)).toEqual(linesOf(120, 120));
+    expect(linesOf(120)).toEqual(['aaaa bbbb', 'cccc dddd']);
+  });
+
+  it('is refused where it is not positive', () => {
+    expect(() => linesOf(120, 0)).toThrow(TextError);
+    expect(() => linesOf(120, Number.NaN)).toThrow(TextError);
   });
 });
 

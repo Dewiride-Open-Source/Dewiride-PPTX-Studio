@@ -5,28 +5,9 @@
  * node tools/ground-truth/text/autofit/measure-face-metrics.ts <work-dir>
  * ```
  *
- * T4 measured two numbers that are properties of a typeface rather than of the
- * format:
- *
- * - **`b`**, the per-size term in `lastLine = 0.75 x advance + b x size`, which
- *   spans 0.2053 on Tahoma to 0.3000 on Courier New.
- * - **`C`**, the multiple of the size below which the last line takes the whole
- *   advance instead. Indistinguishable from 1.2 on five faces and about 1.27 on
- *   Courier New.
- *
- * Six hardcoded faces is not a renderer. Either these are derivable from
- * something a browser can report for *any* font, or every deck using a seventh
- * typeface is laid out on a guess - so this asks the browser what it knows.
- *
- * `TextMetrics.fontBoundingBoxAscent` and `fontBoundingBoxDescent` are the
- * candidates: Chromium derives them from the face's own vertical metrics, they
- * are available in a Worker through `OffscreenCanvas`, and they need no font
- * file to be parsed. `emHeightAscent`/`emHeightDescent` and the alphabetic and
- * ideographic baselines are recorded beside them, because if the first pair
- * does not explain the constants one of the others might, and re-running the
- * browser is cheaper than re-running PowerPoint.
- *
- * This measures; `tools/ground-truth/text/autofit/analyse.ts` decides. Nothing here fits anything.
+ * `b` is the per-size term of the last line and `C` the multiple of the size below which it takes
+ * the whole advance. This records every vertical metric a canvas reports for T4's six faces;
+ * `tools/ground-truth/text/autofit/analyse.ts` compares them.
  */
 
 import { writeFileSync } from 'node:fs';

@@ -1,0 +1,2484 @@
+{
+  "$comment": "T15: two lines at one a:lnSpc, in points. drop is the first baseline below the top of the text, block both lines' height; a table cell gave the same. outer is two paragraphs with space before and after in a 500 pt body, both baselines below its top. stacks are paragraphs in the theme's Arial, each text drawn with its baseline, and the block's height. bodies are paragraphs of any face in a body of that width and those attributes, each text with where it starts along its line and its baseline across the lines, from the corner they start at. justified is two lines with a break between them and where each ends, in a body whose right edge is 220. tools/ground-truth/text/line-spacing.",
+  "measuredOn": "PowerPoint 16.0 build 20625, Chromium 153.0.8010.12",
+  "questions": {
+    "lastLine": {
+      "fits": "347/347",
+      "rivals": {
+        "the whole advance": "99/347",
+        "the whole descent": "198/347",
+        "whole up to single spacing only": "303/347",
+        "Arial's numbers for every face": "84/347"
+      }
+    },
+    "baseline": {
+      "fits": "347/347",
+      "rivals": {
+        "the face's share of the advance": "44/347",
+        "the natural descent above the next line": "99/347",
+        "three quarters down": "165/347",
+        "CSS half-leading": "4/347"
+      }
+    },
+    "outer": {
+      "fits": "36/36",
+      "rivals": {
+        "the flag ignored": "21/36",
+        "counted in the height alone": "24/36",
+        "the last line still trimmed": "30/36"
+      }
+    },
+    "justified": {
+      "fits": "3/3",
+      "rivals": { "a break ends a line as a paragraph does": "1/3", "every line": "1/3" }
+    },
+    "empty": { "fits": "6/6", "rivals": { "the break before": "2/6", "the line before": "2/6" } },
+    "trailing": { "fits": "5/5", "rivals": { "the break": "2/5", "the mark alone": "3/5" } },
+    "unstated": { "fits": "6/6", "rivals": { "nothing": "1/6", "the first run before it": "3/6" } },
+    "space": { "fits": "5/5", "rivals": { "the largest line": "3/5", "the first line": "3/5" } },
+    "paid": { "fits": "3/3", "rivals": { "no": "0/3" } },
+    "marker": { "fits": "6/6", "rivals": { "every one": "4/6", "any with text": "5/6" } },
+    "counted": { "fits": "2/2", "rivals": { "yes": "1/2" } },
+    "width": {
+      "fits": "16/16",
+      "rivals": { "the column past marL": "9/16", "the whole column": "9/16" }
+    },
+    "travel": { "fits": "6/6", "rivals": { "nowhere": "2/6" } },
+    "right": { "fits": "6/6", "rivals": { "nothing": "0/6" } },
+    "shared": {
+      "fits": "39/39",
+      "rivals": {
+        "every run at its drawn size": "24/39",
+        "every run at its asked size, and the mark": "36/39",
+        "every run at its drawn size, and the mark at its own": "31/39",
+        "every run at its drawn size, and the mark at the line's": "28/39",
+        "every run at its drawn size, and the mark at that run's drawn size": "34/39",
+        "every run at its drawn size, and the mark unshifted": "36/39",
+        "every run at its drawn size, and the mark on every line": "37/39",
+        "every run at its drawn size, and the mark and the marker": "37/39",
+        "the largest run": "8/39",
+        "the boxes unscaled": "10/39"
+      }
+    },
+    "turned": {
+      "fits": "26/26",
+      "rivals": {
+        "centred on half a line, a marker on the baseline beside it": "16/26",
+        "centred on half the advance": "12/26",
+        "on the face's baseline": "0/26"
+      }
+    },
+    "column": {
+      "fits": "12/12",
+      "rivals": { "its cell": "4/12", "its cell, or nothing if empty": "10/12" }
+    },
+    "mirrored": { "fits": "16/16", "rivals": { "before first, after last": "8/16" } }
+  },
+  "faces": [
+    { "face": "Arial", "ascent": 0.9053, "descent": 0.2119 },
+    { "face": "Times New Roman", "ascent": 0.8911, "descent": 0.2163 },
+    { "face": "Verdana", "ascent": 1.0054, "descent": 0.21 },
+    { "face": "Courier New", "ascent": 0.8325, "descent": 0.3003 },
+    { "face": "Georgia", "ascent": 0.917, "descent": 0.2192 },
+    { "face": "Tahoma", "ascent": 1.0005, "descent": 0.2065 },
+    { "face": "Calibri", "ascent": 0.9521, "descent": 0.2686 },
+    { "face": "Consolas", "ascent": 0.9199, "descent": 0.251 },
+    { "face": "Cambria", "ascent": 0.9502, "descent": 0.2222 },
+    { "face": "Segoe UI", "ascent": 1.0791, "descent": 0.251 },
+    { "face": "Impact", "ascent": 1.0088, "descent": 0.2109 },
+    { "face": "Comic Sans MS", "ascent": 1.1021, "descent": 0.2915 },
+    { "face": "MS Gothic", "ascent": 0.8594, "descent": 0.1406 },
+    { "face": "Sylfaen", "ascent": 1.0068, "descent": 0.3101 },
+    { "face": "Ink Free", "ascent": 0.91, "descent": 0.328 },
+    { "face": "Segoe Print", "ascent": 1.2476, "descent": 0.4951 },
+    { "face": "Lucida Sans Unicode", "ascent": 1.0967, "descent": 0.4399 },
+    { "face": "MV Boli", "ascent": 1.1392, "descent": 0.4722 },
+    { "face": "Segoe Script", "ascent": 1.0889, "descent": 0.4951 },
+    { "face": "Microsoft Himalaya", "ascent": 0.5918, "descent": 0.4082 },
+    { "face": "Myanmar Text", "ascent": 1.0361, "descent": 0.8247 },
+    { "face": "Javanese Text", "ascent": 1.25, "descent": 1.0205 },
+    { "face": "Gabriola", "ascent": 0.6836, "descent": 0.3164, "dividedAt": 0.185 }
+  ],
+  "rows": [
+    { "face": "Arial", "size": 40, "pct": 50, "drop": 18, "block": 51.105 },
+    { "face": "Arial", "size": 40, "pct": 80, "drop": 29.28, "block": 76.8 },
+    { "face": "Arial", "size": 40, "pct": 90, "drop": 34.08, "block": 86.4 },
+    { "face": "Arial", "size": 40, "pct": 100, "drop": 38.88, "block": 96 },
+    { "face": "Arial", "size": 40, "pct": 101, "drop": 36.36, "block": 93.945 },
+    { "face": "Arial", "size": 40, "pct": 110, "drop": 39.6, "block": 101.505 },
+    { "face": "Arial", "size": 40, "pct": 120, "drop": 43.2, "block": 109.905 },
+    { "face": "Arial", "size": 40, "pct": 150, "drop": 54, "block": 135.105 },
+    { "face": "Arial", "size": 40, "pct": 200, "drop": 72, "block": 177.105 },
+    { "face": "Arial", "size": 40, "pct": 300, "drop": 108, "block": 261.105 },
+    { "face": "Arial", "size": 40, "pts": 20, "drop": 15, "block": 44.105 },
+    { "face": "Arial", "size": 40, "pts": 49, "drop": 36.72, "block": 94.855 },
+    { "face": "Arial", "size": 40, "pts": 100, "drop": 75, "block": 184.105 },
+    { "face": "Arial", "size": 12, "pct": 90, "drop": 10.2, "block": 25.92 },
+    { "face": "Arial", "size": 12, "pct": 100, "drop": 11.64, "block": 28.8 },
+    { "face": "Arial", "size": 12, "pct": 105, "drop": 11.4, "block": 29.195 },
+    { "face": "Arial", "size": 12, "pct": 120, "drop": 12.96, "block": 32.975 },
+    { "face": "Arial", "size": 12, "pct": 150, "drop": 16.2, "block": 40.535 },
+    { "face": "Arial", "size": 18, "pct": 90, "drop": 15.36, "block": 38.88 },
+    { "face": "Arial", "size": 18, "pct": 100, "drop": 17.52, "block": 43.2 },
+    { "face": "Arial", "size": 18, "pct": 105, "drop": 17.04, "block": 43.79 },
+    { "face": "Arial", "size": 18, "pct": 120, "drop": 19.44, "block": 49.46 },
+    { "face": "Arial", "size": 18, "pct": 150, "drop": 24.36, "block": 60.8 },
+    { "face": "Arial", "size": 80, "pct": 90, "drop": 68.16, "block": 172.8 },
+    { "face": "Arial", "size": 80, "pct": 100, "drop": 77.76, "block": 192 },
+    { "face": "Arial", "size": 80, "pct": 105, "drop": 75.6, "block": 194.61 },
+    { "face": "Arial", "size": 80, "pct": 120, "drop": 86.4, "block": 219.81 },
+    { "face": "Arial", "size": 80, "pct": 150, "drop": 108, "block": 270.21 },
+    { "face": "Times New Roman", "size": 40, "pct": 50, "drop": 18, "block": 51.375 },
+    { "face": "Times New Roman", "size": 40, "pct": 80, "drop": 29.04, "block": 76.8 },
+    { "face": "Times New Roman", "size": 40, "pct": 90, "drop": 33.84, "block": 86.4 },
+    { "face": "Times New Roman", "size": 40, "pct": 100, "drop": 38.64, "block": 96 },
+    { "face": "Times New Roman", "size": 40, "pct": 101, "drop": 36.36, "block": 94.215 },
+    { "face": "Times New Roman", "size": 40, "pct": 110, "drop": 39.6, "block": 101.775 },
+    { "face": "Times New Roman", "size": 40, "pct": 120, "drop": 43.2, "block": 110.175 },
+    { "face": "Times New Roman", "size": 40, "pct": 150, "drop": 54, "block": 135.375 },
+    { "face": "Times New Roman", "size": 40, "pct": 200, "drop": 72, "block": 177.375 },
+    { "face": "Times New Roman", "size": 40, "pct": 300, "drop": 108, "block": 261.375 },
+    { "face": "Times New Roman", "size": 40, "pts": 20, "drop": 15, "block": 44.375 },
+    { "face": "Times New Roman", "size": 40, "pts": 49, "drop": 36.72, "block": 95.125 },
+    { "face": "Times New Roman", "size": 40, "pts": 100, "drop": 75, "block": 184.375 },
+    { "face": "Verdana", "size": 40, "pct": 50, "drop": 18, "block": 50.295 },
+    { "face": "Verdana", "size": 40, "pct": 80, "drop": 30.12, "block": 76.8 },
+    { "face": "Verdana", "size": 40, "pct": 90, "drop": 34.92, "block": 86.4 },
+    { "face": "Verdana", "size": 40, "pct": 100, "drop": 39.72, "block": 96 },
+    { "face": "Verdana", "size": 40, "pct": 101, "drop": 36.36, "block": 93.135 },
+    { "face": "Verdana", "size": 40, "pct": 110, "drop": 39.6, "block": 100.695 },
+    { "face": "Verdana", "size": 40, "pct": 120, "drop": 43.2, "block": 109.095 },
+    { "face": "Verdana", "size": 40, "pct": 150, "drop": 54, "block": 134.295 },
+    { "face": "Verdana", "size": 40, "pct": 200, "drop": 72, "block": 176.295 },
+    { "face": "Verdana", "size": 40, "pct": 300, "drop": 108, "block": 260.295 },
+    { "face": "Verdana", "size": 40, "pts": 20, "drop": 15, "block": 43.295 },
+    { "face": "Verdana", "size": 40, "pts": 49, "drop": 36.72, "block": 94.045 },
+    { "face": "Verdana", "size": 40, "pts": 100, "drop": 75, "block": 183.295 },
+    { "face": "Courier New", "size": 40, "pct": 50, "drop": 17.28, "block": 54 },
+    { "face": "Courier New", "size": 40, "pct": 80, "drop": 28.08, "block": 79.2 },
+    { "face": "Courier New", "size": 40, "pct": 90, "drop": 31.68, "block": 87.6 },
+    { "face": "Courier New", "size": 40, "pct": 100, "drop": 35.28, "block": 96 },
+    { "face": "Courier New", "size": 40, "pct": 101, "drop": 35.76, "block": 96.96 },
+    { "face": "Courier New", "size": 40, "pct": 110, "drop": 38.88, "block": 104.4 },
+    { "face": "Courier New", "size": 40, "pct": 120, "drop": 42.48, "block": 112.8 },
+    { "face": "Courier New", "size": 40, "pct": 150, "drop": 53.28, "block": 138 },
+    { "face": "Courier New", "size": 40, "pct": 200, "drop": 71.28, "block": 180 },
+    { "face": "Courier New", "size": 40, "pct": 300, "drop": 107.28, "block": 264 },
+    { "face": "Courier New", "size": 40, "pct": 106, "drop": 38.16, "block": 101.76 },
+    { "face": "Courier New", "size": 40, "pct": 107, "drop": 37.8, "block": 101.88 },
+    { "face": "Courier New", "size": 40, "pts": 20, "drop": 14.28, "block": 47 },
+    { "face": "Courier New", "size": 40, "pts": 49, "drop": 36.24, "block": 98 },
+    { "face": "Courier New", "size": 40, "pts": 100, "drop": 74.28, "block": 187 },
+    { "face": "Courier New", "size": 12, "pct": 90, "drop": 9.48, "block": 26.28 },
+    { "face": "Courier New", "size": 12, "pct": 100, "drop": 10.56, "block": 28.8 },
+    { "face": "Courier New", "size": 12, "pct": 105, "drop": 11.28, "block": 30.24 },
+    { "face": "Courier New", "size": 12, "pct": 120, "drop": 12.72, "block": 33.84 },
+    { "face": "Courier New", "size": 12, "pct": 150, "drop": 15.96, "block": 41.4 },
+    { "face": "Courier New", "size": 18, "pct": 90, "drop": 14.28, "block": 39.42 },
+    { "face": "Courier New", "size": 18, "pct": 100, "drop": 15.84, "block": 43.2 },
+    { "face": "Courier New", "size": 18, "pct": 105, "drop": 16.92, "block": 45.36 },
+    { "face": "Courier New", "size": 18, "pct": 120, "drop": 19.08, "block": 50.76 },
+    { "face": "Courier New", "size": 18, "pct": 150, "drop": 24, "block": 62.1 },
+    { "face": "Courier New", "size": 80, "pct": 90, "drop": 63.36, "block": 175.2 },
+    { "face": "Courier New", "size": 80, "pct": 100, "drop": 70.56, "block": 192 },
+    { "face": "Courier New", "size": 80, "pct": 105, "drop": 75.36, "block": 201.6 },
+    { "face": "Courier New", "size": 80, "pct": 120, "drop": 84.96, "block": 225.6 },
+    { "face": "Courier New", "size": 80, "pct": 150, "drop": 106.56, "block": 276 },
+    { "face": "Georgia", "size": 40, "pct": 50, "drop": 18, "block": 51.26 },
+    { "face": "Georgia", "size": 40, "pct": 80, "drop": 29.16, "block": 76.8 },
+    { "face": "Georgia", "size": 40, "pct": 90, "drop": 33.96, "block": 86.4 },
+    { "face": "Georgia", "size": 40, "pct": 100, "drop": 38.76, "block": 96 },
+    { "face": "Georgia", "size": 40, "pct": 101, "drop": 36.36, "block": 94.1 },
+    { "face": "Georgia", "size": 40, "pct": 110, "drop": 39.6, "block": 101.66 },
+    { "face": "Georgia", "size": 40, "pct": 120, "drop": 43.2, "block": 110.06 },
+    { "face": "Georgia", "size": 40, "pct": 150, "drop": 54, "block": 135.26 },
+    { "face": "Georgia", "size": 40, "pct": 200, "drop": 72, "block": 177.26 },
+    { "face": "Georgia", "size": 40, "pct": 300, "drop": 108, "block": 261.26 },
+    { "face": "Georgia", "size": 40, "pts": 20, "drop": 15, "block": 44.26 },
+    { "face": "Georgia", "size": 40, "pts": 49, "drop": 36.72, "block": 95.01 },
+    { "face": "Georgia", "size": 40, "pts": 100, "drop": 75, "block": 184.26 },
+    { "face": "Tahoma", "size": 40, "pct": 50, "drop": 18, "block": 50.21 },
+    { "face": "Tahoma", "size": 40, "pct": 80, "drop": 30.24, "block": 76.8 },
+    { "face": "Tahoma", "size": 40, "pct": 90, "drop": 35.04, "block": 86.4 },
+    { "face": "Tahoma", "size": 40, "pct": 100, "drop": 39.84, "block": 96 },
+    { "face": "Tahoma", "size": 40, "pct": 101, "drop": 36.36, "block": 93.05 },
+    { "face": "Tahoma", "size": 40, "pct": 110, "drop": 39.6, "block": 100.61 },
+    { "face": "Tahoma", "size": 40, "pct": 120, "drop": 43.2, "block": 109.01 },
+    { "face": "Tahoma", "size": 40, "pct": 150, "drop": 54, "block": 134.21 },
+    { "face": "Tahoma", "size": 40, "pct": 200, "drop": 72, "block": 176.21 },
+    { "face": "Tahoma", "size": 40, "pct": 300, "drop": 108, "block": 260.21 },
+    { "face": "Tahoma", "size": 40, "pts": 20, "drop": 15, "block": 43.21 },
+    { "face": "Tahoma", "size": 40, "pts": 49, "drop": 36.72, "block": 93.96 },
+    { "face": "Tahoma", "size": 40, "pts": 100, "drop": 75, "block": 183.21 },
+    { "face": "Calibri", "size": 40, "pct": 50, "drop": 18, "block": 52.56 },
+    { "face": "Calibri", "size": 40, "pct": 80, "drop": 28.8, "block": 77.76 },
+    { "face": "Calibri", "size": 40, "pct": 90, "drop": 32.64, "block": 86.4 },
+    { "face": "Calibri", "size": 40, "pct": 100, "drop": 37.44, "block": 96 },
+    { "face": "Calibri", "size": 40, "pct": 101, "drop": 36.36, "block": 95.4 },
+    { "face": "Calibri", "size": 40, "pct": 110, "drop": 39.6, "block": 102.96 },
+    { "face": "Calibri", "size": 40, "pct": 120, "drop": 43.2, "block": 111.36 },
+    { "face": "Calibri", "size": 40, "pct": 150, "drop": 54, "block": 136.56 },
+    { "face": "Calibri", "size": 40, "pct": 200, "drop": 72, "block": 178.56 },
+    { "face": "Calibri", "size": 40, "pct": 300, "drop": 108, "block": 262.56 },
+    { "face": "Calibri", "size": 40, "pts": 20, "drop": 15, "block": 45.56 },
+    { "face": "Calibri", "size": 40, "pts": 49, "drop": 36.72, "block": 96.31 },
+    { "face": "Calibri", "size": 40, "pts": 100, "drop": 75, "block": 185.56 },
+    { "face": "Consolas", "size": 40, "pct": 50, "drop": 18, "block": 52.29 },
+    { "face": "Consolas", "size": 40, "pct": 80, "drop": 28.8, "block": 77.49 },
+    { "face": "Consolas", "size": 40, "pct": 90, "drop": 32.88, "block": 86.4 },
+    { "face": "Consolas", "size": 40, "pct": 100, "drop": 37.68, "block": 96 },
+    { "face": "Consolas", "size": 40, "pct": 101, "drop": 36.36, "block": 95.13 },
+    { "face": "Consolas", "size": 40, "pct": 110, "drop": 39.6, "block": 102.69 },
+    { "face": "Consolas", "size": 40, "pct": 120, "drop": 43.2, "block": 111.09 },
+    { "face": "Consolas", "size": 40, "pct": 150, "drop": 54, "block": 136.29 },
+    { "face": "Consolas", "size": 40, "pct": 200, "drop": 72, "block": 178.29 },
+    { "face": "Consolas", "size": 40, "pct": 300, "drop": 108, "block": 262.29 },
+    { "face": "Consolas", "size": 40, "pts": 20, "drop": 15, "block": 45.29 },
+    { "face": "Consolas", "size": 40, "pts": 49, "drop": 36.72, "block": 96.04 },
+    { "face": "Consolas", "size": 40, "pts": 100, "drop": 75, "block": 185.29 },
+    { "face": "Cambria", "size": 40, "pct": 50, "drop": 18, "block": 51.095 },
+    { "face": "Cambria", "size": 40, "pct": 80, "drop": 29.28, "block": 76.8 },
+    { "face": "Cambria", "size": 40, "pct": 90, "drop": 34.08, "block": 86.4 },
+    { "face": "Cambria", "size": 40, "pct": 100, "drop": 38.88, "block": 96 },
+    { "face": "Cambria", "size": 40, "pct": 101, "drop": 36.36, "block": 93.935 },
+    { "face": "Cambria", "size": 40, "pct": 110, "drop": 39.6, "block": 101.495 },
+    { "face": "Cambria", "size": 40, "pct": 120, "drop": 43.2, "block": 109.895 },
+    { "face": "Cambria", "size": 40, "pct": 150, "drop": 54, "block": 135.095 },
+    { "face": "Cambria", "size": 40, "pct": 200, "drop": 72, "block": 177.095 },
+    { "face": "Cambria", "size": 40, "pct": 300, "drop": 108, "block": 261.095 },
+    { "face": "Cambria", "size": 40, "pts": 20, "drop": 15, "block": 44.095 },
+    { "face": "Cambria", "size": 40, "pts": 49, "drop": 36.72, "block": 94.845 },
+    { "face": "Cambria", "size": 40, "pts": 100, "drop": 75, "block": 184.095 },
+    { "face": "Segoe UI", "size": 40, "pct": 50, "drop": 18, "block": 51.06 },
+    { "face": "Segoe UI", "size": 40, "pct": 80, "drop": 29.4, "block": 76.8 },
+    { "face": "Segoe UI", "size": 40, "pct": 90, "drop": 34.2, "block": 86.4 },
+    { "face": "Segoe UI", "size": 40, "pct": 100, "drop": 39, "block": 96 },
+    { "face": "Segoe UI", "size": 40, "pct": 101, "drop": 36.36, "block": 93.9 },
+    { "face": "Segoe UI", "size": 40, "pct": 110, "drop": 39.6, "block": 101.46 },
+    { "face": "Segoe UI", "size": 40, "pct": 120, "drop": 43.2, "block": 109.86 },
+    { "face": "Segoe UI", "size": 40, "pct": 150, "drop": 54, "block": 135.06 },
+    { "face": "Segoe UI", "size": 40, "pct": 200, "drop": 72, "block": 177.06 },
+    { "face": "Segoe UI", "size": 40, "pct": 300, "drop": 108, "block": 261.06 },
+    { "face": "Segoe UI", "size": 40, "pts": 20, "drop": 15, "block": 44.06 },
+    { "face": "Segoe UI", "size": 40, "pts": 49, "drop": 36.72, "block": 94.81 },
+    { "face": "Segoe UI", "size": 40, "pts": 100, "drop": 75, "block": 184.06 },
+    { "face": "Impact", "size": 40, "pct": 50, "drop": 18, "block": 50.305 },
+    { "face": "Impact", "size": 40, "pct": 80, "drop": 30.12, "block": 76.8 },
+    { "face": "Impact", "size": 40, "pct": 90, "drop": 34.92, "block": 86.4 },
+    { "face": "Impact", "size": 40, "pct": 100, "drop": 39.72, "block": 96 },
+    { "face": "Impact", "size": 40, "pct": 101, "drop": 36.36, "block": 93.145 },
+    { "face": "Impact", "size": 40, "pct": 110, "drop": 39.6, "block": 100.705 },
+    { "face": "Impact", "size": 40, "pct": 120, "drop": 43.2, "block": 109.105 },
+    { "face": "Impact", "size": 40, "pct": 150, "drop": 54, "block": 134.305 },
+    { "face": "Impact", "size": 40, "pct": 200, "drop": 72, "block": 176.305 },
+    { "face": "Impact", "size": 40, "pct": 300, "drop": 108, "block": 260.305 },
+    { "face": "Impact", "size": 40, "pts": 20, "drop": 15, "block": 43.305 },
+    { "face": "Impact", "size": 40, "pts": 49, "drop": 36.72, "block": 94.055 },
+    { "face": "Impact", "size": 40, "pts": 100, "drop": 75, "block": 183.305 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 50, "drop": 18, "block": 52.04 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 80, "drop": 28.8, "block": 77.24 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 90, "drop": 33.12, "block": 86.4 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 100, "drop": 37.92, "block": 96 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 101, "drop": 36.36, "block": 94.88 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 110, "drop": 39.6, "block": 102.44 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 120, "drop": 43.2, "block": 110.84 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 150, "drop": 54, "block": 136.04 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 200, "drop": 72, "block": 178.04 },
+    { "face": "Comic Sans MS", "size": 40, "pct": 300, "drop": 108, "block": 262.04 },
+    { "face": "Comic Sans MS", "size": 40, "pts": 20, "drop": 15, "block": 45.04 },
+    { "face": "Comic Sans MS", "size": 40, "pts": 49, "drop": 36.72, "block": 95.79 },
+    { "face": "Comic Sans MS", "size": 40, "pts": 100, "drop": 75, "block": 185.04 },
+    { "face": "MS Gothic", "size": 40, "pct": 50, "drop": 18, "block": 48.75 },
+    { "face": "MS Gothic", "size": 40, "pct": 80, "drop": 31.68, "block": 76.8 },
+    { "face": "MS Gothic", "size": 40, "pct": 90, "drop": 36.48, "block": 86.4 },
+    { "face": "MS Gothic", "size": 40, "pct": 100, "drop": 41.28, "block": 96 },
+    { "face": "MS Gothic", "size": 40, "pct": 101, "drop": 36.36, "block": 91.59 },
+    { "face": "MS Gothic", "size": 40, "pct": 110, "drop": 39.6, "block": 99.15 },
+    { "face": "MS Gothic", "size": 40, "pct": 120, "drop": 43.2, "block": 107.55 },
+    { "face": "MS Gothic", "size": 40, "pct": 150, "drop": 54, "block": 132.75 },
+    { "face": "MS Gothic", "size": 40, "pct": 200, "drop": 72, "block": 174.75 },
+    { "face": "MS Gothic", "size": 40, "pct": 300, "drop": 108, "block": 258.75 },
+    { "face": "MS Gothic", "size": 40, "pts": 20, "drop": 15, "block": 41.75 },
+    { "face": "MS Gothic", "size": 40, "pts": 49, "drop": 36.72, "block": 92.5 },
+    { "face": "MS Gothic", "size": 40, "pts": 100, "drop": 75, "block": 181.75 },
+    { "face": "Sylfaen", "size": 40, "pct": 50, "drop": 18, "block": 53.3 },
+    { "face": "Sylfaen", "size": 40, "pct": 80, "drop": 28.8, "block": 78.5 },
+    { "face": "Sylfaen", "size": 40, "pct": 90, "drop": 32.4, "block": 86.9 },
+    { "face": "Sylfaen", "size": 40, "pct": 100, "drop": 36.72, "block": 96 },
+    { "face": "Sylfaen", "size": 40, "pct": 101, "drop": 36.36, "block": 96.14 },
+    { "face": "Sylfaen", "size": 40, "pct": 110, "drop": 39.6, "block": 103.7 },
+    { "face": "Sylfaen", "size": 40, "pct": 120, "drop": 43.2, "block": 112.1 },
+    { "face": "Sylfaen", "size": 40, "pct": 150, "drop": 54, "block": 137.3 },
+    { "face": "Sylfaen", "size": 40, "pct": 200, "drop": 72, "block": 179.3 },
+    { "face": "Sylfaen", "size": 40, "pct": 300, "drop": 108, "block": 263.3 },
+    { "face": "Sylfaen", "size": 40, "pts": 20, "drop": 15, "block": 46.3 },
+    { "face": "Sylfaen", "size": 40, "pts": 49, "drop": 36.72, "block": 97.05 },
+    { "face": "Sylfaen", "size": 40, "pts": 100, "drop": 75, "block": 186.3 },
+    { "face": "Ink Free", "size": 40, "pct": 50, "drop": 17.28, "block": 54 },
+    { "face": "Ink Free", "size": 40, "pct": 80, "drop": 28.08, "block": 79.2 },
+    { "face": "Ink Free", "size": 40, "pct": 90, "drop": 31.68, "block": 87.6 },
+    { "face": "Ink Free", "size": 40, "pct": 100, "drop": 35.28, "block": 96 },
+    { "face": "Ink Free", "size": 40, "pct": 101, "drop": 35.76, "block": 96.96 },
+    { "face": "Ink Free", "size": 40, "pct": 110, "drop": 38.88, "block": 104.4 },
+    { "face": "Ink Free", "size": 40, "pct": 120, "drop": 42.48, "block": 112.8 },
+    { "face": "Ink Free", "size": 40, "pct": 150, "drop": 53.28, "block": 138 },
+    { "face": "Ink Free", "size": 40, "pct": 200, "drop": 71.28, "block": 180 },
+    { "face": "Ink Free", "size": 40, "pct": 300, "drop": 107.28, "block": 264 },
+    { "face": "Ink Free", "size": 40, "pct": 105, "drop": 37.68, "block": 100.8 },
+    { "face": "Ink Free", "size": 40, "pct": 106, "drop": 37.44, "block": 101.04 },
+    { "face": "Ink Free", "size": 40, "pts": 20, "drop": 14.28, "block": 47 },
+    { "face": "Ink Free", "size": 40, "pts": 49, "drop": 36.24, "block": 98 },
+    { "face": "Ink Free", "size": 40, "pts": 100, "drop": 74.28, "block": 187 },
+    { "face": "Segoe Print", "size": 40, "pct": 50, "drop": 16.32, "block": 54 },
+    { "face": "Segoe Print", "size": 40, "pct": 80, "drop": 27.12, "block": 79.2 },
+    { "face": "Segoe Print", "size": 40, "pct": 90, "drop": 30.72, "block": 87.6 },
+    { "face": "Segoe Print", "size": 40, "pct": 100, "drop": 34.32, "block": 96 },
+    { "face": "Segoe Print", "size": 40, "pct": 101, "drop": 34.8, "block": 96.96 },
+    { "face": "Segoe Print", "size": 40, "pct": 110, "drop": 39.12, "block": 105.6 },
+    { "face": "Segoe Print", "size": 40, "pct": 120, "drop": 41.52, "block": 112.8 },
+    { "face": "Segoe Print", "size": 40, "pct": 150, "drop": 52.32, "block": 138 },
+    { "face": "Segoe Print", "size": 40, "pct": 200, "drop": 70.32, "block": 180 },
+    { "face": "Segoe Print", "size": 40, "pct": 300, "drop": 106.32, "block": 264 },
+    { "face": "Segoe Print", "size": 40, "pct": 113, "drop": 40.56, "block": 108.48 },
+    { "face": "Segoe Print", "size": 40, "pct": 114, "drop": 39.36, "block": 107.76 },
+    { "face": "Segoe Print", "size": 40, "pts": 20, "drop": 13.32, "block": 47 },
+    { "face": "Segoe Print", "size": 40, "pts": 49, "drop": 35.4, "block": 98 },
+    { "face": "Segoe Print", "size": 40, "pts": 100, "drop": 73.32, "block": 187 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 50, "drop": 16.2, "block": 54 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 80, "drop": 27, "block": 79.2 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 90, "drop": 30.6, "block": 87.6 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 100, "drop": 34.2, "block": 96 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 101, "drop": 34.68, "block": 96.96 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 110, "drop": 39, "block": 105.6 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 120, "drop": 41.4, "block": 112.8 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 150, "drop": 52.2, "block": 138 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 200, "drop": 70.2, "block": 180 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 300, "drop": 106.2, "block": 264 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 114, "drop": 40.92, "block": 109.44 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pct": 115, "drop": 39.6, "block": 108.6 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pts": 20, "drop": 13.2, "block": 47 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pts": 49, "drop": 35.28, "block": 98 },
+    { "face": "Lucida Sans Unicode", "size": 40, "pts": 100, "drop": 73.2, "block": 187 },
+    { "face": "MV Boli", "size": 40, "pct": 50, "drop": 15.96, "block": 54 },
+    { "face": "MV Boli", "size": 40, "pct": 80, "drop": 26.76, "block": 79.2 },
+    { "face": "MV Boli", "size": 40, "pct": 90, "drop": 30.36, "block": 87.6 },
+    { "face": "MV Boli", "size": 40, "pct": 100, "drop": 33.96, "block": 96 },
+    { "face": "MV Boli", "size": 40, "pct": 101, "drop": 34.44, "block": 96.96 },
+    { "face": "MV Boli", "size": 40, "pct": 110, "drop": 38.76, "block": 105.6 },
+    { "face": "MV Boli", "size": 40, "pct": 120, "drop": 41.16, "block": 112.8 },
+    { "face": "MV Boli", "size": 40, "pct": 150, "drop": 51.96, "block": 138 },
+    { "face": "MV Boli", "size": 40, "pct": 200, "drop": 69.96, "block": 180 },
+    { "face": "MV Boli", "size": 40, "pct": 300, "drop": 105.96, "block": 264 },
+    { "face": "MV Boli", "size": 40, "pct": 117, "drop": 42.12, "block": 112.32 },
+    { "face": "MV Boli", "size": 40, "pct": 118, "drop": 40.44, "block": 111.12 },
+    { "face": "MV Boli", "size": 40, "pts": 20, "drop": 12.96, "block": 47 },
+    { "face": "MV Boli", "size": 40, "pts": 49, "drop": 34.92, "block": 98 },
+    { "face": "MV Boli", "size": 40, "pts": 100, "drop": 72.96, "block": 187 },
+    { "face": "Segoe Script", "size": 40, "pct": 50, "drop": 15, "block": 54 },
+    { "face": "Segoe Script", "size": 40, "pct": 80, "drop": 25.8, "block": 79.2 },
+    { "face": "Segoe Script", "size": 40, "pct": 90, "drop": 29.4, "block": 87.6 },
+    { "face": "Segoe Script", "size": 40, "pct": 100, "drop": 33, "block": 96 },
+    { "face": "Segoe Script", "size": 40, "pct": 101, "drop": 33.48, "block": 96.96 },
+    { "face": "Segoe Script", "size": 40, "pct": 110, "drop": 37.8, "block": 105.6 },
+    { "face": "Segoe Script", "size": 40, "pct": 120, "drop": 42.6, "block": 115.2 },
+    { "face": "Segoe Script", "size": 40, "pct": 150, "drop": 51, "block": 138 },
+    { "face": "Segoe Script", "size": 40, "pct": 200, "drop": 69, "block": 180 },
+    { "face": "Segoe Script", "size": 40, "pct": 300, "drop": 105, "block": 264 },
+    { "face": "Segoe Script", "size": 40, "pct": 124, "drop": 44.52, "block": 119.04 },
+    { "face": "Segoe Script", "size": 40, "pct": 126, "drop": 42.36, "block": 117.84 },
+    { "face": "Segoe Script", "size": 40, "pts": 20, "drop": 12, "block": 47 },
+    { "face": "Segoe Script", "size": 40, "pts": 49, "drop": 33.96, "block": 98 },
+    { "face": "Segoe Script", "size": 40, "pts": 100, "drop": 72, "block": 187 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 50, "drop": 10.44, "block": 54 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 80, "drop": 21.24, "block": 79.2 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 90, "drop": 24.84, "block": 87.6 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 100, "drop": 28.44, "block": 96 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 101, "drop": 28.92, "block": 96.96 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 110, "drop": 33.24, "block": 105.6 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 120, "drop": 38.04, "block": 115.2 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 150, "drop": 52.44, "block": 144 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 200, "drop": 64.44, "block": 180 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 300, "drop": 100.44, "block": 264 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 163, "drop": 58.68, "block": 156.48 },
+    { "face": "Microsoft Himalaya", "size": 40, "pct": 164, "drop": 51.48, "block": 149.76 },
+    { "face": "Microsoft Himalaya", "size": 40, "pts": 20, "drop": 7.44, "block": 47 },
+    { "face": "Microsoft Himalaya", "size": 40, "pts": 49, "drop": 29.4, "block": 98 },
+    { "face": "Microsoft Himalaya", "size": 40, "pts": 100, "drop": 67.44, "block": 187 },
+    { "face": "Myanmar Text", "size": 40, "pct": 50, "drop": 8.76, "block": 54 },
+    { "face": "Myanmar Text", "size": 40, "pct": 80, "drop": 19.56, "block": 79.2 },
+    { "face": "Myanmar Text", "size": 40, "pct": 90, "drop": 23.16, "block": 87.6 },
+    { "face": "Myanmar Text", "size": 40, "pct": 100, "drop": 26.76, "block": 96 },
+    { "face": "Myanmar Text", "size": 40, "pct": 101, "drop": 27.24, "block": 96.96 },
+    { "face": "Myanmar Text", "size": 40, "pct": 110, "drop": 31.56, "block": 105.6 },
+    { "face": "Myanmar Text", "size": 40, "pct": 120, "drop": 36.36, "block": 115.2 },
+    { "face": "Myanmar Text", "size": 40, "pct": 150, "drop": 50.76, "block": 144 },
+    { "face": "Myanmar Text", "size": 40, "pct": 200, "drop": 62.76, "block": 180 },
+    { "face": "Myanmar Text", "size": 40, "pct": 300, "drop": 98.76, "block": 264 },
+    { "face": "Myanmar Text", "size": 40, "pct": 177, "drop": 63.72, "block": 169.92 },
+    { "face": "Myanmar Text", "size": 40, "pct": 178, "drop": 54.84, "block": 161.52 },
+    { "face": "Myanmar Text", "size": 40, "pts": 20, "drop": 5.76, "block": 47 },
+    { "face": "Myanmar Text", "size": 40, "pts": 49, "drop": 27.72, "block": 98 },
+    { "face": "Myanmar Text", "size": 40, "pts": 100, "drop": 65.76, "block": 187 },
+    { "face": "Javanese Text", "size": 40, "pct": 50, "drop": 8.4, "block": 54 },
+    { "face": "Javanese Text", "size": 40, "pct": 80, "drop": 19.2, "block": 79.2 },
+    { "face": "Javanese Text", "size": 40, "pct": 90, "drop": 22.8, "block": 87.6 },
+    { "face": "Javanese Text", "size": 40, "pct": 100, "drop": 26.4, "block": 96 },
+    { "face": "Javanese Text", "size": 40, "pct": 101, "drop": 26.88, "block": 96.96 },
+    { "face": "Javanese Text", "size": 40, "pct": 110, "drop": 31.2, "block": 105.6 },
+    { "face": "Javanese Text", "size": 40, "pct": 120, "drop": 36, "block": 115.2 },
+    { "face": "Javanese Text", "size": 40, "pct": 150, "drop": 50.4, "block": 144 },
+    { "face": "Javanese Text", "size": 40, "pct": 200, "drop": 62.4, "block": 180 },
+    { "face": "Javanese Text", "size": 40, "pct": 300, "drop": 98.4, "block": 264 },
+    { "face": "Javanese Text", "size": 40, "pct": 179, "drop": 64.32, "block": 171.84 },
+    { "face": "Javanese Text", "size": 40, "pct": 180, "drop": 55.2, "block": 163.2 },
+    { "face": "Javanese Text", "size": 40, "pts": 20, "drop": 5.4, "block": 47 },
+    { "face": "Javanese Text", "size": 40, "pts": 49, "drop": 27.48, "block": 98 },
+    { "face": "Javanese Text", "size": 40, "pts": 100, "drop": 65.4, "block": 187 },
+    { "face": "Gabriola", "size": 40, "pct": 50, "drop": 18, "block": 50.935 },
+    { "face": "Gabriola", "size": 40, "pct": 80, "drop": 29.52, "block": 76.8 },
+    { "face": "Gabriola", "size": 40, "pct": 90, "drop": 34.32, "block": 86.4 },
+    { "face": "Gabriola", "size": 40, "pct": 100, "drop": 39.12, "block": 96 },
+    { "face": "Gabriola", "size": 40, "pct": 101, "drop": 36.36, "block": 93.775 },
+    { "face": "Gabriola", "size": 40, "pct": 110, "drop": 39.6, "block": 101.335 },
+    { "face": "Gabriola", "size": 40, "pct": 120, "drop": 43.2, "block": 109.735 },
+    { "face": "Gabriola", "size": 40, "pct": 150, "drop": 54, "block": 134.935 },
+    { "face": "Gabriola", "size": 40, "pct": 200, "drop": 72, "block": 176.935 },
+    { "face": "Gabriola", "size": 40, "pct": 300, "drop": 108, "block": 260.935 },
+    { "face": "Gabriola", "size": 40, "pts": 20, "drop": 15, "block": 43.935 },
+    { "face": "Gabriola", "size": 40, "pts": 49, "drop": 36.72, "block": 94.685 },
+    { "face": "Gabriola", "size": 40, "pts": 100, "drop": 75, "block": 183.935 }
+  ],
+  "outer": [
+    { "kept": false, "anchor": "t", "before": 30, "after": 0, "pct": 100, "lines": [19.44, 73.44] },
+    { "kept": false, "anchor": "t", "before": 30, "after": 0, "pct": 200, "lines": [36, 114] },
+    { "kept": false, "anchor": "t", "before": 0, "after": 50, "pct": 100, "lines": [19.44, 93.48] },
+    { "kept": false, "anchor": "t", "before": 0, "after": 50, "pct": 200, "lines": [36, 134.04] },
+    {
+      "kept": false,
+      "anchor": "t",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [19.44, 123.48]
+    },
+    { "kept": false, "anchor": "t", "before": 30, "after": 50, "pct": 200, "lines": [36, 164.04] },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 0,
+      "pct": 100,
+      "lines": [230.44, 284.44]
+    },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 0,
+      "pct": 200,
+      "lines": [226.72, 304.72]
+    },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 0,
+      "after": 50,
+      "pct": 100,
+      "lines": [220.44, 294.48]
+    },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 0,
+      "after": 50,
+      "pct": 200,
+      "lines": [216.72, 314.76]
+    },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [205.44, 309.48]
+    },
+    {
+      "kept": false,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 50,
+      "pct": 200,
+      "lines": [201.72, 329.76]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 30,
+      "after": 0,
+      "pct": 100,
+      "lines": [441.44, 495.44]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 30,
+      "after": 0,
+      "pct": 200,
+      "lines": [417.44, 495.44]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 0,
+      "after": 50,
+      "pct": 100,
+      "lines": [421.44, 495.48]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 0,
+      "after": 50,
+      "pct": 200,
+      "lines": [397.44, 495.48]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [391.44, 495.48]
+    },
+    {
+      "kept": false,
+      "anchor": "b",
+      "before": 30,
+      "after": 50,
+      "pct": 200,
+      "lines": [367.44, 495.48]
+    },
+    { "kept": true, "anchor": "t", "before": 30, "after": 0, "pct": 100, "lines": [49.44, 103.44] },
+    { "kept": true, "anchor": "t", "before": 30, "after": 0, "pct": 200, "lines": [66, 144] },
+    { "kept": true, "anchor": "t", "before": 0, "after": 50, "pct": 100, "lines": [19.44, 93.48] },
+    { "kept": true, "anchor": "t", "before": 0, "after": 50, "pct": 200, "lines": [36, 134.04] },
+    {
+      "kept": true,
+      "anchor": "t",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [49.44, 153.48]
+    },
+    { "kept": true, "anchor": "t", "before": 30, "after": 50, "pct": 200, "lines": [66, 194.04] },
+    {
+      "kept": true,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 0,
+      "pct": 100,
+      "lines": [245.44, 299.44]
+    },
+    { "kept": true, "anchor": "ctr", "before": 30, "after": 0, "pct": 200, "lines": [238, 316] },
+    {
+      "kept": true,
+      "anchor": "ctr",
+      "before": 0,
+      "after": 50,
+      "pct": 100,
+      "lines": [195.44, 269.48]
+    },
+    { "kept": true, "anchor": "ctr", "before": 0, "after": 50, "pct": 200, "lines": [188, 286.04] },
+    {
+      "kept": true,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [195.44, 299.48]
+    },
+    {
+      "kept": true,
+      "anchor": "ctr",
+      "before": 30,
+      "after": 50,
+      "pct": 200,
+      "lines": [188, 316.04]
+    },
+    {
+      "kept": true,
+      "anchor": "b",
+      "before": 30,
+      "after": 0,
+      "pct": 100,
+      "lines": [441.44, 495.44]
+    },
+    { "kept": true, "anchor": "b", "before": 30, "after": 0, "pct": 200, "lines": [410, 488] },
+    {
+      "kept": true,
+      "anchor": "b",
+      "before": 0,
+      "after": 50,
+      "pct": 100,
+      "lines": [371.44, 445.48]
+    },
+    { "kept": true, "anchor": "b", "before": 0, "after": 50, "pct": 200, "lines": [340, 438.04] },
+    {
+      "kept": true,
+      "anchor": "b",
+      "before": 30,
+      "after": 50,
+      "pct": 100,
+      "lines": [341.44, 445.48]
+    },
+    { "kept": true, "anchor": "b", "before": 30, "after": 50, "pct": 200, "lines": [310, 438.04] }
+  ],
+  "justified": [
+    { "align": "just", "ends": [220, 86.1] },
+    { "align": "justLow", "ends": [220, 86.4] },
+    { "align": "dist", "ends": [220, 220] }
+  ],
+  "bodies": [
+    {
+      "id": "indent-133",
+      "asks": "width",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr indent=\"457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["aaaa", 36, 17.64],
+        ["bbbb cccc", 0, 41.64],
+        ["dddd", 0, 65.64]
+      ]
+    },
+    {
+      "id": "hung-133",
+      "asks": "width",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["aaaa bbbb", 0, 17.64],
+        ["cccc", 36, 41.64],
+        ["dddd", 36, 65.64]
+      ]
+    },
+    {
+      "id": "bullet-133",
+      "asks": "width",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["•", 0, 17.64],
+        ["aaaa bbbb", 18, 17.64],
+        ["cccc dddd", 18, 41.64]
+      ]
+    },
+    {
+      "id": "number-133",
+      "asks": "width",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["1000.", 0, 17.64],
+        ["aaaa", 60, 17.64],
+        ["bbbb cccc", 18, 41.64],
+        ["dddd", 18, 65.64]
+      ]
+    },
+    {
+      "id": "indent-145",
+      "asks": "width",
+      "width": 145,
+      "attrs": "",
+      "xml": "<a:p><a:pPr indent=\"457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb", 36, 17.64],
+        ["cccc dddd", 0, 41.64]
+      ]
+    },
+    {
+      "id": "hung-145",
+      "asks": "width",
+      "width": 145,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb", 0, 17.64],
+        ["cccc dddd", 36, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-145",
+      "asks": "width",
+      "width": 145,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["•", 0, 17.64],
+        ["aaaa bbbb", 18, 17.64],
+        ["cccc dddd", 18, 41.64]
+      ]
+    },
+    {
+      "id": "number-145",
+      "asks": "width",
+      "width": 145,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["1000.", 0, 17.64],
+        ["aaaa", 60, 17.64],
+        ["bbbb cccc", 18, 41.64],
+        ["dddd", 18, 65.64]
+      ]
+    },
+    {
+      "id": "indent-157",
+      "asks": "width",
+      "width": 157,
+      "attrs": "",
+      "xml": "<a:p><a:pPr indent=\"457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb", 36, 17.64],
+        ["cccc dddd", 0, 41.64]
+      ]
+    },
+    {
+      "id": "hung-157",
+      "asks": "width",
+      "width": 157,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb", 0, 17.64],
+        ["cccc dddd", 36, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-157",
+      "asks": "width",
+      "width": 157,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["•", 0, 17.64],
+        ["aaaa bbbb", 18, 17.64],
+        ["cccc dddd", 18, 41.64]
+      ]
+    },
+    {
+      "id": "number-157",
+      "asks": "width",
+      "width": 157,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["1000.", 0, 17.64],
+        ["aaaa", 60, 17.64],
+        ["bbbb cccc", 18, 41.64],
+        ["dddd", 18, 65.64]
+      ]
+    },
+    {
+      "id": "indent-170",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr indent=\"457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb", 36, 17.64],
+        ["cccc dddd", 0, 41.64]
+      ]
+    },
+    {
+      "id": "hung-170",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc", 0, 17.64],
+        ["dddd", 36, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-170",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["•", 0, 17.64],
+        ["aaaa bbbb", 18, 17.64],
+        ["cccc dddd", 18, 41.64]
+      ]
+    },
+    {
+      "id": "number-170",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["1000.", 0, 17.64],
+        ["aaaa bbbb", 60, 17.64],
+        ["cccc dddd", 18, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-l",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["•", 18, 17.64],
+        ["aaaa bb", 36, 17.64]
+      ]
+    },
+    {
+      "id": "number-l",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["1000.", 0, 17.64],
+        ["aaaa bb", 60, 17.64]
+      ]
+    },
+    {
+      "id": "right-l",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marR=\"762000\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd eeee ffff</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc dddd", 0, 17.64],
+        ["eeee ffff", 0, 41.64]
+      ]
+    },
+    {
+      "id": "right-hung-l",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" marR=\"762000\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc", 36, 17.64],
+        ["dddd", 36, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-ctr",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-228600\" algn=\"ctr\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["•", 108, 17.64],
+        ["aaaa bb", 126, 17.64]
+      ]
+    },
+    {
+      "id": "number-ctr",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\" algn=\"ctr\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["1000.", 78, 17.64],
+        ["aaaa bb", 138, 17.64]
+      ]
+    },
+    {
+      "id": "right-ctr",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marR=\"762000\" algn=\"ctr\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd eeee ffff</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc dddd", 6, 17.64],
+        ["eeee ffff", 66, 41.64]
+      ]
+    },
+    {
+      "id": "right-hung-ctr",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" marR=\"762000\" algn=\"ctr\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc", 54, 17.64],
+        ["dddd", 114, 41.64]
+      ]
+    },
+    {
+      "id": "bullet-r",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-228600\" algn=\"r\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["•", 198, 17.64],
+        ["aaaa bb", 216, 17.64]
+      ]
+    },
+    {
+      "id": "number-r",
+      "asks": "travel",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"228600\" indent=\"-228600\" algn=\"r\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\" startAt=\"1000\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bb</a:t></a:r></a:p>",
+      "height": 24,
+      "drawn": [
+        ["1000.", 156, 17.64],
+        ["aaaa bb", 216, 17.64]
+      ]
+    },
+    {
+      "id": "right-r",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marR=\"762000\" algn=\"r\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd eeee ffff</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc dddd", 12, 17.64],
+        ["eeee ffff", 132, 41.64]
+      ]
+    },
+    {
+      "id": "right-hung-r",
+      "asks": "right",
+      "width": 300,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" marR=\"762000\" algn=\"r\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["aaaa bbbb cccc", 72, 17.64],
+        ["dddd", 192, 41.64]
+      ]
+    },
+    {
+      "id": "arial-courier@90",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 87.435,
+      "drawn": [
+        ["ab", 0, 32.4],
+        ["cd", 44.4, 32.4],
+        ["ab", 0, 75.6],
+        ["cd", 44.4, 75.6]
+      ]
+    },
+    {
+      "id": "courier-arial@90",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 87.435,
+      "drawn": [
+        ["ab", 0, 32.4],
+        ["cd", 48, 32.4],
+        ["ab", 0, 75.6],
+        ["cd", 48, 75.6]
+      ]
+    },
+    {
+      "id": "arial-deep@90",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 87.6,
+      "drawn": [
+        ["ab", 0, 31.68],
+        ["cd", 44.4, 31.68],
+        ["ab", 0, 74.88],
+        ["cd", 44.4, 74.88]
+      ]
+    },
+    {
+      "id": "arial-courier@100",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["ab", 0, 36.12],
+        ["cd", 44.4, 36.12],
+        ["ab", 0, 84.12],
+        ["cd", 44.4, 84.12]
+      ]
+    },
+    {
+      "id": "courier-arial@100",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["ab", 0, 36.12],
+        ["cd", 48, 36.12],
+        ["ab", 0, 84.12],
+        ["cd", 48, 84.12]
+      ]
+    },
+    {
+      "id": "arial-deep@100",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["ab", 0, 35.28],
+        ["cd", 44.4, 35.28],
+        ["ab", 0, 83.28],
+        ["cd", 44.4, 83.28]
+      ]
+    },
+    {
+      "id": "arial-courier@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 179.835,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "courier-arial@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 179.835,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 48, 72],
+        ["ab", 0, 168],
+        ["cd", 48, 168]
+      ]
+    },
+    {
+      "id": "arial-deep@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["cd", 44.4, 71.28],
+        ["ab", 0, 167.28],
+        ["cd", 44.4, 167.28]
+      ]
+    },
+    {
+      "id": "arial-deep-38@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3800\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3800\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.76],
+        ["cd", 44.4, 71.76],
+        ["ab", 0, 167.76],
+        ["cd", 44.4, 167.76]
+      ]
+    },
+    {
+      "id": "arial-deep-36@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 179.785,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "arial-deep-30@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 178.24,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "arial-deep-24@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2400\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2400\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 177.105,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "gothic-arial-38@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3800\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3800\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 176.32,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 40.08, 72],
+        ["ab", 0, 168],
+        ["cd", 40.08, 168]
+      ]
+    },
+    {
+      "id": "gothic-arial-30@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 174.815,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 40.08, 72],
+        ["ab", 0, 168],
+        ["cd", 40.08, 168]
+      ]
+    },
+    {
+      "id": "deep-shifted-30000@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 177.325,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 60],
+        ["ab", 0, 168],
+        ["cd", 44.4, 156]
+      ]
+    },
+    {
+      "id": "deep-shifted--25000@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"-25000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"-25000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 177.325,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 81.84],
+        ["ab", 0, 168],
+        ["cd", 44.4, 177.84]
+      ]
+    },
+    {
+      "id": "deep-small-caps@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:endParaRPr></a:p>",
+      "height": 178.77,
+      "drawn": [
+        ["AB", 0, 72],
+        ["AB", 0, 168]
+      ]
+    },
+    {
+      "id": "mark-deep-10@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["ab", 0, 167.28]
+      ]
+    },
+    {
+      "id": "mark-deep-40@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["ab", 0, 167.28]
+      ]
+    },
+    {
+      "id": "mark-deep-80@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["ab", 0, 167.28]
+      ]
+    },
+    {
+      "id": "mark-after-30@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 178.24,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "mark-after-20@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 177.105,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "mark-after-shift@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\" baseline=\"30000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\" baseline=\"30000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 179.785,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 61.2],
+        ["ab", 0, 168],
+        ["cd", 44.4, 157.2]
+      ]
+    },
+    {
+      "id": "mark-after-small-caps@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\" cap=\"small\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"3600\" cap=\"small\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 179.785,
+      "drawn": [
+        ["ab", 0, 72],
+        ["CD", 44.4, 72],
+        ["ab", 0, 168],
+        ["CD", 44.4, 168]
+      ]
+    },
+    {
+      "id": "mark-shifted@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 177.325,
+      "drawn": [
+        ["ab", 0, 72],
+        ["ab", 0, 168]
+      ]
+    },
+    {
+      "id": "mark-of-small-caps@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 180,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["CD", 44.4, 71.28],
+        ["ab", 0, 167.28],
+        ["CD", 44.4, 167.28]
+      ]
+    },
+    {
+      "id": "mark-unstated@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 177.105,
+      "drawn": [
+        ["ab", 0, 72],
+        ["cd", 44.4, 72],
+        ["ab", 0, 168],
+        ["cd", 44.4, 168]
+      ]
+    },
+    {
+      "id": "mark-gothic@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:endParaRPr></a:p>",
+      "height": 176.68,
+      "drawn": [
+        ["ab", 0, 72],
+        ["ab", 0, 168]
+      ]
+    },
+    {
+      "id": "mark-shallow@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Comic Sans MS\"/><a:ea typeface=\"Comic Sans MS\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Comic Sans MS\"/><a:ea typeface=\"Comic Sans MS\"/></a:endParaRPr></a:p>",
+      "height": 177.85,
+      "drawn": [
+        ["ab", 0, 72],
+        ["ab", 0, 168]
+      ]
+    },
+    {
+      "id": "break-deep-10@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"1000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 369.105,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["cd", 0, 168],
+        ["ab", 0, 263.28],
+        ["cd", 0, 360]
+      ]
+    },
+    {
+      "id": "break-deep-80@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 369.105,
+      "drawn": [
+        ["ab", 0, 71.28],
+        ["cd", 0, 168],
+        ["ab", 0, 263.28],
+        ["cd", 0, 360]
+      ]
+    },
+    {
+      "id": "empty-gothic@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:endParaRPr></a:p>",
+      "height": 174.75,
+      "drawn": []
+    },
+    {
+      "id": "mark-wrapped@100",
+      "asks": "shared",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 96,
+      "drawn": [
+        ["aaaa bbbb", 0, 17.64],
+        ["cccc dddd", 0, 41.16],
+        ["aaaa bbbb", 0, 65.64],
+        ["cccc dddd", 0, 89.16]
+      ]
+    },
+    {
+      "id": "marker-deep-50@100",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p><a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["•", 0, 38.88],
+        ["ab", 108, 38.88],
+        ["•", 0, 86.88],
+        ["ab", 108, 86.88]
+      ]
+    },
+    {
+      "id": "marker-deep-200@100",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc><a:buSzPct val=\"200000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p><a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc><a:buSzPct val=\"200000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["•", 0, 38.88],
+        ["ab", 108, 38.88],
+        ["•", 0, 86.88],
+        ["ab", 108, 86.88]
+      ]
+    },
+    {
+      "id": "mark-wrapped@200",
+      "asks": "shared",
+      "width": 133,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"MV Boli\"/><a:ea typeface=\"MV Boli\"/></a:endParaRPr></a:p>",
+      "height": 186,
+      "drawn": [
+        ["aaaa bbbb", 0, 35.64],
+        ["cccc dddd", 0, 83.16],
+        ["aaaa bbbb", 0, 131.64],
+        ["cccc dddd", 0, 179.16]
+      ]
+    },
+    {
+      "id": "marker-deep-50@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p><a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 177.105,
+      "drawn": [
+        ["•", 0, 72],
+        ["ab", 108, 72],
+        ["•", 0, 168],
+        ["ab", 108, 168]
+      ]
+    },
+    {
+      "id": "marker-deep-200@200",
+      "asks": "shared",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc><a:buSzPct val=\"200000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p><a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc><a:buSzPct val=\"200000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 177.105,
+      "drawn": [
+        ["•", 0, 72],
+        ["ab", 108, 72],
+        ["•", 0, 168],
+        ["ab", 108, 168]
+      ]
+    },
+    {
+      "id": "eaVert-80",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"80000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"80000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 30.6],
+        ["cd", 44.4, 23.76],
+        ["日", 0, 69.48]
+      ]
+    },
+    {
+      "id": "eaVert-90",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 34.2],
+        ["cd", 44.4, 27.36],
+        ["日", 0, 77.88]
+      ]
+    },
+    {
+      "id": "eaVert-100",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 37.8],
+        ["cd", 44.4, 30.96],
+        ["日", 0, 86.28]
+      ]
+    },
+    {
+      "id": "eaVert-120",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"120000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"120000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 47.4],
+        ["cd", 44.4, 40.56],
+        ["日", 0, 105.48]
+      ]
+    },
+    {
+      "id": "eaVert-150",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 61.8],
+        ["cd", 44.4, 54.96],
+        ["日", 0, 134.28]
+      ]
+    },
+    {
+      "id": "eaVert-190",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"190000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"190000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 81],
+        ["cd", 44.4, 74.16],
+        ["日", 0, 172.68]
+      ]
+    },
+    {
+      "id": "eaVert-210",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"210000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"210000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 77.4],
+        ["cd", 44.4, 70.56],
+        ["日", 0, 178.68]
+      ]
+    },
+    {
+      "id": "eaVert-250",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 91.8],
+        ["cd", 44.4, 84.96],
+        ["日", 0, 212.28]
+      ]
+    },
+    {
+      "id": "mongolianVert-80",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"80000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"80000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 7.8],
+        ["cd", 44.4, 14.64],
+        ["日", 0, 48.12]
+      ]
+    },
+    {
+      "id": "mongolianVert-90",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 9],
+        ["cd", 44.4, 15.84],
+        ["日", 0, 52.92]
+      ]
+    },
+    {
+      "id": "mongolianVert-100",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 10.2],
+        ["cd", 44.4, 17.04],
+        ["日", 0, 57.72]
+      ]
+    },
+    {
+      "id": "mongolianVert-120",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"120000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"120000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 10.2],
+        ["cd", 44.4, 17.04],
+        ["日", 0, 67.32]
+      ]
+    },
+    {
+      "id": "mongolianVert-150",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 10.2],
+        ["cd", 44.4, 17.04],
+        ["日", 0, 81.72]
+      ]
+    },
+    {
+      "id": "mongolianVert-190",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"190000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"190000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 10.2],
+        ["cd", 44.4, 17.04],
+        ["日", 0, 100.92]
+      ]
+    },
+    {
+      "id": "mongolianVert-210",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"210000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"210000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 23.4],
+        ["cd", 44.4, 30.24],
+        ["日", 0, 110.52]
+      ]
+    },
+    {
+      "id": "mongolianVert-250",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 28.2],
+        ["cd", 44.4, 35.04],
+        ["日", 0, 129.72]
+      ]
+    },
+    {
+      "id": "eaVert-marker-half",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, 30.96],
+        ["ab", 108, 37.8]
+      ]
+    },
+    {
+      "id": "eaVert-marker-double",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"200000\"/><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, 51.72],
+        ["ab", 108, 37.8]
+      ]
+    },
+    {
+      "id": "eaVert-marker-deep",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, 30.6],
+        ["ab", 108, 37.8]
+      ]
+    },
+    {
+      "id": "eaVert-marker-kanji",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"100000\"/><a:buFont typeface=\"MS Gothic\"/><a:buChar char=\"中\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["中", 0, 38.28],
+        ["ab", 108, 37.8]
+      ]
+    },
+    {
+      "id": "eaVert-marker-kanji-half",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MS Gothic\"/><a:buChar char=\"・\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["・", 0, 31.2],
+        ["ab", 108, 37.8]
+      ]
+    },
+    {
+      "id": "mongolianVert-marker-half",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, 17.04],
+        ["ab", 108, 10.2]
+      ]
+    },
+    {
+      "id": "mongolianVert-marker-double",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"200000\"/><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, -3.72],
+        ["ab", 108, 10.2]
+      ]
+    },
+    {
+      "id": "mongolianVert-marker-deep",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MV Boli\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["•", 0, 17.4],
+        ["ab", 108, 10.2]
+      ]
+    },
+    {
+      "id": "mongolianVert-marker-kanji",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"100000\"/><a:buFont typeface=\"MS Gothic\"/><a:buChar char=\"中\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["中", 0, 9.72],
+        ["ab", 108, 10.2]
+      ]
+    },
+    {
+      "id": "mongolianVert-marker-kanji-half",
+      "asks": "turned",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr marL=\"1371600\" indent=\"-1371600\"><a:buSzPct val=\"50000\"/><a:buFont typeface=\"MS Gothic\"/><a:buChar char=\"・\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["・", 0, 16.8],
+        ["ab", 108, 10.2]
+      ]
+    },
+    {
+      "id": "wordArtVert-50",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 3.24],
+        ["A", 21.84, 16.2],
+        ["A", 21.84, 32.52]
+      ]
+    },
+    {
+      "id": "wordArtVert-90",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 5.88],
+        ["A", 21.84, 29.28],
+        ["A", 21.84, 53.4]
+      ]
+    },
+    {
+      "id": "wordArtVert-100",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 6.36],
+        ["A", 21.84, 32.4],
+        ["A", 21.84, 58.56]
+      ]
+    },
+    {
+      "id": "wordArtVert-150",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 6.48],
+        ["A", 21.84, 45.6],
+        ["A", 21.84, 84.72]
+      ]
+    },
+    {
+      "id": "wordArtVert-250",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 16.2],
+        ["A", 21.84, 81.36],
+        ["A", 21.84, 136.8]
+      ]
+    },
+    {
+      "id": "wordArtVert-empty",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:endParaRPr></a:p><a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 6.36],
+        ["A", 21.84, 84.72]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-50",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 9.84],
+        ["A", 21.84, 22.92],
+        ["A", 21.84, 35.88]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-90",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 17.64],
+        ["A", 21.84, 41.16],
+        ["A", 21.84, 64.56]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-100",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 19.68],
+        ["A", 21.84, 45.72],
+        ["A", 21.84, 71.76]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-150",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 32.64],
+        ["A", 21.84, 71.76],
+        ["A", 21.84, 110.88]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-250",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc><a:spcPct val=\"250000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 48.96],
+        ["A", 21.84, 114.12],
+        ["A", 21.84, 179.28]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-empty",
+      "asks": "column",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:endParaRPr></a:p><a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 19.68],
+        ["A", 21.84, 97.8]
+      ]
+    },
+    {
+      "id": "mongolianVert-before",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 5.04],
+        ["A", 0, 29.04],
+        ["A", 0, 73.08]
+      ]
+    },
+    {
+      "id": "mongolianVert-after",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 15],
+        ["A", 0, 59.04],
+        ["A", 0, 83.04]
+      ]
+    },
+    {
+      "id": "mongolianVert-before-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 5.04],
+        ["A", 0, 39],
+        ["A", 0, 83.04]
+      ]
+    },
+    {
+      "id": "mongolianVert-after-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"mongolianVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 15],
+        ["A", 0, 59.04],
+        ["A", 0, 123]
+      ]
+    },
+    {
+      "id": "wordArtVert-before",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 6.36],
+        ["A", 21.84, 32.4],
+        ["A", 21.84, 78.6]
+      ]
+    },
+    {
+      "id": "wordArtVert-after",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 16.44],
+        ["A", 21.84, 62.52],
+        ["A", 21.84, 88.56]
+      ]
+    },
+    {
+      "id": "wordArtVert-before-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 6.48],
+        ["A", 21.84, 42.48],
+        ["A", 21.84, 88.56]
+      ]
+    },
+    {
+      "id": "wordArtVert-after-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 16.44],
+        ["A", 21.84, 62.52],
+        ["A", 21.84, 128.52]
+      ]
+    },
+    {
+      "id": "eaVert-before",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 18.96],
+        ["A", 0, 63],
+        ["A", 0, 126.96]
+      ]
+    },
+    {
+      "id": "eaVert-after",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 18.96],
+        ["A", 0, 52.92],
+        ["A", 0, 96.96]
+      ]
+    },
+    {
+      "id": "eaVert-before-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"eaVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 28.92],
+        ["A", 0, 72.96],
+        ["A", 0, 136.92]
+      ]
+    },
+    {
+      "id": "eaVert-after-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"eaVert\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 0, 18.96],
+        ["A", 0, 52.92],
+        ["A", 0, 96.96]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-before",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 19.68],
+        ["A", 21.84, 65.76],
+        ["A", 21.84, 131.76]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-after",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 19.68],
+        ["A", 21.84, 55.68],
+        ["A", 21.84, 101.76]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-before-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"2000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"4000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 29.64],
+        ["A", 21.84, 75.72],
+        ["A", 21.84, 141.72]
+      ]
+    },
+    {
+      "id": "wordArtVertRtl-after-kept",
+      "asks": "mirrored",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\" spcFirstLastPara=\"1\"",
+      "xml": "<a:p><a:pPr><a:spcAft><a:spcPts val=\"1000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"2000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPts val=\"4000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>A</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 21.84, 19.68],
+        ["A", 21.84, 55.68],
+        ["A", 21.84, 101.76]
+      ]
+    }
+  ],
+  "stacks": [
+    {
+      "id": "two-breaks",
+      "asks": "empty",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"1000\"/></a:br><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"6000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 91.44],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "two-breaks-falling",
+      "asks": "empty",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:br><a:rPr lang=\"en-US\" sz=\"1000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 55.44],
+        ["Z", 79.44]
+      ],
+      "height": 84
+    },
+    {
+      "id": "three-breaks",
+      "asks": "empty",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"1000\"/></a:br><a:br><a:rPr lang=\"en-US\" sz=\"3000\"/></a:br><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 127.44],
+        ["Z", 151.44]
+      ],
+      "height": 156
+    },
+    {
+      "id": "bare-break",
+      "asks": "empty",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"1000\"/></a:br><a:br></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 65.04],
+        ["Z", 89.04]
+      ],
+      "height": 93.6
+    },
+    {
+      "id": "break-first",
+      "asks": "empty",
+      "xml": "<a:p><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["B", 67.44],
+        ["Z", 91.44]
+      ],
+      "height": 96
+    },
+    {
+      "id": "break-after-text",
+      "asks": "empty",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"6000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 43.44],
+        ["Z", 67.44]
+      ],
+      "height": 72
+    },
+    {
+      "id": "break-last",
+      "asks": "trailing",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:endParaRPr lang=\"en-US\" sz=\"6000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "break-last-bare",
+      "asks": "trailing",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["Z", 91.44]
+      ],
+      "height": 96
+    },
+    {
+      "id": "break-only",
+      "asks": "trailing",
+      "xml": "<a:p><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:endParaRPr lang=\"en-US\" sz=\"6000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [["Z", 139.44]],
+      "height": 144
+    },
+    {
+      "id": "break-only-bare",
+      "asks": "trailing",
+      "xml": "<a:p><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [["Z", 115.44]],
+      "height": 120
+    },
+    {
+      "id": "last-of-all",
+      "asks": "trailing",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:endParaRPr lang=\"en-US\" sz=\"6000\"/></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 43.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "bare-first",
+      "asks": "unstated",
+      "xml": "<a:p></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [["Z", 41.04]],
+      "height": 45.6
+    },
+    {
+      "id": "bare-between",
+      "asks": "unstated",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>A</a:t></a:r></a:p><a:p></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 38.88],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "bare-twice",
+      "asks": "unstated",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>A</a:t></a:r></a:p><a:p></a:p><a:p></a:p>",
+      "lines": [["A", 38.88]],
+      "height": 144
+    },
+    {
+      "id": "bare-after-runs",
+      "asks": "unstated",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"4000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"3000\"/><a:t>B</a:t></a:r></a:p><a:p></a:p>",
+      "lines": [
+        ["A", 38.88],
+        ["B", 77.16]
+      ],
+      "height": 120
+    },
+    {
+      "id": "bare-after-mark",
+      "asks": "unstated",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>A</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2400\"/></a:p><a:p></a:p>",
+      "lines": [["A", 38.88]],
+      "height": 76.8
+    },
+    {
+      "id": "bare-after-break",
+      "asks": "unstated",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>A</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2400\"/></a:br></a:p><a:p></a:p>",
+      "lines": [["A", 38.88]],
+      "height": 105.6
+    },
+    {
+      "id": "before-falling",
+      "asks": "space",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPct val=\"100000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>B</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"1000\"/><a:t>C</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 110.88],
+        ["C", 129.72],
+        ["Z", 151.44]
+      ],
+      "height": 156
+    },
+    {
+      "id": "before-rising",
+      "asks": "space",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPct val=\"100000\"/></a:spcBef></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1000\"/><a:t>B</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>C</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 45.72],
+        ["C", 86.88],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "after-falling",
+      "asks": "space",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPct val=\"100000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>B</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"1000\"/><a:t>C</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 62.88],
+        ["C", 81.72],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "after-rising",
+      "asks": "space",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPct val=\"100000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1000\"/><a:t>B</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"4000\"/><a:t>C</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 33.72],
+        ["C", 74.88],
+        ["Z", 151.44]
+      ],
+      "height": 156
+    },
+    {
+      "id": "after-mark",
+      "asks": "space",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPct val=\"100000\"/></a:spcAft></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1000\"/><a:t>B</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"6000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["B", 33.72],
+        ["Z", 67.44]
+      ],
+      "height": 72
+    },
+    {
+      "id": "empty-points",
+      "asks": "paid",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef><a:spcAft><a:spcPts val=\"500\"/></a:spcAft></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"3000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["Z", 94.44]
+      ],
+      "height": 99
+    },
+    {
+      "id": "empty-before",
+      "asks": "paid",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcBef><a:spcPct val=\"100000\"/></a:spcBef></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"3000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "empty-after",
+      "asks": "paid",
+      "xml": "<a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr><a:spcAft><a:spcPct val=\"100000\"/></a:spcAft></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"3000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["A", 19.44],
+        ["Z", 115.44]
+      ],
+      "height": 120
+    },
+    {
+      "id": "bullet",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["•", 19.44],
+        ["A", 19.44],
+        ["Z", 43.44]
+      ],
+      "height": 48
+    },
+    {
+      "id": "bullet-empty",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"2000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [["Z", 43.44]],
+      "height": 48
+    },
+    {
+      "id": "bullet-empty-bare",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [["Z", 41.04]],
+      "height": 45.6
+    },
+    {
+      "id": "bullet-space",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t> </a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["•", 19.44],
+        ["Z", 43.44]
+      ],
+      "height": 48
+    },
+    {
+      "id": "bullet-break-text",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["•", 19.44],
+        ["A", 43.44],
+        ["Z", 67.44]
+      ],
+      "height": 72
+    },
+    {
+      "id": "bullet-break",
+      "asks": "marker",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/></a:pPr><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:endParaRPr lang=\"en-US\" sz=\"2000\"/></a:p><a:p><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>Z</a:t></a:r></a:p>",
+      "lines": [
+        ["•", 19.44],
+        ["Z", 67.44]
+      ],
+      "height": 72
+    },
+    {
+      "id": "number-empty",
+      "asks": "counted",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:endParaRPr lang=\"en-US\" sz=\"2000\"/></a:p><a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p>",
+      "lines": [
+        ["1.", 19.44],
+        ["A", 19.44],
+        ["2.", 67.44],
+        ["B", 67.44]
+      ],
+      "height": 72
+    },
+    {
+      "id": "number-break",
+      "asks": "counted",
+      "xml": "<a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>A</a:t></a:r></a:p><a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:br><a:rPr lang=\"en-US\" sz=\"2000\"/></a:br><a:endParaRPr lang=\"en-US\" sz=\"2000\"/></a:p><a:p><a:pPr marL=\"342900\" indent=\"-342900\"><a:buFont typeface=\"Arial\"/><a:buAutoNum type=\"arabicPeriod\"/></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"/><a:t>B</a:t></a:r></a:p>",
+      "lines": [
+        ["1.", 19.44],
+        ["A", 19.44],
+        ["2.", 43.44],
+        ["3.", 91.44],
+        ["B", 91.44]
+      ],
+      "height": 96
+    }
+  ]
+}

@@ -82,6 +82,9 @@ function for a full-width glyph and differs for every other one; the `@` face
 having metrics of its own, which GDI denies — `@Yu Gothic` reports the identical
 `TEXTMETRIC` to `Yu Gothic`.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** The middle a glyph is centred on is half the advance at
+> single spacing only. At any other it is the baseline of a line split in half: 16 of 16 against 2.
+
 **Yu Gothic is 0.039 of the em out across the line and nothing measured explains
 it.** It is 0.55pt at 14pt. It is recorded, asserted in a test so that nobody
 narrows it away, and left open.

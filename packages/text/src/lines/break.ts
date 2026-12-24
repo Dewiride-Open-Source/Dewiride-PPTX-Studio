@@ -218,6 +218,8 @@ export interface WrapInput {
   readonly text: string;
   /** The usable width, in points: the frame width less `lIns` and `rIns`. */
   readonly widthPt: number;
+  /** The first line's width, where an indent or a bullet makes it another. */
+  readonly firstWidthPt?: number | undefined;
   readonly measure: RangeMeasurer;
   /**
    * The advance of a hyphen in the run's face, in points.
@@ -312,12 +314,15 @@ function widestFit(measure: RangeMeasurer, from: number, n: number, widthPt: num
  * lookahead and no penalty minimisation.
  */
 export function wrapText(input: WrapInput): readonly LineBox[] {
-  if (!Number.isFinite(input.widthPt) || input.widthPt <= 0) {
-    throw new TextError(
-      'TEXT_BREAK_WIDTH',
-      `wrap width ${String(input.widthPt)} is not a positive width`,
-      String(input.widthPt),
-    );
+  const firstWidthPt = input.firstWidthPt ?? input.widthPt;
+  for (const widthPt of [firstWidthPt, input.widthPt]) {
+    if (!Number.isFinite(widthPt) || widthPt <= 0) {
+      throw new TextError(
+        'TEXT_BREAK_WIDTH',
+        `wrap width ${String(widthPt)} is not a positive width`,
+        String(widthPt),
+      );
+    }
   }
   if (!Number.isFinite(input.hyphenWidthPt) || input.hyphenWidthPt < 0) {
     throw new TextError(
@@ -347,6 +352,7 @@ export function wrapText(input: WrapInput): readonly LineBox[] {
   };
 
   while (from < n) {
+    const widthPt = lines.length === 0 ? firstWidthPt : input.widthPt;
     // Candidates are the opportunities after `from`, then the end of the text.
     // Each is measured, which is a handful of measurements per line - one per
     // word - rather than one per code point.
@@ -361,10 +367,10 @@ export function wrapText(input: WrapInput): readonly LineBox[] {
     let best = 0;
     for (const k of opportunities) {
       if (k <= from) continue;
-      if (charged(from, k) <= input.widthPt) best = k;
+      if (charged(from, k) <= widthPt) best = k;
       else if (points[k - 1] !== SOFT_HYPHEN) break;
     }
-    if (charged(from, n) <= input.widthPt) best = n;
+    if (charged(from, n) <= widthPt) best = n;
 
     // Nothing fits: break at exactly what does. PowerPoint force-breaks an
     // unbreakable word rather than overflowing, and `latinLnBrk="0"` does not
@@ -378,7 +384,7 @@ export function wrapText(input: WrapInput): readonly LineBox[] {
     // property of spaces, not of the break that produced them.
     let end = best;
     if (end <= from) {
-      end = widestFit(input.measure, from, n, input.widthPt);
+      end = widestFit(input.measure, from, n, widthPt);
       while (end < n && points[end] === SPACE) end += 1;
     }
     const measuredEnd = end - hangCount(points, from, end, hangingPunct);

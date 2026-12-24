@@ -120,6 +120,9 @@ unit — 0.12pt — and the rivals are the interesting part:
   from the other end. It fails on Courier New alone, whose 0.300 is 3.4's own floor kicking in
   rather than the face's share of 0.318.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** T8 probed single spacing, where this and the rule for every
+> spacing are the same number. Over 347 spacings the share of the advance fits 44.
+
 The face box has to be read at a size where the browser has stopped quantising. Chromium rounds
 `fontBoundingBoxAscent` to whole pixels, so at 100px Arial's descent share reads 0.2250 where it is
 0.2277 — half a point out at 54pt. `FACE_BOX_PX` is 1000.

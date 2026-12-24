@@ -1331,11 +1331,11 @@ const fixture = {
     floorBracket,
     browserComparison,
     browserVerdict:
-      'Chromium TextMetrics cannot supply either constant. fontBoundingBoxDescent is within 0.0013 ' +
-      'of b on Courier New, Tahoma and Verdana and 0.016 out on Arial - and Arial and Verdana ' +
-      'report descents 0.002 apart while their measured b differs by 0.020, so no function of the ' +
-      'descent alone produces both. fontBoundingBoxAscent + Descent puts Verdana above Courier New ' +
-      'where C puts it below.',
+      'No function of fontBoundingBoxDescent alone gives either constant: it is within 0.0013 of b on ' +
+      'Courier New, Tahoma and Verdana and 0.016 out on Arial, and Arial and Verdana report descents ' +
+      '0.002 apart while their measured b differs by 0.020. The proportions of the box give both, ' +
+      'with D = 1.2 x descent / (ascent + descent): b is D and at most 0.3, C is 4 x D and at least ' +
+      '1.2. corpus/ground-truth/line-spacing.json.',
     rule:
       'lastLine = max(min(advance, 1.2 x effectiveSize), a x advance + b x effectiveSize), with a ' +
       'the same for every face and b a property of the typeface. At single spacing the first branch ' +

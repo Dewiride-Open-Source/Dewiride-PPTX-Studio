@@ -1,52 +1,12 @@
 /**
- * Autofit: what `a:normAutofit` and `a:spAutoFit` mean, measured in experiment
- * T4 by making PowerPoint compute an autofit and reading the numbers it wrote
- * into its own file.
+ * Autofit: what `a:normAutofit` and `a:spAutoFit` mean, measured in T4 by making PowerPoint compute
+ * one and reading what it wrote. `corpus/ground-truth/autofit.json`, ADR 0030.
  *
- * The plan for this sub-phase asked for two modes, and both survive contact
- * with the measurement:
- *
- * - **View.** A stored `@fontScale` or `@lnSpcReduction` is applied exactly as
- *   written. PowerPoint does not recompute one on open - a deck stating 25% on
- *   two words in a huge box renders at 25%, and one stating 100% on twelve
- *   lines in a two-line box renders overflowing - and it does not snap a value
- *   to the ladder either, so a 45% written by another producer stays 45%.
- * - **Edit.** A recomputation walks a **15-rung ladder** and takes the first
- *   rung that fits. It never invents a scale between rungs.
- *
- * Everything below the ladder is arithmetic, and every constant in it was
- * measured rather than read out of ECMA-376, which says nothing about any of
- * this beyond naming the two attributes.
- *
- * ## The parts of a text height
- *
- * ```
- * effectiveSize = fontScale is 100% ? size : round(size x fontScale)
- * advance       = a:lnSpc in points ? those points
- *                                   : max(1%, round(lnSpc% - reduction)) x 1.2 x effectiveSize
- * lastLine      = advance <= C x effectiveSize ? max(advance, fitted) : fitted
- *                 where fitted = 0.75 x advance + b x effectiveSize
- * height        = (lines - 1) x advance + lastLine + the paragraph spacing terms
- * ```
- *
- * Four of those are worth saying out loud because the obvious reading is wrong:
- *
- * 1. **`round(size x fontScale)` is to a whole point**, so 18pt at 92.5% lays
- *    out at 17pt and not 16.65pt - but only when a scale applies. A `@fontScale`
- *    of exactly 100% leaves 10.5pt alone.
- * 2. **The reduction is subtracted from the line-spacing percentage**, not
- *    multiplied into the advance. Identical at single spacing; 4% apart at 150%.
- * 3. **Exact-point line spacing ignores the reduction entirely.** 30pt stays
- *    30pt at every rung, so autofit cannot shrink such a paragraph at all.
- * 4. **The last line is not the advance.** `b` and `C` are properties of the
- *    typeface - see `FaceLineMetrics` - and this is the term sub-phase 3.2
- *    left open in `blockHeight`.
- *
- * The fixture is `corpus/ground-truth/autofit.json`; the reasoning, the refuted
- * alternatives and the questions still open are in `docs/adr/phase-3-text/0030-autofit.md`.
+ * Viewing applies a stored scale as written; editing walks `AUTOFIT_LADDER` for the first fit.
  */
 
 import { TextError } from '../errors.js';
+import { lastLineHeight, type BaselineSplit } from './baseline.js';
 import { NATURAL_LINE_FACTOR, quantisePercent, type LineSpacing } from './line-model.js';
 
 /**
@@ -95,98 +55,6 @@ export const AUTOFIT_LADDER: readonly AutofitScale[] = [
   { fontScale: 32500, lnSpcReduction: 20000 },
   { fontScale: 25000, lnSpcReduction: 20000 },
 ];
-
-/**
- * The two numbers the last-line rule needs that belong to the typeface rather
- * than to the format.
- *
- * They are not derivable from anything a browser reports. Chromium's
- * `TextMetrics.fontBoundingBoxDescent` was the obvious candidate and it is
- * refuted: Arial and Verdana report the same 0.2119 and 0.2100 while their
- * measured `lastLineCoefficient` differs by a tenth of that again, and
- * `fontBoundingBoxAscent + fontBoundingBoxDescent` puts Verdana above Courier
- * New where `floorRatio` puts it below. So they are measured per face and
- * carried as data, and a caller holding a face this experiment did not measure
- * has to say what it wants used.
- */
-export interface FaceLineMetrics {
-  /**
-   * `b`: the per-size term in `lastLine = 0.75 x advance + b x size`.
-   *
-   * Spans 0.2053 on Tahoma to 0.3000 on Courier New. Fitted across seven sizes
-   * and two line spacings a face, to a worst residual of 0.0043pt.
-   */
-  readonly lastLineCoefficient: number;
-  /**
-   * `C`: the multiple of the effective size up to which the last line takes the
-   * whole advance instead of the fitted value.
-   *
-   * Indistinguishable from the 1.2 line box on five of the six faces measured,
-   * and 1.2698 on Courier New - which is the only reason it is a field rather
-   * than the constant 1.2.
-   */
-  readonly floorRatio: number;
-}
-
-/**
- * The six faces T4 measured, by the name a run states in `a:latin/@typeface`.
- *
- * Generated data would be better, but six rows are not worth a codegen step and
- * `packages/text/src/lines/autofit.test.ts` asserts every one of them against the
- * fixture - so a value edited here without re-measuring fails the suite.
- */
-export const MEASURED_FACE_METRICS: Readonly<Record<string, FaceLineMetrics>> = {
-  Arial: { lastLineCoefficient: 0.227618991, floorRatio: 1.2 },
-  'Times New Roman': { lastLineCoefficient: 0.234424476, floorRatio: 1.2 },
-  Verdana: { lastLineCoefficient: 0.207355431, floorRatio: 1.2 },
-  'Courier New': { lastLineCoefficient: 0.300000058, floorRatio: 1.269842 },
-  Georgia: { lastLineCoefficient: 0.231489897, floorRatio: 1.2 },
-  Tahoma: { lastLineCoefficient: 0.205318787, floorRatio: 1.2 },
-};
-
-/**
- * What to use for a typeface nobody measured.
- *
- * Arial's coefficient with the 1.2 line box, which five of the six faces share.
- * It is exported under a name that says what it is so that reaching for it is a
- * decision at the call site with a diagnostic beside it, rather than a default
- * this module applies behind the caller's back. The error a caller gets from
- * `faceLineMetrics` is the other half of the same rule.
- *
- * The cost of being wrong is bounded and small: the coefficient spans 0.0947
- * across six faces, and it multiplies the size of exactly one line in a block.
- * At 18pt that is at most 1.7pt on a block of any length, and it is zero
- * whenever the line spacing is within the range where the floor applies -
- * which includes every paragraph at single spacing.
- */
-export const APPROXIMATE_FACE_METRICS: FaceLineMetrics = {
-  lastLineCoefficient: 0.227618991,
-  floorRatio: NATURAL_LINE_FACTOR,
-};
-
-/**
- * The measured metrics for a typeface, or a typed failure naming it.
- *
- * Throwing rather than returning a default is the point: a renderer that hits
- * this has a face it cannot lay out exactly, and that is a diagnostic for the
- * fonts panel in 3.7, not something to paper over here.
- */
-export function faceLineMetrics(typeface: string): FaceLineMetrics {
-  const metrics = MEASURED_FACE_METRICS[typeface];
-  if (metrics === undefined) {
-    throw new TextError(
-      'TEXT_FACE_METRICS',
-      `no measured line metrics for ${typeface}; pass APPROXIMATE_FACE_METRICS deliberately if that is what you want`,
-      typeface,
-    );
-  }
-  return metrics;
-}
-
-/** Whether this typeface was one of the six measured. */
-export function hasFaceLineMetrics(typeface: string): boolean {
-  return Object.hasOwn(MEASURED_FACE_METRICS, typeface);
-}
 
 /* -------------------------------------------------------------------------- */
 /* the arithmetic                                                             */
@@ -281,46 +149,14 @@ export function autofitAdvance(
   return multiple * NATURAL_LINE_FACTOR * effectiveSizePt;
 }
 
-/**
- * The height of the last line of a block, in points.
- *
- * This is the term `blockHeight` in the line model takes as a parameter and
- * sub-phase 3.2 could not measure, because at single spacing it is exactly the
- * advance and the two cannot be told apart. Under a stated `a:lnSpc` they come
- * apart, and the `last` deck read the difference off six faces at seven sizes:
- * `0.75 x advance + b x size`, with the 0.75 the same for every face to six
- * decimal places and `b` a property of the typeface.
- *
- * The floor is the part that is easy to get wrong. Below `C x size` the last
- * line takes the whole advance instead - which is why a block at single spacing
- * measures `n x advance` and why 3.2's entire table fitted that. Above it the
- * fitted value is all there is: `min(advance, 1.2 x size)` looks like the same
- * rule and is refuted by three probes.
- */
-export function lastLineHeight(
-  advancePt: number,
-  effectiveSizePt: number,
-  metrics: FaceLineMetrics,
-): number {
-  const fitted = 0.75 * advancePt + metrics.lastLineCoefficient * effectiveSizePt;
-  // The comparison is against a product of a measured advance and a stated
-  // ratio, so a paragraph at exactly single spacing sits on the boundary and
-  // binary rounding decides which side. A tolerance far below a printer's dot
-  // keeps that from flipping the branch.
-  if (advancePt <= metrics.floorRatio * effectiveSizePt + 1e-9) {
-    return Math.max(advancePt, fitted);
-  }
-  return fitted;
-}
-
 /** One paragraph, already laid out at some candidate scale. */
 export interface ParagraphBox {
   /** How many lines it wrapped into at this scale. At least one. */
   readonly lines: number;
   /** `a:rPr/@sz` in hundredths of a point, before any scale. */
   readonly sz: number;
-  /** The metrics of the face that governs the paragraph's last line. */
-  readonly metrics: FaceLineMetrics;
+  /** How the last line divides about its baseline: a face's box, or `sharedSplit` of several. */
+  readonly box: BaselineSplit;
   readonly lnSpc?: LineSpacing | undefined;
   readonly spcBef?: LineSpacing | undefined;
   readonly spcAft?: LineSpacing | undefined;
@@ -335,7 +171,7 @@ export interface ParagraphBox {
  * lengths and 24/36 for reading the percentage as a fraction of the font size
  * rather than of the box.
  */
-function paragraphSpace(value: LineSpacing | undefined, effectiveSizePt: number): number {
+export function paragraphSpace(value: LineSpacing | undefined, effectiveSizePt: number): number {
   if (value === undefined) return 0;
   if (value.kind === 'points') {
     if (!Number.isFinite(value.value) || value.value < 0) {
@@ -360,10 +196,8 @@ function paragraphSpace(value: LineSpacing | undefined, effectiveSizePt: number)
  * 28/36) and on the block height PowerPoint reports for a body it is not
  * autofitting at all (18/18).
  *
- * Note what the flag does *not* do. With it on, the block is a `spcBef` taller
- * but the first line still sits exactly on the frame top - the extra space is
- * not above the first line. Where it goes is 3.6's question, about anchoring;
- * here only the height matters.
+ * With it on, the first paragraph's space is above its first line and the last's
+ * below its last (T15, 36/36).
  */
 export function textBodyHeight(
   paragraphs: readonly ParagraphBox[],
@@ -388,7 +222,7 @@ export function textBodyHeight(
     total += paragraph.lines * advance;
     if (index === count - 1) {
       finalAdvance = advance;
-      finalLastLine = lastLineHeight(advance, effective, paragraph.metrics);
+      finalLastLine = lastLineHeight(advance, effective, paragraph.box);
     }
     const first = index === 0;
     const last = index === count - 1;

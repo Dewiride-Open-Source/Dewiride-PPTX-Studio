@@ -27,15 +27,7 @@ export type TextErrorCode =
   | 'TEXT_AUTOFIT_SCALE'
   /** A body height or inset that is not a usable length. */
   | 'TEXT_AUTOFIT_HEIGHT'
-  /**
-   * A typeface whose per-face line metrics were never measured.
-   *
-   * Two of the numbers the last line of a block needs belong to the typeface
-   * and are not derivable from anything a browser reports - see `autofit.ts`.
-   * A caller that reaches this either passes `APPROXIMATE_FACE_METRICS` on
-   * purpose, with a diagnostic, or supplies its own; what it must not do is
-   * get a plausible number from here without having asked for one.
-   */
+  /** A face box, a size or an advance no line can be set from, or a face with no measured rules. */
   | 'TEXT_FACE_METRICS'
   /** An `@u` or `@strike` value that is not in its ST_ simple type. */
   | 'TEXT_DECORATION'

@@ -18,17 +18,14 @@ import type { FaceBox, RunFont } from '@pptx-studio/text';
 
 import { createTextEngine, textBlockOf } from './draw.js';
 import { textNodes } from './emit.js';
+import { layoutText, textTurn, type TextBlock } from './layout.js';
 import {
   SHIFT_SIZE_RATIO,
   SMALL_CAPS_RATIO,
   alignOffset,
   capStretches,
-  layoutText,
   stretches,
-  strutHeight,
-  textTurn,
-  type TextBlock,
-} from './layout.js';
+} from './lines.js';
 import {
   resolveText,
   type ResolvedFrame,
@@ -122,8 +119,8 @@ const FRAME: ResolvedFrame = {
   bodyRotation: 0,
   upright: false,
   vertOverflow: 'overflow',
-  fontScale: 1,
-  lineSpaceReduction: 0,
+  lnSpcReduction: 0,
+  spcFirstLastPara: false,
 };
 
 function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
@@ -136,7 +133,6 @@ function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
     strike: undefined,
     caps: undefined,
     baseline: 0,
-    hardBreak: false,
     ...over,
   };
 }
@@ -149,13 +145,13 @@ function paragraph(
     level: 0,
     align: 'l',
     marginLeft: 0,
+    marginRight: 0,
     indent: 0,
     // Thousandths of a percent, as `a:spcPct/@val` writes them.
     lineSpacing: { kind: 'percent', value: 100000 },
     spaceBefore: { kind: 'points', value: 0 },
     spaceAfter: { kind: 'points', value: 0 },
-    runs,
-    endRun: runs[0] ?? run(''),
+    segments: [{ runs, mark: runs.at(-1) ?? run('') }],
     bullet: null,
     ...over,
   };
@@ -586,10 +582,17 @@ describe('layoutText', () => {
     expect(top.lines[0]?.topPt).toBe(0);
   });
 
-  it('applies the stored autofit scale rather than re-running the ladder', () => {
-    const block = laid(body([paragraph([run('xxxx')])], { fontScale: 0.5 }));
-    expect(block.lines[0]?.heightPt).toBeCloseTo(1.2 * 16, 6);
-    expect(block.lines[0]?.pieces[0]?.font.sz).toBeCloseTo(1600, 6);
+  it('takes the stored line reduction off a percentage and leaves exact points alone', () => {
+    const two = (lineSpacing: ResolvedParagraph['lineSpacing']): number => {
+      const lines = [
+        paragraph([run('a')], { lineSpacing }),
+        paragraph([run('b')], { lineSpacing }),
+      ];
+      const block = laid(body(lines, { lnSpcReduction: 20000 }));
+      return (block.lines[1]?.topPt ?? 0) - (block.lines[0]?.topPt ?? 0);
+    };
+    expect(two({ kind: 'percent', value: 150000 })).toBeCloseTo(1.3 * 1.2 * 32, 6);
+    expect(two({ kind: 'points', value: 3000 })).toBe(30);
   });
 });
 
@@ -638,12 +641,13 @@ describe('where the bullet and the first line go, re-derived from T5', () => {
       const line = block.lines[0]!;
       expect(line.leftPt, row.id).toBeCloseTo(row.textLeftPt, 2);
       // The bullet sits at max(0, marL + min(0, indent)), from the frame's own edge.
-      expect(line.leftPt + (line.bullet?.leftPt ?? Number.NaN), row.id).toBeCloseTo(
+      expect(line.bullet.map(({ text }) => text)).toEqual(['\u2022']);
+      const [bullet] = line.bullet;
+      expect(line.leftPt + (bullet?.leftPt ?? Number.NaN), row.id).toBeCloseTo(
         Math.max(0, row.marL + Math.min(0, row.indent)),
         2,
       );
-      expect(line.bullet?.text).toBe('\u2022');
-      expect(line.bullet?.widthPt).toBeCloseTo(row.bulletPt, 2);
+      expect(bullet?.widthPt).toBeCloseTo(row.bulletPt, 2);
     }
   });
 
@@ -661,28 +665,18 @@ describe('where the bullet and the first line go, re-derived from T5', () => {
       );
       expect(block.lines.length, row.id).toBeGreaterThan(1);
       expect(block.lines[1]!.leftPt, row.id).toBeCloseTo(row.secondLinePt, 2);
-      expect(block.lines[1]!.bullet).toBeNull();
+      expect(block.lines[1]!.bullet).toEqual([]);
     }
   });
 
   it('starts a bulletless first line at marL plus indent, which is not where a bulleted one starts', () => {
     const bare = laid(body([paragraph([run('x')], { marginLeft: 24, indent: -24 })]));
     expect(bare.lines[0]!.leftPt).toBe(0);
-    expect(bare.lines[0]!.bullet).toBeNull();
+    expect(bare.lines[0]!.bullet).toEqual([]);
     const dotted = laid(
       body([paragraph([run('x')], { marginLeft: 24, indent: -24, bullet: bulletOf(28.75) })]),
     );
     expect(dotted.lines[0]!.leftPt).toBeCloseTo(28.75, 2);
-  });
-
-  it('scales the bullet with the stored autofit like every run', () => {
-    const block = laid(
-      body([paragraph([run('x')], { marginLeft: 0, indent: 0, bullet: bulletOf(20) })], {
-        fontScale: 0.5,
-      }),
-    );
-    expect(block.lines[0]!.bullet?.font.sz).toBe(1000);
-    expect(block.lines[0]!.bullet?.widthPt).toBeCloseTo(10, 2);
   });
 });
 
@@ -737,32 +731,6 @@ describe('the bullet through the cascade', () => {
     expect(texts[0]).toBeCloseTo(7.2 + 27, 1);
     expect(texts[1]).toBeCloseTo(7.2, 1);
     expect(svg).toContain('>\u2022<');
-  });
-});
-
-describe('strutHeight', () => {
-  it("lands a browser's baseline where the layout put it", () => {
-    const face = { ascent: 0.9, descent: 0.25, ideographic: 0.12 };
-    const size = 40;
-    const drop = 1.2 * size * (face.ascent / (face.ascent + face.descent));
-    const strut = strutHeight(drop, face, size);
-    const browser = (strut - (face.ascent + face.descent) * size) / 2 + face.ascent * size;
-    expect(browser).toBeCloseTo(drop, 10);
-  });
-
-  it('never asks for a negative height', () => {
-    expect(strutHeight(0, { ascent: 0.9, descent: 0.2, ideographic: 0.12 }, 40)).toBe(0);
-  });
-
-  it('solves every baseline the fixture recorded', () => {
-    const boxes = fixture.browser.faces as Record<string, { ascent: number; descent: number }>;
-    for (const row of baselineRows) {
-      const box = boxes[row.face];
-      if (box === undefined) continue;
-      const strut = strutHeight(row.drop, { ...box, ideographic: 0 }, row.size);
-      const browser = (strut - (box.ascent + box.descent) * row.size) / 2 + box.ascent * row.size;
-      expect(browser, row.probe).toBeCloseTo(row.drop, 6);
-    }
   });
 });
 
@@ -918,7 +886,7 @@ describe('resolveText', () => {
     )[0];
     expect(placed).toBeDefined();
     const resolved = resolveText(placed as Placed);
-    const run = resolved?.paragraphs[0]?.runs[0];
+    const run = resolved?.paragraphs[0]?.segments[0]?.runs[0];
     expect(run?.text).toBe('Alpha');
     expect(run?.font).toMatchObject({ family: 'Georgia', sz: 2400, bold: true });
     expect(run?.underline).toBe('sng');
@@ -935,7 +903,8 @@ describe('resolveText', () => {
         '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Alpha</a:t></a:r></a:p></p:txBody>',
       ),
     )[0];
-    expect(resolveText(placed as Placed)?.paragraphs[0]?.runs[0]?.font.family).toBe('Verdana');
+    const run = resolveText(placed as Placed)?.paragraphs[0]?.segments[0]?.runs[0];
+    expect(run?.font.family).toBe('Verdana');
   });
 
   it('gives a shape with no text body nothing at all', () => {
@@ -956,16 +925,22 @@ describe('resolveText', () => {
     expect(frame?.wrap).toBe('none');
   });
 
-  it('carries the stored autofit scale rather than a percentage', () => {
+  it('applies the stored autofit scale to whole points, runs, marks and stated bullets alike', () => {
+    // 18 pt at 62.5% is 11.25 and 15 pt is 9.375: PowerPoint draws 11 and 9 (T4).
     const placed = layoutSheet(
       slideWithText(
         '<p:txBody><a:bodyPr><a:normAutofit fontScale="62500" lnSpcReduction="20000"/></a:bodyPr>' +
-          '<a:lstStyle/><a:p/></p:txBody>',
+          '<a:lstStyle/><a:p><a:pPr><a:buSzPts val="1500"/><a:buChar char="-"/></a:pPr><a:r>' +
+          '<a:rPr lang="en-US" sz="1800"/><a:t>a</a:t></a:r><a:endParaRPr lang="en-US" sz="1500"/>' +
+          '</a:p></p:txBody>',
       ),
     )[0];
-    const frame = resolveText(placed as Placed)?.frame;
-    expect(frame?.fontScale).toBeCloseTo(0.625, 6);
-    expect(frame?.lineSpaceReduction).toBeCloseTo(0.2, 6);
+    const resolved = resolveText(placed as Placed);
+    const paragraph = resolved?.paragraphs[0];
+    expect(resolved?.frame.lnSpcReduction).toBe(20000);
+    expect(paragraph?.segments[0]?.runs[0]?.font.sz).toBe(1100);
+    expect(paragraph?.segments[0]?.mark.font.sz).toBe(900);
+    expect(paragraph?.bullet).toMatchObject({ kind: 'text', sz: 900 });
   });
 });
 
@@ -1552,6 +1527,42 @@ describe('upright East Asian glyphs', () => {
     );
     expect([...markup.matchAll(/rotate\(-90 /g)]).toHaveLength(3);
     for (const glyph of [...CJK]) expect(markup).toContain(`>${glyph}</text>`);
+  });
+
+  it("sets a marker as it sets the text: its numeral stood up, its full stop on the numeral's side", () => {
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+    const numbered = (vertical: ResolvedFrame['vertical']): TextBlock =>
+      laid(
+        body(
+          [
+            paragraph([run(CJK, { font: { family: 'Yu Gothic', sz: 2000 } })], {
+              marginLeft: 72,
+              indent: -72,
+              bullet: { kind: 'text', text: '一.', typeface: 'Yu Gothic', sz: 1000, color: black },
+            }),
+          ],
+          { vertical, insets: { left: 0, top: 0, right: 0, bottom: 0 } },
+        ),
+      );
+    const block = numbered('eaVert');
+    const markers = block.lines[0]?.bullet ?? [];
+    // The line is 24 pt across: each centres on 12, the full stop by three tenths of its own size.
+    expect(markers.map(({ text, leftPt, risePt }) => [text, leftPt, risePt])).toEqual([
+      ['一', -72, expect.closeTo(0, 10)],
+      ['.', -62, expect.closeTo(-3, 10)],
+    ]);
+    expect(markers.map(({ upright }) => upright)).toEqual([
+      [{ text: '一', alongPt: -72 + 8.75, acrossPt: expect.closeTo(12 + 5, 10) }],
+      [],
+    ]);
+
+    const markup = serializeSvg(
+      textNodes(block, { x: 0, y: 0, cx: 7620000, cy: 3048000 })[0] as SvgElement,
+    );
+    expect(markup).toMatch(/<text [^>]*rotate\(-90 [^>]*>一<\/text>/);
+    expect(markup).toMatch(/<text [^>]*><tspan [^>]*dy="3"[^>]*>\.<\/tspan><\/text>/);
+
+    expect(numbered('vert').lines[0]?.bullet.map(({ text }) => text)).toEqual(['一.']);
   });
 
   it('refuses an underline nobody measured under upright text', () => {

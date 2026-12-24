@@ -143,7 +143,7 @@ export function lineTop(index: number, advance: number): number {
  * `(n - 1) * advance + lastLineHeight`, scored 463/463. Every line box except
  * the last measures exactly the advance; the last one does not.
  *
- * `lastLineHeight(advance, effectiveSize, metrics)` in `autofit.ts` computes the
+ * `lastLineHeight(advance, effectiveSize, box)` in `baseline.ts` computes the
  * term. It stays a parameter because this module is arithmetic over what a file
  * states and knows nothing about typefaces, and that term does.
  *

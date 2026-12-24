@@ -19,7 +19,8 @@ import { toHexColor, type Rgba } from '@pptx-studio/paint';
 import { element, text as textNode, type SvgElement, type SvgNode } from '../node.js';
 import { EMU_PER_POINT } from '../transform.js';
 
-import type { PieceRule, TextBlock, TextLine, TextPiece, UprightGlyph } from './layout.js';
+import type { TextBlock } from './layout.js';
+import type { PieceRule, TextLine, TextPiece, UprightGlyph } from './lines.js';
 
 /**
  * `#rrggbb`, with alpha handed over separately as SVG wants it.
@@ -191,15 +192,19 @@ function lineNodes(line: TextLine): readonly SvgNode[] {
     );
   }
 
-  // The bullet is its own element: it is placed, where the line's pieces flow.
-  if (line.bullet !== null) {
-    out.push(
-      element(
-        'text',
-        { x: line.leftPt + line.bullet.leftPt, y: line.baselinePt, 'xml:space': 'preserve' },
-        [element('tspan', pieceAttrs(line.bullet), [textNode(line.bullet.text)])],
-      ),
-    );
+  // A bullet's pieces are elements of their own: they are placed, where the line's flow.
+  for (const piece of line.bullet) {
+    if (piece.upright.length > 0) {
+      for (const glyph of piece.upright) out.push(uprightNode(line, piece, glyph));
+    } else {
+      out.push(
+        element(
+          'text',
+          { x: line.leftPt + piece.leftPt, y: line.baselinePt, 'xml:space': 'preserve' },
+          [element('tspan', pieceAttrs(piece), [textNode(piece.text)])],
+        ),
+      );
+    }
   }
 
   for (const piece of line.pieces) {

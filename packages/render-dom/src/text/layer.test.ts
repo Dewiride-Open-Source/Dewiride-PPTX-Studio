@@ -30,8 +30,8 @@ const FRAME: ResolvedFrame = {
   bodyRotation: 0,
   upright: false,
   vertOverflow: 'overflow',
-  fontScale: 1,
-  lineSpaceReduction: 0,
+  lnSpcReduction: 0,
+  spcFirstLastPara: false,
 };
 
 function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
@@ -44,7 +44,6 @@ function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
     strike: undefined,
     caps: undefined,
     baseline: 0,
-    hardBreak: false,
     ...over,
   };
 }
@@ -57,12 +56,12 @@ function paragraph(
     level: 0,
     align: 'l',
     marginLeft: 0,
+    marginRight: 0,
     indent: 0,
     lineSpacing: { kind: 'percent', value: 100000 },
     spaceBefore: { kind: 'points', value: 0 },
     spaceAfter: { kind: 'points', value: 0 },
-    runs,
-    endRun: runs[0] ?? run(''),
+    segments: [{ runs, mark: runs.at(-1) ?? run('') }],
     bullet: null,
     ...over,
   };
@@ -89,6 +88,12 @@ function laid(
 function entry(block: TextBlock, over: Partial<LayerBlock> = {}): LayerBlock {
   return { block, leftPt: 120, topPt: 120, widthPt: 600, heightPt: 240, cNvPrId: 7, ...over };
 }
+
+/** What a shape's first line draws, in order: every child but the empty box that holds its baseline. */
+const drawnIn = (shape: Element | null): HTMLElement[] =>
+  ([...(shape?.children[0]?.children ?? [])] as HTMLElement[]).filter(
+    ({ textContent }) => textContent !== '',
+  );
 
 const hosts: HTMLElement[] = [];
 
@@ -178,7 +183,7 @@ describe('mountTextLayer', () => {
       paragraph([run('x'), run('2', { baseline: 30000 }), run('y', { baseline: -25000 })]),
     ]);
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const spans = [...(layer.element(7)?.firstElementChild?.children ?? [])] as HTMLElement[];
+    const spans = drawnIn(layer.element(7));
     expect(Number.parseFloat(spans[1]?.style.top ?? '0')).toBeLessThan(0);
     expect(Number.parseFloat(spans[2]?.style.top ?? '0')).toBeGreaterThan(0);
     expect(spans[0]?.style.top).toBe('');
@@ -187,8 +192,7 @@ describe('mountTextLayer', () => {
   it("writes a run's colour, rather than inheriting one", () => {
     const block = laid([paragraph([run('a', { color: { r: 192 / 255, g: 0, b: 0, a: 1 } })])]);
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const span = layer.element(7)?.firstElementChild?.firstElementChild as HTMLElement;
-    expect(span.style.color).toBe('rgb(192, 0, 0)');
+    expect(drawnIn(layer.element(7))[0]?.style.color).toBe('rgb(192, 0, 0)');
   });
 
   it('unmounts without leaving anything behind', () => {
@@ -242,13 +246,8 @@ function browserBaseline(line: HTMLElement): number {
   return top;
 }
 
-/**
- * How far the HTML layer's baseline may sit from the layout's, in points.
- *
- * One CSS pixel, which is one point in this space. It is not zero because
- * Chromium rounds a font's ascent to a whole pixel before laying a line out.
- */
-const BASELINE_DRIFT_PT = 1;
+/** How far the HTML layer's baseline may sit from the layout's: Chromium lays out in 64ths of a pixel. */
+const BASELINE_DRIFT_PT = 1 / 32;
 
 describe('the two renderers agree on line boxes', () => {
   const cases: readonly { name: string; paragraphs: readonly ResolvedParagraph[] }[] = [
@@ -279,6 +278,22 @@ describe('the two renderers agree on line boxes', () => {
       name: 'a face that is not the default',
       paragraphs: [paragraph([run('Alpha', { font: { family: 'Georgia', sz: 3600 } })])],
     },
+    {
+      name: "text smaller than the page's own",
+      paragraphs: [paragraph([run('Alpha', { font: { family: 'Courier New', sz: 600 } })])],
+    },
+    ...[40, 80, 150, 250].map((pct) => ({
+      name: `two faces of unlike shape at ${String(pct)}%`,
+      paragraphs: [
+        paragraph(
+          [
+            run('Alpha', { font: { family: 'Georgia', sz: 2400 } }),
+            run('bravo', { font: { family: 'Courier New', sz: 4000 } }),
+          ],
+          { lineSpacing: { kind: 'percent', value: pct * 1000 } },
+        ),
+      ],
+    })),
   ];
 
   it.each(cases)('$name', ({ paragraphs }) => {
@@ -311,19 +326,43 @@ describe('the two renderers agree on line boxes', () => {
         line.leftPt,
         3,
       );
-      // One CSS pixel is one point here, and half of one is the tolerance: the
-      // browser lays out on device pixels and the layout does not.
       const html = lines[index];
       expect(html, `html line ${String(index)}`).toBeDefined();
       const top =
         (html?.getBoundingClientRect().top ?? 0) - (shape?.getBoundingClientRect().top ?? 0);
       expect(top, `html top ${String(index)}`).toBeCloseTo(line.topPt, 1);
-      // One CSS pixel is one point here. Chromium rounds a font's ascent to a
-      // whole pixel before it lays a line out, so no `line-height` closes this
-      // gap; the SVG emitter, checked exactly above, is the one that exports.
       const drift = Math.abs(browserBaseline(html as HTMLElement) + top - line.baselinePt);
       expect(drift, `html baseline ${String(index)}`).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
     });
+  });
+});
+
+describe('a bullet in the HTML layer', () => {
+  it.each([800, 1800, 6000])("sits on its line's baseline at %d hundredths of a point", (sz) => {
+    const block = laid([
+      paragraph([run('Alpha', { font: { family: 'Georgia', sz: 3600 } })], {
+        marginLeft: 36,
+        indent: -36,
+        lineSpacing: { kind: 'percent', value: 150000 },
+        bullet: {
+          kind: 'text',
+          text: '•',
+          typeface: 'Courier New',
+          sz,
+          color: { r: 0, g: 0, b: 0, a: 1 },
+        },
+      }),
+    ]);
+    const layer = mountTextLayer(host(), [entry(block, { leftPt: 0, topPt: 0 })], {
+      widthPt: 960,
+      heightPt: 540,
+    });
+    const shape = layer.element(7) as HTMLElement;
+    const bullet = drawnIn(shape)[0] as HTMLElement;
+    expect(bullet.textContent).toBe('•');
+    const top = bullet.getBoundingClientRect().top - shape.getBoundingClientRect().top;
+    const drift = browserBaseline(bullet) + top - (block.lines[0]?.baselinePt ?? 0);
+    expect(Math.abs(drift)).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
   });
 });
 
@@ -333,6 +372,42 @@ describe('the two renderers agree on line boxes', () => {
 
 describe('an eaVert frame, in the HTML layer', () => {
   const CJK = '日本語';
+
+  it('centres a bullet and the text beside it by their own sizes, as the layout does', () => {
+    const block = laid(
+      [
+        paragraph([run('Alpha', { font: { family: 'Georgia', sz: 3600 } })], {
+          marginLeft: 72,
+          indent: -72,
+          bullet: {
+            kind: 'text',
+            text: '•',
+            typeface: 'Courier New',
+            sz: 1200,
+            color: { r: 0, g: 0, b: 0, a: 1 },
+          },
+        }),
+      ],
+      { vertical: 'eaVert' },
+    );
+    const line = block.lines[0]!;
+    const pieces = [...line.bullet, ...line.pieces];
+    expect(new Set(pieces.map(({ risePt }) => Math.round(risePt))).size).toBe(2);
+    const layer = mountTextLayer(host(), [entry(block, { leftPt: 0, topPt: 0 })], {
+      widthPt: 960,
+      heightPt: 540,
+    });
+    const shape = layer.element(7) as HTMLElement;
+    shape.style.transform = 'none';
+    const drawn = drawnIn(shape);
+    expect(drawn).toHaveLength(pieces.length);
+    pieces.forEach((piece, index) => {
+      const el = drawn[index] as HTMLElement;
+      const top = el.getBoundingClientRect().top - shape.getBoundingClientRect().top;
+      const drift = browserBaseline(el) + top - (line.baselinePt - piece.risePt);
+      expect(Math.abs(drift), piece.text).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
+    });
+  });
 
   function upright(vertical: ResolvedFrame['vertical']): TextBlock {
     return laid([paragraph([run(CJK, { font: { family: 'Yu Gothic', sz: 3200 } })])], {
@@ -345,9 +420,13 @@ describe('an eaVert frame, in the HTML layer', () => {
   it('draws one element per glyph, not one per piece', () => {
     const block = upright('eaVert');
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const line = layer.element(7)?.children[0];
-    expect(line?.children.length).toBe([...CJK].length);
-    expect([...(line?.children ?? [])].map((el) => el.textContent)).toStrictEqual([...CJK]);
+    const drawn = drawnIn(layer.element(7));
+    expect(drawn.map((el) => el.textContent)).toStrictEqual([...CJK]);
+    // Unturned, each has its own baseline one size below its top, which is what it turns about.
+    for (const el of drawn) {
+      el.style.transform = 'none';
+      expect(Math.abs(browserBaseline(el) - 32)).toBeLessThanOrEqual(BASELINE_DRIFT_PT);
+    }
   });
 
   it('turns each glyph a quarter back out of the line', () => {
@@ -355,7 +434,8 @@ describe('an eaVert frame, in the HTML layer', () => {
       widthPt: 960,
       heightPt: 540,
     });
-    const glyphs = [...(layer.element(7)?.children[0]?.children ?? [])] as HTMLElement[];
+    const glyphs = drawnIn(layer.element(7));
+    expect(glyphs).toHaveLength([...CJK].length);
     for (const glyph of glyphs) expect(glyph.style.transform).toBe('rotate(-90deg)');
   });
 
@@ -364,7 +444,7 @@ describe('an eaVert frame, in the HTML layer', () => {
     const glyphs = block.lines[0]?.pieces[0]?.upright ?? [];
     expect(glyphs.length).toBe([...CJK].length);
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const elements = [...(layer.element(7)?.children[0]?.children ?? [])] as HTMLElement[];
+    const elements = drawnIn(layer.element(7));
     glyphs.forEach((glyph, index) => {
       const el = elements[index];
       const size = (block.lines[0]?.pieces[0]?.font.sz ?? 0) / 100;
@@ -379,9 +459,7 @@ describe('an eaVert frame, in the HTML layer', () => {
       widthPt: 960,
       heightPt: 540,
     });
-    const line = layer.element(7)?.children[0];
-    expect(line?.children.length).toBe(1);
-    expect(line?.children[0]?.textContent).toBe(CJK);
+    expect(drawnIn(layer.element(7)).map((el) => el.textContent)).toStrictEqual([CJK]);
   });
 });
 
@@ -402,10 +480,8 @@ describe('a WordArt column, in the HTML layer', () => {
         widthPt: 960,
         heightPt: 540,
       });
-      const line = layer.element(7)?.children[0];
-      expect(line?.children.length, vertical).toBe([...LATIN].length);
       expect(
-        [...(line?.children ?? [])].map((el) => el.textContent),
+        drawnIn(layer.element(7)).map((el) => el.textContent),
         vertical,
       ).toStrictEqual([...LATIN]);
     }
@@ -416,7 +492,7 @@ describe('a WordArt column, in the HTML layer', () => {
     const glyphs = block.lines[0]?.pieces[0]?.upright ?? [];
     expect(glyphs.length).toBe([...LATIN].length);
     const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const elements = [...(layer.element(7)?.children[0]?.children ?? [])] as HTMLElement[];
+    const elements = drawnIn(layer.element(7));
     glyphs.forEach((glyph, index) => {
       const el = elements[index];
       const size = (block.lines[0]?.pieces[0]?.font.sz ?? 0) / 100;

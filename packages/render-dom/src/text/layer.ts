@@ -1,21 +1,7 @@
 /**
- * The HTML text layer: the same lines as the SVG, as real text nodes.
+ * The HTML text layer: the `TextBlock` the SVG draws, as real text nodes.
  *
- * The plan's bet 4 asks for HTML text beside the SVG geometry, and the reason is
- * everything a `<text>` element cannot do: shaping, bidi, an IME, a selection a
- * user can drag, a screen reader. This draws from the identical `TextBlock`
- * `render-svg` emits, so the two cannot disagree about a line box - which is
- * sub-phase 3.8's own verification.
- *
- * ## Why the line carries an odd `line-height`
- *
- * A browser puts a baseline a half-leading plus an ascent below the line box and
- * PowerPoint puts it at the face's own share of it. `TextLine` carries the
- * `line-height` that reconciles the two, computed once in the layout pass. It
- * lands within one CSS pixel and no closer, because Chromium rounds a font's
- * ascent to a whole pixel before it lays a line out - which is why the SVG
- * emitter, where the baseline is a coordinate, is the one that thumbnails and
- * exports use.
+ * Selection, an IME, bidi and a screen reader all work on it. ADR 0034.
  */
 
 import type {
@@ -133,11 +119,25 @@ function pieceElement(document: Document, piece: TextPiece): HTMLElement {
 }
 
 /**
+ * An empty box as tall as a line, which holds the baseline where the layout put it.
+ *
+ * Beside it everything has `line-height: 0`, so no font's own box, which a browser rounds to whole
+ * pixels, moves the line. ADR 0067.
+ */
+function strutElement(document: Document, heightPt: number, dropPt: number): HTMLElement {
+  const el = document.createElement('span');
+  const style = el.style;
+  style.display = 'inline-block';
+  style.width = '0';
+  style.height = px(heightPt);
+  style.verticalAlign = px(dropPt - heightPt);
+  return el;
+}
+
+/**
  * One glyph stood upright inside a turned line, placed from its own pen.
  *
- * The span is laid out unrotated with its baseline `sizePt` below its top - what
- * `UprightGlyph.strutPt` solves for - and then turned a quarter back about that
- * point, so the pen lands where the SVG emitter puts the same glyph.
+ * Laid out with its baseline `sizePt` below its top, then turned a quarter back about that point.
  */
 function uprightElement(document: Document, piece: TextPiece, glyph: UprightGlyph): HTMLElement {
   const el = pieceElement(document, piece);
@@ -146,14 +146,15 @@ function uprightElement(document: Document, piece: TextPiece, glyph: UprightGlyp
   style.position = 'absolute';
   style.left = px(glyph.alongPt - piece.risePt);
   style.top = px(glyph.acrossPt - sizePt);
-  style.lineHeight = px(glyph.strutPt);
   style.transformOrigin = `0 ${px(sizePt)}`;
   style.transform = 'rotate(-90deg)';
   el.textContent = glyph.text;
+  el.prepend(strutElement(document, sizePt, sizePt));
   return el;
 }
 
 function lineElement(document: Document, line: TextLine): HTMLElement {
+  const baseline = line.baselinePt - line.topPt;
   const el = document.createElement('div');
   const style = el.style;
   style.position = 'absolute';
@@ -161,26 +162,28 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
   style.top = px(line.topPt);
   style.width = px(line.widthPt);
   style.height = px(line.heightPt);
-  style.lineHeight = px(line.strutPt);
+  style.lineHeight = '0';
+  style.fontSize = '0';
   style.whiteSpace = 'pre';
   if (line.wordSpacingPt !== 0) style.wordSpacing = px(line.wordSpacingPt);
+  el.appendChild(strutElement(document, line.heightPt, baseline));
 
-  // The bullet is placed from the line's left edge, outside the flow the pieces share.
-  if (line.bullet !== null) {
-    const bullet = pieceElement(document, line.bullet);
-    bullet.style.position = 'absolute';
-    bullet.style.left = px(line.bullet.leftPt);
-    bullet.style.top = '0';
-    el.appendChild(bullet);
-  }
-
-  for (const piece of line.pieces) {
+  for (const piece of [...line.bullet, ...line.pieces]) {
     if (piece.upright.length > 0) {
       for (const glyph of piece.upright) el.appendChild(uprightElement(document, piece, glyph));
-    } else el.appendChild(pieceElement(document, piece));
+      continue;
+    }
+    const run = pieceElement(document, piece);
+    // A bullet is placed from the line's left edge, outside the flow the line's pieces share.
+    if (line.bullet.includes(piece)) {
+      run.style.position = 'absolute';
+      run.style.left = px(piece.leftPt);
+      run.style.top = px(-piece.risePt);
+      run.prepend(strutElement(document, line.heightPt, baseline));
+    }
+    el.appendChild(run);
   }
 
-  const baseline = line.baselinePt - line.topPt;
   for (const piece of line.pieces) {
     const color = css(piece.color);
     for (const rule of piece.rules) {
