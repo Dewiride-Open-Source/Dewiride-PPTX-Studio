@@ -36,6 +36,7 @@ export {
   MEASURED_FACE_RULES,
   faceRules,
   hasFaceRules,
+  columnHighlightReach,
   highlightReach,
   strikeRules,
   underlineRules,

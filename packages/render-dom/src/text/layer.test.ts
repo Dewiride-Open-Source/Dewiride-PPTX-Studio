@@ -351,7 +351,7 @@ describe('the two renderers agree on line boxes', () => {
     },
     {
       name: "text smaller than the page's own",
-      paragraphs: [paragraph([run('Alpha', { font: { family: 'Courier New', sz: 600 } })])],
+      paragraphs: [paragraph([run('Alpha', { font: { family: 'Courier New', sz: 100 } })])],
     },
     ...[40, 80, 150, 250].map((pct) => ({
       name: `two faces of unlike shape at ${String(pct)}%`,
@@ -468,6 +468,13 @@ describe('a line as a browser draws it', () => {
     expect(drifts.length).toBeGreaterThan(900);
     expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
   });
+
+  it.each(['kern="2000"', 'kern="2100"', 'kern="0"'])('has a run of %s as wide as set', (kern) => {
+    const xml = `<a:p><a:r><a:rPr lang="en-US" sz="2000" ${kern}/><a:t>AVAWATo</a:t></a:r></a:p>`;
+    expect(driftsOf(blockOf(xml, '', 400))).toEqual([
+      { text: 'AVAWATo', drift: expect.closeTo(0, 1) as number },
+    ]);
+  });
 });
 
 /* -------------------------------------------------------------------------- */
@@ -544,9 +551,9 @@ async function picturesOf(
 }
 
 describe('one picture from either renderer', () => {
-  it.each(['lit', 'ruled'])('of each %s body of T15', async (kind) => {
+  it.each(['lit', 'ruled', 'columnLit', 'columnRuled'])('of each %s body of T15', async (kind) => {
     const bodies = spacing.bodies.filter(({ asks }) => asks === kind);
-    expect(bodies.length).toBeGreaterThan(20);
+    expect(bodies.length).toBeGreaterThan(18);
     for (const { id, xml, attrs, width } of bodies) {
       const [off, inked] = await picturesOf(blockOf(xml, attrs, width), width);
       expect(inked, id).toBeGreaterThan(100);
@@ -560,6 +567,14 @@ describe('one picture from either renderer', () => {
     ...['wavy', 'wavyHeavy', 'wavyDbl'],
   ])('of u="%s"', async (underline) => {
     const xml = `<a:p><a:r><a:rPr lang="en-US" sz="4800" u="${underline}"/><a:t>Alpha</a:t></a:r></a:p>`;
+    const [off, inked] = await picturesOf(blockOf(xml), 200);
+    expect(inked).toBeGreaterThan(100);
+    expect(off).toBeLessThan(5);
+  });
+
+  it('of a rule over glyphs that have colours of their own', async () => {
+    const xml =
+      '<a:p><a:r><a:rPr lang="en-US" sz="4800" strike="dblStrike"/><a:t>🟥🟥</a:t></a:r></a:p>';
     const [off, inked] = await picturesOf(blockOf(xml), 200);
     expect(inked).toBeGreaterThan(100);
     expect(off).toBeLessThan(5);

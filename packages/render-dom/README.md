@@ -28,12 +28,12 @@ The suite runs in real Chromium rather than jsdom, which is the repository's sta
 earns it here: the test calls `getTotalLength()` on the mounted path, which an HTML element cannot
 answer.
 
-## Zoom is a transform, never a re-layout
+## Zoom is a mount at that width, never a re-layout
 
-The mounted `<svg>` carries a `viewBox` in EMU and is sized in CSS pixels, so scaling it is one
-attribute and no arithmetic — `resize()` writes `width` and `height` and nothing else moves. The
-plan's rule is the reason: font metrics are not linear in point size, so a renderer that re-lays out
-per zoom level changes its line breaks as the user zooms.
+The mounted `<svg>` carries a `viewBox` in EMU and is sized in CSS pixels. Text is laid out once, at
+one point size, so its line breaks are the same at every zoom: font metrics are not linear in point
+size, and a renderer that laid out again per zoom level would change them. Strokes are rounded to the
+device pixels of the mounted width, as PowerPoint rounds them, so a zoom is another `mountSlide`.
 
 ## Using it
 
@@ -42,7 +42,7 @@ import { mountSlide } from '@pptx-studio/render-dom';
 
 const mounted = mountSlide(host, slide, { cx: 12192000, cy: 6858000 }, { width: 960, height: 540 });
 mounted.element(shape.cNvPrId); // the element drawing one shape, for hit-testing
-mounted.resize(1280, 720);
+mounted.placed; // where every shape went, as layoutSlide returns it
 mounted.unmount();
 ```
 
@@ -58,12 +58,16 @@ it.
 ## The text layer
 
 `mountTextLayer` builds an HTML layer over the slide from the identical `TextBlock`
-`@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the same
-rule rectangles. Real text nodes, so selection, an IME and a screen reader all work on them.
+`@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the very nodes
+the SVG draws its rules and highlights with. Real text nodes, so selection, an IME and a screen reader
+all work on them.
 
 There is one set of line boxes and both renderers read it, which is what stops them drifting. A
 browser would put an inline baseline a half-leading plus an ascent below the line box, from font
 metrics it has rounded to whole pixels, so no `line-height` is exact. Each line starts instead with
-an empty box of the line's own height, set to hang from the baseline, and everything beside it has
-`line-height: 0`. That puts every baseline within a 64th of a pixel of the SVG's, measured over
-1,920 mixtures of face, size and spacing, down to about 40% line spacing.
+an empty box, taller than any glyph beside it, that holds the baseline down, and everything beside it
+has `line-height: 0`. That puts every baseline within 0.016 of a pixel of the layout's, measured over
+1,920 mixtures of face, size and spacing.
+
+The page's own text styles stop at the layer. It takes its colour and its visibility from the page and
+nothing else.

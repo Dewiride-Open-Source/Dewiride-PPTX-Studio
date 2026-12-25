@@ -177,12 +177,9 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
   style.top = px(line.topPt);
   style.width = px(line.widthPt);
   style.height = px(line.heightPt);
+  // Everything on a line is positioned, so it is painted in this order.
   if (line.highlights.length > 0) {
-    // Behind the text, and still over whatever the layer covers.
-    style.isolation = 'isolate';
-    const behind = paintElement(document, highlightNodes(line), line);
-    behind.style.zIndex = '-1';
-    el.appendChild(behind);
+    el.appendChild(paintElement(document, highlightNodes(line), line));
   }
   for (const pieces of [line.bullet, line.pieces]) {
     for (const piece of pieces) {

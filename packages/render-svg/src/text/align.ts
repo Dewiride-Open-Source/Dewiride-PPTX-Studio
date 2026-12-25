@@ -31,7 +31,8 @@ const isLoose = ({ char, style }: Char): boolean =>
  */
 function widens(align: TextAlign, one: Char, next: Char): boolean {
   if (isWordGap(one)) return align !== 'justLow' || !one.style.shaped;
-  if (align === 'thaiDist') return one.style.thai && !joinsBefore(next);
+  if (joinsBefore(next)) return false;
+  if (align === 'thaiDist') return one.style.thai;
   if (align !== 'dist' && align !== 'just') return false;
   const asked = align === 'dist' || one.style.spreads || next.style.spreads;
   return asked && isLoose(one) && isLoose(next);

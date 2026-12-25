@@ -190,14 +190,8 @@ export function paragraphSpace(value: LineSpacing | undefined, effectiveSizePt: 
 /**
  * The height a laid-out text body occupies, in points.
  *
- * `spcFirstLastPara` decides whether the outer two spacing terms count, and it
- * **defaults false** - the first paragraph's `spcBef` and the last's `spcAft`
- * are dropped. Measured both ways round: on the emitted rungs (36/36 against
- * 28/36) and on the block height PowerPoint reports for a body it is not
- * autofitting at all (18/18).
- *
- * With it on, the first paragraph's space is above its first line and the last's
- * below its last (T15, 36/36).
+ * `spcFirstLastPara` keeps the space before its first paragraph and after its last, both of which
+ * PowerPoint drops by default (T4, 36/36 and 18/18).
  */
 export function textBodyHeight(
   paragraphs: readonly ParagraphBox[],

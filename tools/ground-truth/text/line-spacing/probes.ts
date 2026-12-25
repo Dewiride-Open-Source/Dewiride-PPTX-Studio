@@ -34,6 +34,7 @@ export const FACES: readonly string[] = [
   'Microsoft Himalaya',
   'Myanmar Text',
   'Javanese Text',
+  'Snap ITC',
   'Gabriola',
 ];
 
@@ -343,7 +344,9 @@ export type BodyQuestion =
   | 'stretched'
   | 'shaped'
   | 'ruled'
-  | 'lit';
+  | 'lit'
+  | 'columnRuled'
+  | 'columnLit';
 
 /** What a run says it is written in; either attribute may be left out. */
 export interface Tag {
@@ -410,12 +413,13 @@ export interface BodyProbe {
   readonly unwrapped?: boolean;
 }
 
-const [LATIN, DEEP, SHALLOW, KANJI, FIXED] = [
+const [LATIN, DEEP, SHALLOW, KANJI, FIXED, LOW_RULED] = [
   'Arial',
   'MV Boli',
   'Comic Sans MS',
   'MS Gothic',
   'Courier New',
+  'Snap ITC',
 ] as const;
 const WORDS = 'aaaa bbbb cccc dddd';
 const SUP = { shift: 30000 } as const;
@@ -477,6 +481,8 @@ const openings = (): readonly BodyProbe[] => {
     ]),
     body('width', 'indent-break', { ...broken, indent: 36 }, { width: 145 }),
     body('width', 'hung-break', { ...broken, marL: 36, indent: -36 }, { width: 145 }),
+    body('width', 'indent-break-wide', { ...broken, indent: 36 }, { width: 170 }),
+    body('width', 'hung-break-wide', { ...broken, marL: 36, indent: -36 }, { width: 170 }),
     ...([undefined, 'ctr', 'r'] as const).flatMap((algn) => {
       const align = algn === undefined ? {} : { align: algn };
       const named = algn ?? 'l';
@@ -1111,9 +1117,12 @@ const ruleds = (): readonly BodyProbe[] => {
     text(LATIN, size, more, letters);
   const kanji = (letters: string, more: Partial<BodyRun> = LINE): BodyRun =>
     text(KANJI, 40, more, letters);
+  const low = (more: Partial<BodyRun> = LINE, size = 40): BodyRun => text(LOW_RULED, size, more);
   const upper = { ...LINE, ...SUP };
   const lower = { ...LINE, ...SUB };
   const struck = { struck: true } as const;
+  const red = { ...LINE, color: 'FF0000' } as const;
+  const blue = { ...LINE, color: '0000FF' } as const;
   const turned = { width: 300, vert: 'eaVert' } as const;
   const narrow = { width: 200 } as const;
   const LONG = 'eeeeeeeeeeeeeee';
@@ -1173,9 +1182,26 @@ const ruleds = (): readonly BodyProbe[] => {
     ruled('struck', [arial('ab ', struck), arial('cdcd  ', struck, 20)]),
     ruled('struck-sup', [arial('ab', struck), arial('cd', { ...struck, ...SUP })]),
     ruled('styles', [arial('ab'), arial('cd', { underline: 'dbl' })]),
+    ruled('unlike-colours', [arial('ab', red), arial('cdcd', blue, 20)]),
+    ruled('unlike-kinds', [arial('ab'), arial('cdcd', { underline: 'dbl' }, 20)]),
+    ruled('unlike-heavy', [arial('cdcd', { underline: 'heavy' }, 20), arial('ab')]),
+    ruled('unlike-faces', [arial('ab', red), fixed('cd', blue, 40)]),
+    ruled('unlike-between', [arial('ab', red), arial('cd', blue, 20), arial('ab', red, 60)]),
+    ruled('unlike-parted', [arial('ab', red), arial('cd', {}), arial('cdcd', blue, 20)]),
+    ruled('unlike-sup', [arial('ab', red), arial('cd', { ...blue, ...SUP }), arial('ab', red, 20)]),
     ...(['heavy', 'dbl'] as const).map((underline) =>
       ruled(underline, [arial('ab', { underline }), arial('cdcd', { underline }, 20)]),
     ),
+    ruled('kept', [low()]),
+    ruled('kept-heavy', [low({ underline: 'heavy' })]),
+    ruled('kept-dbl', [low({ underline: 'dbl' })]),
+    ruled('kept-tight', [low()], { pct: 50 }),
+    ruled('kept-spaced', [low()], { pct: 200 }),
+    ruled('kept-sup', [low(upper)]),
+    ruled('kept-beside', [low(), arial('abababab')]),
+    ruled('kept-inside', [low(LINE, 20), arial('ab', {}, 80)]),
+    ruled('kept-turned', [low()], {}, turned),
+    ruled('kept-turned-inside', [low(LINE, 20), arial('ab', {}, 80)], {}, turned),
     ruled('turned-kanji', [kanji('日ab')], {}, turned),
     ruled('turned-kanji-first', [kanji('日'), arial('ab')], {}, turned),
     ruled('turned-kanji-last', [arial('abababab'), kanji('日')], {}, turned),
@@ -1184,6 +1210,8 @@ const ruleds = (): readonly BodyProbe[] => {
     ruled('turned-sup', [kanji('日'), kanji('本', upper)], {}, turned),
     ruled('turned-sup-alone', [kanji('本', upper)], {}, turned),
     ruled('turned-struck', [kanji('日', struck), arial('ab', struck)], {}, turned),
+    ruled('turned-unlike', [arial('cd', blue, 20), arial('ab', red)], {}, turned),
+    ruled('turned-unlike-kinds', [arial('ab'), arial('cd', { underline: 'dbl' }, 20)], {}, turned),
     ruled(
       'mirrored-kanji',
       [kanji('日'), arial('ab')],
@@ -1250,6 +1278,99 @@ const lights = (): readonly BodyProbe[] => {
   ];
 };
 
+/** The rules of glyphs stacked down a column, whose left sides take a baseline's place. */
+const columnRules = (): readonly BodyProbe[] => {
+  const ruled = (
+    id: string,
+    runs: readonly BodyRun[],
+    para: Partial<BodyPara> = {},
+    vert: BodyProbe['vert'] = 'wordArtVert',
+  ): BodyProbe =>
+    body('columnRuled', `column-${id}`, { ...line(...runs), ...para }, { width: 300, vert });
+  const under = (letters: string, more: Partial<BodyRun> = {}, size = 40): BodyRun =>
+    text(LATIN, size, { ...LINE, ...more }, letters);
+  const kanji = (letters: string, more: Partial<BodyRun> = {}): BodyRun =>
+    text(KANJI, 40, { ...LINE, ...more }, letters);
+  const struck = (letters: string, more: Partial<BodyRun> = {}, size = 40): BodyRun =>
+    text(LATIN, size, { struck: true, ...more }, letters);
+  const [red, blue] = [{ color: 'FF0000' }, { color: '0000FF' }] as const;
+  return [
+    ruled('one', [under('ab')]),
+    ruled('widths', [under('iW')]),
+    ruled('sizes', [under('W', {}, 20), under('i')]),
+    ruled('sizes-back', [under('i'), under('W', {}, 20)]),
+    ruled('sizes-wide', [under('W', {}, 20), under('W')]),
+    ruled('faces', [under('ab'), fixed('ab', LINE, 80)]),
+    ruled('faces-wide', [fixed('ab', LINE), under('W')]),
+    ruled('sup-alone', [under('b', SUP)]),
+    ruled('sup-beside', [under('b'), under('W', SUP)]),
+    ruled('sup-low', [under('i'), under('W', { shift: 5000 })]),
+    ruled('sub-beside', [under('b'), under('a', SUB, 80)]),
+    ruled('caps', [under('ab', CAPS)]),
+    ruled('unlike', [under('b', red), under('W', blue)]),
+    ruled('unlike-kinds', [under('ab'), under('cd', { underline: 'dbl' }, 20)]),
+    ruled('parted', [under('b', red), text(LATIN, 40, {}, 'W'), under('i', blue)]),
+    ruled('words', [under('ab ab', { underline: 'words' })]),
+    ruled('heavy', [under('ab', { underline: 'heavy' })]),
+    ruled('dbl', [under('ab', { underline: 'dbl' })]),
+    ruled('wrapped', [under('abab ababab abab')]),
+    ruled('closing', [under('ab  ')]),
+    ruled('spaced', [under('ab')], { pct: 200 }),
+    ruled('rtl', [under('Wi')], {}, 'wordArtVertRtl'),
+    ruled('wide', [under('@', {}, 80)]),
+    ruled('kanji', [kanji('日a')]),
+    ruled('kanji-narrow', [kanji('a')]),
+    ruled('kanji-inside', [kanji('日'), text(LATIN, 80, {}, 'W')]),
+    ruled('kanji-beside', [kanji('日'), under('W')]),
+    ruled('kanji-sup', [kanji('日', SUP)]),
+    ruled('kanji-sub', [text(KANJI, 80, { ...LINE, ...SUB }, '日')]),
+    ruled('kanji-heavy', [kanji('日', { underline: 'heavy' })]),
+    ruled('kanji-tight', [kanji('日')], { pct: 50 }),
+    ruled('kanji-spaced', [kanji('日')], { pct: 200 }),
+    ruled('struck', [struck('iW')]),
+    ruled('struck-spaces', [struck('b  b  ')]),
+    ruled('struck-sizes', [struck('W'), struck('W', {}, 20)]),
+    ruled('struck-sup', [struck('b', SUP), struck('d')]),
+    ruled('struck-caps', [struck('bD', CAPS)]),
+    ruled('struck-kanji', [text(KANJI, 40, { struck: true }, '日a')]),
+    ruled('struck-rtl', [struck('Wi')], { pct: 200 }, 'wordArtVertRtl'),
+  ];
+};
+
+/** What a highlight covers of a column of stacked glyphs. */
+const columnLights = (): readonly BodyProbe[] => {
+  const lit = 'FFFF00';
+  const lights = (
+    id: string,
+    runs: readonly BodyRun[],
+    para: Partial<BodyPara> = {},
+    vert: BodyProbe['vert'] = 'wordArtVert',
+  ): BodyProbe =>
+    body('columnLit', `column-lit-${id}`, { ...line(...runs), ...para }, { width: 300, vert });
+  const on = (letters: string, more: Partial<BodyRun> = {}, size = 40): BodyRun =>
+    text(LATIN, size, { lit, ...more }, letters);
+  return [
+    lights('wide', [on('W')]),
+    lights('narrow', [on('i')]),
+    lights('widths', [on('iW')]),
+    lights('sizes', [on('i'), on('W', {}, 20)]),
+    lights('sizes-wide', [on('W'), on('W', {}, 20)]),
+    lights('plain-beside', [on('i'), text(LATIN, 40, {}, 'W')]),
+    lights('mark-size', [on('W')], { mark: { face: LATIN, size: 20 } }),
+    lights('mark-face', [on('i')], { mark: { face: FIXED, size: 40 } }),
+    lights('faces', [on('ab'), fixed('cd', { lit: '00FF00' }, 80)]),
+    lights('one-width', [fixed('ab', { lit }, 80)]),
+    lights('kanji', [text(KANJI, 40, { lit }, '日a')]),
+    lights('sup-alone', [on('W', SUP)]),
+    lights('sup-beside', [on('b', SUP), on('d')]),
+    lights('caps', [on('ab', CAPS)]),
+    lights('wrapped', [on('abab ababab abab')]),
+    lights('closing', [on('ab  ')]),
+    ...[50, 200].map((pct) => lights(`spaced-${String(pct)}`, [on('W')], { pct })),
+    lights('rtl', [on('Wi')], { pct: 150 }, 'wordArtVertRtl'),
+  ];
+};
+
 export const BODIES: readonly BodyProbe[] = [
   ...openings(),
   ...sizes(),
@@ -1264,16 +1385,20 @@ export const BODIES: readonly BodyProbe[] = [
   ...stretches(),
   ...ruleds(),
   ...lights(),
+  ...columnRules(),
+  ...columnLights(),
 ];
 
 /** In a deck read last: once a session has shaped text, it draws even plain text as glyph ids. */
 export const SHAPED: readonly BodyProbe[] = shapings();
 
-/** The faces the ruled probes are set in, each alone and large, which says where its own rules lie. */
-export const RULED_FACES: readonly string[] = [LATIN, FIXED, KANJI];
+/** The faces the ruled probes are set in, each alone in a stacked cell with room for its own rules. */
+export const RULED_FACES: readonly string[] = [LATIN, FIXED, KANJI, LOW_RULED];
 export const RULED_SIZE = 100;
 export const OWN_RULES: readonly BodyProbe[] = RULED_FACES.map((face) =>
-  body('ruled', face, line(text(face, RULED_SIZE, { ...LINE, struck: true }))),
+  body('ruled', face, line(text(face, RULED_SIZE, { ...LINE, struck: true }, 'i')), {
+    vert: 'wordArtVert',
+  }),
 );
 
 const tagXml = ({ lang, altLang }: Tag): string =>

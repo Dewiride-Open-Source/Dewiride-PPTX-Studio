@@ -7,20 +7,48 @@
 Text sits where PowerPoint puts it at any line spacing and in any typeface, not only at single
 spacing in the six faces that had been measured.
 
-What you will see in a rendered slide: a line break ends its line; the first line wraps by its own
-indent or bullet; `marR` narrows the column; a bullet stays beside centred and right-aligned text;
-empty paragraphs keep their space and take no bullet or number; `spcFirstLastPara` is honoured; and
-in vertical text, bullets and glyphs are centred at every spacing. In the HTML layer every baseline
-is within a 64th of a pixel of the SVG's.
+What you will see in a rendered slide:
 
-`text`: `lastLineHeight` and `baselineDrop` take the advance, the size and a `FaceBox`;
-`ParagraphBox.metrics` is `box`; `uprightPen` and `stackedPen` take `centrePt`; and `wrapText` takes
-an optional `firstWidthPt`. `sharedSplit`, `CENTRED_SPLIT`, `naturalDescent` and `paragraphSpace` are
-new. `faceLineMetrics`, `hasFaceLineMetrics`, `MEASURED_FACE_METRICS`, `APPROXIMATE_FACE_METRICS` and
-`baselineShare` are gone: any face's box from `createFaceBoxProbe` answers.
+- **Lines.** A line break ends its line. The first line wraps by its own indent or bullet, and `marR`
+  narrows the column. Commas and full stops hang, and are kept from starting a line, only in text tagged
+  Japanese or Chinese. A soft hyphen draws its hyphen.
+- **Blocks.** Empty paragraphs keep their space and take no bullet or number. `spcFirstLastPara` is
+  honoured, and `anchorCtr` centres the whole block. A bullet stays beside centred and right-aligned
+  text.
+- **Stretching.** `dist` spreads letters and not only spaces, `just` spreads Japanese, Chinese and Korean
+  text, and `thaiDist` spreads Thai.
+- **Vertical text.** Bullets and glyphs are centred at every spacing, and a WordArt column follows its
+  line spacing and breaks by the word.
+- **Rules and highlights.** Underlined neighbours share one place, no underline leaves its own line, and a
+  highlight is one band as deep as every face on the line. Upright and stacked text can be underlined,
+  struck and highlighted.
 
-`render-svg`: `setText` sets a body's lines without placing them, and `resolveSource` resolves any body
-whose frame is known. `ResolvedParagraph` holds `segments`, one for each stretch between breaks, in
-place of `runs` and `endRun`, and `marginRight`. `ResolvedFrame` has `spcFirstLastPara` and the file's own
-`lnSpcReduction`, and sizes arrive already scaled. `TextLine.bullet` is a list of pieces, and
-`strutHeight` and every `strutPt` are gone.
+`text`:
+
+- `lastLineHeight` and `baselineDrop` take the advance, the size and a face's box, and
+  `ParagraphBox.metrics` is `box`. Any face's box from `createFaceBoxProbe` answers, so
+  `faceLineMetrics`, `hasFaceLineMetrics`, `MEASURED_FACE_METRICS`, `APPROXIMATE_FACE_METRICS`,
+  `FaceLineMetrics` and `baselineShare` are gone.
+- `wrapText` takes `measureHyphen(index)` in place of `hyphenWidthPt`, and optionally `firstWidthPt` and
+  `holdsMarksAt`, which `breakOpportunities` takes too. Without it no mark is held or hung.
+  `LineBox.measuredEnd` is `visibleEnd`, before the spaces a line closes with, and `hangs` says whether
+  its last mark hangs.
+- `underlineRules` takes the runs that share a rule, as `RuledRun`s, in place of one size and one face,
+  and `decoratedStretches` is gone. `uprightPen` and `stackedPen` take `centrePt`.
+- New: `sharedSplit`, `naturalDescent`, `CENTRED_SPLIT`, `centredDrop`, `paragraphSpace`, `holdsMarks`,
+  `spreadsCharacters`, `isThai`, `highlightReach`, `columnHighlightReach` and `SOFT_HYPHEN`.
+
+`render-svg`:
+
+- `ResolvedParagraph` holds `segments`, one for each stretch between breaks, in place of `runs` and
+  `endRun`, and has `marginRight`. `ResolvedRun` has `lang` and `altLang` and no `hardBreak`.
+  `ResolvedFrame` has `spcFirstLastPara` and `lnSpcReduction` and no `fontScale`: sizes arrive scaled.
+- `TextLine` has `highlights` and `rules`, and its `bullet` is a list of pieces. `TextPiece` has
+  `letterSpacingPt`, `wordSpacingPt` and `kerned`, and no `source`, `highlight` or `rules`. Every
+  `strutPt` is gone, and so are `TextLine`'s `sizePt` and `wordSpacingPt`.
+- `highlightNodes` and `ruleNodes` hand over what is painted behind and over one line.
+- `RENDER_TEXT_UNSUPPORTED` is gone, because nothing throws it. So are `SHIFT_SIZE_RATIO`,
+  `SMALL_CAPS_RATIO`, `alignOffset`, `capStretches`, `stretches`, `strutHeight` and `PieceRule`.
+
+`render-dom`: every baseline in the HTML layer is within 0.016 of a pixel of the layout's, where it had
+been up to 3 pixels low, and the page's own text styles no longer reach the layer.

@@ -126,9 +126,11 @@ export interface RuledRun {
   readonly sizePt: number;
   /** Its baseline above its line's. */
   readonly risePt: number;
+  /** How far its own natural line goes on below that baseline, which its rule stays within (T15). */
+  readonly belowPt: number;
   /** How much of its line it covers, which is what it counts for. */
   readonly widthPt: number;
-  /** Whether it is a superscript or a subscript, which counts for nothing beside one that is not. */
+  /** Whether it counts for nothing beside a run that is not: a superscript, unless stacked. */
   readonly shifted: boolean;
 }
 
@@ -136,10 +138,10 @@ export interface RuledRun {
 type RulePlace = Pick<DrawnRule, 'top' | 'thickness'>;
 
 /** What a run's own underline would be, were it alone. */
-const ownPlace = ({ rules: { underline }, sizePt, risePt }: RuledRun): RulePlace => ({
-  top: underline.offset * checkSize(sizePt) - risePt,
-  thickness: underline.thickness * sizePt,
-});
+function ownPlace({ rules: { underline }, sizePt, risePt, belowPt }: RuledRun): RulePlace {
+  const thickness = underline.thickness * checkSize(sizePt);
+  return { top: Math.min(underline.offset * sizePt, belowPt - thickness) - risePt, thickness };
+}
 
 /** The rule of the run whose baseline lies deepest, the first of several. */
 function deepestPlace(runs: readonly RuledRun[]): RulePlace | undefined {
@@ -165,19 +167,19 @@ function meanPlace(runs: readonly RuledRun[]): RulePlace | undefined {
 /**
  * The rules an `@u` value draws under neighbouring runs, in points below their line's baseline.
  *
- * One rule at the mean of their own by width, or in a turned line, and under superscripts alone,
- * the rule of the deepest baseline (T15). A heavy rule and a double one are cut from it (T8).
+ * One place at the mean of their own by width, or where glyphs are centred on their line, and under
+ * superscripts alone, that of the deepest baseline (T15). Heavy and double ones are cut from it (T8).
  */
 export function underlineRules(
   underline: Underline | undefined,
   runs: readonly RuledRun[],
-  turned = false,
+  centred = false,
 ): readonly DrawnRule[] {
   const kind = underline ?? 'none';
   if (kind === 'none') return [];
   const level = runs.filter(({ shifted }) => !shifted);
   const counted = level.length === 0 ? runs : level;
-  const place = turned || level.length === 0 ? deepestPlace(counted) : meanPlace(counted);
+  const place = centred || level.length === 0 ? deepestPlace(counted) : meanPlace(counted);
   if (place === undefined) return [];
   const { top, thickness } = place;
   const pattern = PATTERNS[kind] ?? 'solid';
@@ -221,6 +223,20 @@ export function highlightReach(
     abovePt = Math.max(abovePt, (box.ascent + box.descent) * sizePt - below);
   }
   return { abovePt, belowPt };
+}
+
+/**
+ * The band of a stacked column, which is centred on it: as wide as the cells of its glyphs reach
+ * together where every glyph is drawn from one left side (T15).
+ */
+export function columnHighlightReach(
+  glyphs: readonly { readonly cellPt: number; readonly widthPt: number }[],
+): HighlightReach {
+  const most = (sides: readonly number[]): number => Math.max(0, ...sides);
+  const rightPt = most(glyphs.map(({ cellPt, widthPt }) => (cellPt + widthPt) / 2));
+  const leftPt = most(glyphs.map(({ cellPt, widthPt }) => (cellPt - widthPt) / 2));
+  const halfPt = (rightPt + leftPt) / 2;
+  return { abovePt: halfPt, belowPt: halfPt };
 }
 
 /**

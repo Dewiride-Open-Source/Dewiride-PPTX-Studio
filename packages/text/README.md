@@ -28,7 +28,7 @@ measurer.measure('Hamburgefonstiv', { family: 'Arial', sz: 1800 }); // { width: 
 | `@val` precision               | **rounded half up to a whole percent** — `106667` is 107%                               | ceiling (365/371), floor (359/371), exact (353/371)  |
 | where a block starts           | the **frame top exactly**, no half-leading above the first line                         | CSS-style centred leading                            |
 | a block's height               | `(n − 1) × advance + lastLineHeight`                                                    | `n × advance`                                        |
-| where a baseline sits          | from the **typeface's own box**, at every spacing ([below](#where-every-baseline-sits)) | the box's share of the advance (44/347)              |
+| where a baseline sits          | from the **typeface's own box**, at every spacing ([below](#where-every-baseline-sits)) | the box's share of the advance (45/360)              |
 | `a:rPr/@spc`                   | **absolute points**, after every character including the last                           | between characters only (0/18); em-relative (0/18)   |
 | `a:rPr/@kern`                  | a **minimum font size, inclusive**; `0` means never                                     | a boolean (5/12 and 8/12)                            |
 
@@ -88,7 +88,7 @@ import { breakOpportunities, wrapText } from '@pptx-studio/text';
 
 breakOpportunities('aa alpha/beta'); // [3] - the space, and nothing else
 breakOpportunities('aa well-known'); // [3, 8]
-breakOpportunities('日本語abcです'); // [1, 2, 3, 9, 10] - not inside the Latin word
+breakOpportunities('日本語abcです'); // [1, 2, 3, 6, 7] - not inside the Latin word
 ```
 
 ### The three tailoring attributes
@@ -108,6 +108,19 @@ The sets are measured one character at a time — 71 may not begin a line, 19 ma
 hang — with six unrestricted controls to show the sweep discriminates. The widely repeated version of
 these sets is **wrong in four places**: it lists `¢`, `£`, `¥` and `＃` as restricted, and PowerPoint
 restricts none of them while restricting the fullwidth `￡` and `￥` the list omits.
+
+**They reach only text tagged Japanese or Chinese**, by `@lang` or `@altLang`, whatever its script:
+40 of 40 bodies, against 24 for marks held in any language. A Japanese deck whose text is tagged
+`en-US` breaks before a `。`, and an English sentence does not hang its last full stop. So a breaker
+has to be told, a code point at a time:
+
+```ts
+import { breakOpportunities, holdsMarks } from '@pptx-studio/text';
+
+breakOpportunities('日本語。です'); // [1, 2, 3, 4, 5]
+const held = holdsMarks({ lang: 'ja-JP' }); // true
+breakOpportunities('日本語。です', { holdsMarksAt: () => held }); // [1, 2, 4, 5]
+```
 
 A `p:kinsoku` whose `@lang` is not East Asian makes PowerPoint **refuse the package outright** —
 "the file is corrupted and unreadable", with no repair offered.
@@ -305,7 +318,7 @@ default. 24 readings against 12 for both rivals.
 
 ## Where every baseline sits
 
-Experiment T15: 524 probes, 347 of them one typeface at one line spacing, over 23 faces.
+Experiment T15: 947 probes, 360 of them one typeface at one line spacing, over 24 faces.
 [`corpus/ground-truth/line-spacing.json`](../../corpus/ground-truth/line-spacing.json) and
 [ADR 0067](../../docs/adr/phase-3-text/0067-every-baseline-follows-from-the-face.md).
 
@@ -317,7 +330,7 @@ lastLine = 0.75 × advance + min(D, 0.3 × size)
 baseline = lastLine − D below the top of its line, on every line and not only the last
 ```
 
-347 of 347 for both. Two readings of the baseline that are right at single spacing fit 44 and 99: the
+360 of 360 for both. Two readings of the baseline that are right at single spacing fit 45 and 101: the
 box's share of the advance, and the descent above the next line. The CSS half-leading every browser
 implements fits 4.
 
@@ -361,9 +374,6 @@ from the Unicode block would be a sequence nothing has ever checked. Reversing a
 
 **118 date-pattern cells are missing**, mostly where a locale's calendar is not Gregorian or where
 ICU and Windows disagree on a component's spelling. `renderField` shows the cached text for those.
-
-**`algn="dist"` spreads letters and not only spaces** in PowerPoint, over the gaps between
-characters. `render-svg` stretches only the spaces.
 
 ## Which typeface a run actually gets
 
@@ -409,10 +419,28 @@ from the fixture by `tools/ground-truth/render/text/write-tables.ts`; a face nob
 `faceRules` throw, and `APPROXIMATE_FACE_RULES` is there to be reached for on purpose.
 
 ```ts
-import { faceRules, underlineRules } from '@pptx-studio/text';
+import { createFaceBoxProbe, faceRules, naturalDescent, underlineRules } from '@pptx-studio/text';
 
-underlineRules('sng', 32, faceRules('Arial')); // [{ top: 3.30, thickness: 2.40, ... }]
+const box = createFaceBoxProbe().box('Arial');
+const run = {
+  rules: faceRules('Arial'),
+  sizePt: 32,
+  risePt: 0,
+  belowPt: naturalDescent(32, box), // what its own line leaves below the baseline
+  widthPt: 100,
+  shifted: false,
+};
+underlineRules('sng', [run]); // [{ top: 3.30, thickness: 2.40, ... }]
 ```
 
-`corpus/ground-truth/text-rendering.json`, and
-[ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md).
+**Underlined neighbours share one place**, whatever their faces, sizes, colours and kinds: the mean of
+what each run's own rule would be, weighed by the width it covers. So `underlineRules` takes every run
+of a stretch, and a renderer draws each part in its own colour. No underline leaves its run's own
+natural line. A highlight covers every face on the line, which `highlightReach` measures, and a
+stacked column's `columnHighlightReach`. 65 of 65 ruled bodies and 26 of 26 lit ones in T15, against 36
+for a rule a run and none for the line's own height.
+
+`corpus/ground-truth/text-rendering.json` and
+[ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md) for a run alone,
+`corpus/ground-truth/line-spacing.json` and
+[ADR 0067](../../docs/adr/phase-3-text/0067-every-baseline-follows-from-the-face.md) for a line of them.

@@ -3,21 +3,28 @@
  */
 
 import {
+  CENTRED_SPLIT,
   centredDrop,
+  columnHighlightReach,
   highlightReach,
+  naturalDescent,
   strikeRules,
   underlineRules,
   type DrawnRule,
   type HighlightReach,
+  type RuledRun,
 } from '@pptx-studio/text';
 import type { Rgba } from '@pptx-studio/paint';
 
-import { RenderError } from '../errors.js';
-
 import {
+  cellOf,
   cutWhere,
+  glyphWidthOf,
   isShifted,
+  isSpace,
+  penOf,
   riseOf,
+  type Char,
   type LineTools,
   type SetChars,
   type Stance,
@@ -68,34 +75,70 @@ function stretchesOf({ chars }: SetChars): readonly Stretch[] {
 const dropOf = (style: Style, stance: Stance): number =>
   (stance === 'turned' ? centredDrop(style.sizePt, style.box) : 0) - riseOf(style.run);
 
-const isAlike = (a: Rgba | null, b: Rgba | null): boolean =>
+/** The size a rule follows: the one asked for, whatever small capitals draw, unless it is shifted. */
+const ruledSizeOf = ({ run, sizePt }: Style): number =>
+  isShifted(run) ? sizePt : run.font.sz / 100;
+
+const isOneColor = (a: Rgba | null, b: Rgba | null): boolean =>
   a === b || (a !== null && b !== null && a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a);
 
-/** Whether two neighbours have one underline: alike in kind and colour, and neither a subscript. */
-const shareRule = (a: Stretch, b: Stretch): boolean => {
-  const [one, next] = [a.style.run, b.style.run];
-  return (
-    a.to === b.from &&
-    one.underline === next.underline &&
-    isAlike(one.color, next.color) &&
-    one.baseline >= 0 &&
-    next.baseline >= 0
-  );
-};
+const isUnderlined = ({ run }: Style): boolean => (run.underline ?? 'none') !== 'none';
+const isStruck = ({ run }: Style): boolean => (run.strike ?? 'noStrike') !== 'noStrike';
 
-/**
- * Every rule of a line, each under or through all but the spaces the line closes with.
- *
- * A rule follows the size a run asks for, whatever `cap="small"` draws, unless a shift shrinks it.
- */
-export function rulesOf(
-  line: SetChars,
-  stance: Stance,
-  { rulesFor }: Pick<LineTools, 'rulesFor'>,
-): readonly TextRule[] {
+/** Whether two underlined runs have one place for their rules: neighbours, neither a subscript. */
+const sharePlace = (a: Stretch, b: Stretch): boolean =>
+  a.to === b.from && a.style.run.baseline >= 0 && b.style.run.baseline >= 0;
+
+/** Whether what is under two such runs is one rule. */
+const shareRule = ({ style: { run: a } }: Stretch, { style: { run: b } }: Stretch): boolean =>
+  a.underline === b.underline && isOneColor(a.color, b.color);
+
+/** A run as an underline sees it. A stacked one stands on the left side of its widest glyph. */
+function ruledRun(own: Stretch, line: SetChars, stance: Stance, tools: LineTools): RuledRun {
   const { chars, seen, sharePt, startOf } = line;
+  const { run, font, box } = own.style;
+  const sizePt = ruledSizeOf(own.style);
+  const shared = {
+    rules: tools.rulesFor(font.family),
+    sizePt,
+    // The spaces a line closes with weigh as any others, unless the line is stretched (T15).
+    widthPt: startOf(sharePt > 0 ? Math.min(own.to, seen) : own.to) - startOf(own.from),
+  };
+  if (stance === 'stacked') {
+    const widths = chars
+      .slice(own.from, Math.min(own.to, seen))
+      .map((one) => glyphWidthOf(one, tools));
+    const halfPt = Math.max(...widths) / 2;
+    const belowPt = cellOf({ sizePt, box }) / 2 - halfPt;
+    return { ...shared, risePt: riseOf(run) - halfPt, belowPt, shifted: false };
+  }
+  const dropPt = dropOf(own.style, stance);
+  const sunkPt = dropPt + riseOf(run);
+  const linePt = naturalDescent(sizePt, stance === 'turned' ? CENTRED_SPLIT : box);
+  return { ...shared, risePt: -dropPt, belowPt: linePt - sunkPt, shifted: isShifted(run) };
+}
+
+/** The bars across a stacked glyph, as wide as it is, where a level one is struck (T15). */
+function crossing(one: Char, startPt: number, tools: LineTools): readonly TextRule[] {
+  const { style } = one;
+  const { run, font, sizePt } = style;
+  const widthPt = glyphWidthOf(one, tools);
+  const pen = penOf(one, 'stacked', -riseOf(run), tools);
+  return strikeRules(run.strike, sizePt, tools.rulesFor(font.family)).map((bar) => ({
+    leftPt: startPt + pen.alongPt + bar.top,
+    widthPt: bar.thickness,
+    topPt: pen.acrossPt - widthPt,
+    thickness: widthPt,
+    pattern: bar.pattern,
+    wavy: bar.wavy,
+    color: run.color,
+  }));
+}
+
+/** Every rule of a line, each under or through all but the spaces the line closes with. */
+export function rulesOf(line: SetChars, stance: Stance, tools: LineTools): readonly TextRule[] {
+  const { chars, seen, startOf } = line;
   const stretches = stretchesOf(line).filter(({ from }) => from < seen);
-  const sizeOf = ({ run, sizePt }: Style): number => (isShifted(run) ? sizePt : run.font.sz / 100);
   const placed = (from: number, to: number, color: Rgba | null, drawn: DrawnRule): TextRule => {
     const leftPt = startOf(from);
     return {
@@ -109,38 +152,52 @@ export function rulesOf(
     };
   };
 
-  const underlined = stretches.filter(({ style: { run } }) => (run.underline ?? 'none') !== 'none');
-  const under = cutWhere(underlined, (a, b) => !shareRule(a, b)).flatMap((group) => {
-    const [{ from, style }] = group;
-    const to = group.at(-1)?.to ?? from;
-    const runs = group.map((own) => ({
-      rules: rulesFor(own.style.font.family),
-      sizePt: sizeOf(own.style),
-      risePt: -dropOf(own.style, stance),
-      // The spaces a line closes with weigh as any others, unless the line is stretched (T15).
-      widthPt: startOf(sharePt > 0 ? Math.min(own.to, seen) : own.to) - startOf(own.from),
-      shifted: isShifted(own.style.run),
-    }));
-    return underlineRules(style.run.underline, runs, stance === 'turned').map((drawn) =>
-      placed(from, to, style.run.color, drawn),
-    );
+  const underlined = stretches.filter(({ style }) => isUnderlined(style));
+  const under = cutWhere(underlined, (a, b) => !sharePlace(a, b)).flatMap((group) => {
+    const runs = group.map((own) => ruledRun(own, line, stance, tools));
+    return cutWhere(group, (a, b) => !shareRule(a, b)).flatMap((alike) => {
+      const [{ from, to, style }] = alike;
+      return underlineRules(style.run.underline, runs, stance !== 'level').map((drawn) =>
+        placed(from, alike.at(-1)?.to ?? to, style.run.color, drawn),
+      );
+    });
   });
-  const through = stretches.flatMap(({ from, to, style }) => {
+  if (stance === 'stacked') {
+    const across = chars.flatMap((one, index) =>
+      index < seen && !isSpace(one) && isStruck(one.style)
+        ? crossing(one, startOf(index), tools)
+        : [],
+    );
+    return [...under, ...across];
+  }
+  const struck = stretches.filter(({ style }) => isStruck(style));
+  const through = struck.flatMap(({ from, to, style }) => {
     const { run, font } = style;
-    if ((run.strike ?? 'noStrike') === 'noStrike') return [];
-    return strikeRules(run.strike, sizeOf(style), rulesFor(font.family)).map((drawn) =>
+    return strikeRules(run.strike, ruledSizeOf(style), tools.rulesFor(font.family)).map((drawn) =>
       placed(from, to, run.color, { ...drawn, top: drawn.top + dropOf(style, stance) }),
     );
   });
-
-  if (stance === 'stacked' && under.length + through.length > 0) {
-    throw new RenderError(
-      'RENDER_TEXT_UNSUPPORTED',
-      'an underline or strikethrough on a WordArt column is not drawn',
-      chars.map(({ char }) => char).join(''),
-    );
-  }
   return [...under, ...through];
+}
+
+/** The mark that closes a row: a face at a size, which is as wide as a space of it. */
+export type Mark = Pick<Style, 'box' | 'font' | 'sizePt'>;
+
+/** How far a line's highlights reach, which every face on it has a say in, and its mark. */
+function reachOf(
+  chars: readonly Char[],
+  stance: Stance,
+  mark: Mark | null,
+  tools: Pick<LineTools, 'measurer'>,
+): HighlightReach {
+  const marks = mark === null ? [] : [{ char: ' ', style: mark }];
+  const all = [...chars, ...marks];
+  if (stance !== 'stacked') {
+    return highlightReach([...new Set(all.map(({ style }) => style))], stance === 'turned');
+  }
+  return columnHighlightReach(
+    all.map((one) => ({ cellPt: cellOf(one.style), widthPt: glyphWidthOf(one, tools) })),
+  );
 }
 
 /**
@@ -152,26 +209,15 @@ export function rulesOf(
 export function highlightsOf(
   line: SetChars,
   stance: Stance,
-  {
-    sizes,
-    closes,
-    columnPt,
-  }: {
-    /** Each face the line holds, with the mark that closes it. */
-    readonly sizes: readonly Pick<Style, 'box' | 'sizePt'>[];
-    readonly closes: boolean;
-    /** The widest cell of a stacked line, which is all of its band. */
-    readonly columnPt: number;
-  },
+  /** What closes the line, where it does not wrap. */
+  mark: Mark | null,
+  tools: Pick<LineTools, 'measurer'>,
 ): readonly TextHighlight[] {
   const { chars, seen, startOf } = line;
-  const end = closes ? seen : chars.length;
+  const end = mark === null ? chars.length : seen;
   const lit = stretchesOf(line).filter(({ from, style }) => from < end && style.run.highlight);
   if (lit.length === 0) return [];
-  const reach: HighlightReach =
-    stance === 'stacked'
-      ? { abovePt: columnPt / 2, belowPt: columnPt / 2 }
-      : highlightReach(sizes, stance === 'turned');
+  const reach = reachOf(chars, stance, mark, tools);
   return lit.flatMap(({ from, to, style }) => {
     const { highlight } = style.run;
     if (highlight === null) return [];

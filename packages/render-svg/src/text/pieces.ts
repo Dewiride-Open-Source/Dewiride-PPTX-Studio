@@ -214,6 +214,12 @@ export function advanceOf(
 export const cellOf = ({ sizePt, box }: Pick<Style, 'sizePt' | 'box'>): number =>
   wordArtCell(sizePt, box);
 
+/** How wide a glyph is drawn, which the cell of a stacked one is not. */
+export const glyphWidthOf = (
+  { char, style }: { readonly char: string; readonly style: Pick<Style, 'font'> },
+  { measurer }: Pick<LineTools, 'measurer'>,
+): number => measurer.measure(char, style.font).width;
+
 /** A line's characters once its room is shared out, soft hyphens gone. */
 export interface SetChars {
   readonly chars: readonly Char[];
@@ -299,9 +305,9 @@ export function piecesOf(
     const wordPt = spread || parted.length === 0 ? 0 : sharePt;
     const alone = stance === 'stacked' || (stance === 'turned' && standsUpright(own[0] as Char));
     const upright = alone
-      ? own.map(({ char }, i): UprightGlyph => {
-          const pen = penOf(char, style, stance, centrePt - risePt, tools);
-          return { text: char, alongPt: startOf(from + i) + pen.alongPt, acrossPt: pen.acrossPt };
+      ? own.map((one, i): UprightGlyph => {
+          const { alongPt, acrossPt } = penOf(one, stance, centrePt - risePt, tools);
+          return { text: one.char, alongPt: startOf(from + i) + alongPt, acrossPt };
         })
       : [];
     return {
@@ -324,15 +330,15 @@ export function piecesOf(
 }
 
 /** Where a glyph placed alone is drawn from, in the cell it has along the line. */
-function penOf(
-  char: string,
-  style: Style,
+export function penOf(
+  one: Char,
   stance: Stance,
   centrePt: number,
-  { measurer }: LineTools,
+  tools: Pick<LineTools, 'measurer'>,
 ): ReturnType<typeof uprightPen> {
-  const { font, sizePt, box } = style;
-  const advancePt = measurer.measure(char, font).width;
+  const { style } = one;
+  const { sizePt, box } = style;
+  const advancePt = glyphWidthOf(one, tools);
   return stance === 'stacked'
     ? stackedPen({ sizePt, advancePt, cellPt: cellOf(style), centrePt, descent: box.descent })
     : uprightPen({ sizePt, advancePt, centrePt, ideographic: box.ideographic });

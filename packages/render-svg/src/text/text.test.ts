@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSheet, parseTheme, type Sheet } from '@pptx-studio/model';
+import { parseSheet, parseTheme, type Sheet, type TextAlign } from '@pptx-studio/model';
 import { SOFT_HYPHEN, turnedInsets } from '@pptx-studio/text';
 import { parseXmlString } from '@pptx-studio/xml';
 
@@ -10,7 +10,6 @@ import columns from '../../../../corpus/ground-truth/wordart-columns.json' with 
 import bullets from '../../../../corpus/ground-truth/bullets.json' with { type: 'json' };
 import zoom from '../../../../corpus/ground-truth/zoom.json' with { type: 'json' };
 import { layoutSheet, type Placed } from '../layout.js';
-import { RenderError } from '../errors.js';
 import { serializeSvg, type SvgElement, type SvgNode } from '../node.js';
 import { renderSlide } from '../slide.js';
 
@@ -58,7 +57,7 @@ const uprightRows = fixture.powerpoint.uprightBox as readonly {
 
 const alignRows = fixture.powerpoint.align as readonly {
   probe: string;
-  algn: string;
+  algn: TextAlign;
   line: number;
   lastLine: boolean;
   offset: number;
@@ -310,7 +309,7 @@ describe('where a line starts', () => {
   });
 
   it('leaves every justifying alignment at the left edge', () => {
-    for (const algn of ['l', 'just', 'justLow', 'dist', 'thaiDist']) {
+    for (const algn of ['l', 'just', 'justLow', 'dist', 'thaiDist'] as const) {
       expect(alignOffset(algn, 600, 100)).toBe(0);
     }
   });
@@ -330,7 +329,7 @@ describe('which lines stretch', () => {
   });
 
   it('is every justifying alignment on a line that is not the last', () => {
-    for (const algn of ['just', 'justLow', 'dist', 'thaiDist']) {
+    for (const algn of ['just', 'justLow', 'dist', 'thaiDist'] as const) {
       expect(stretches(algn, false), algn).toBe(true);
     }
     expect(stretches('ctr', false)).toBe(false);
@@ -1667,14 +1666,27 @@ describe('upright East Asian glyphs', () => {
     expect(numbered('vert').lines[0]?.bullet.map(({ text }) => text)).toEqual(['一.']);
   });
 
-  it('rules upright text, and refuses a rule on a WordArt column, which nobody draws yet', () => {
-    const ruled = (vert: ResolvedFrame['vertical'], over: Partial<ResolvedRun>): TextBlock =>
-      laid(body([paragraph([run(CJK, over)])], { vertical: vert }));
-    expect(ruled('eaVert', { underline: 'sng' }).lines[0]?.rules).toHaveLength(1);
-    for (const over of [{ underline: 'sng' }, { strike: 'sngStrike' }] as const) {
-      expect(() => ruled('wordArtVert', over)).toThrow(RenderError);
+  it('strikes a stacked column glyph by glyph, and any other text along its line', () => {
+    const rulesOn = (vertical: ResolvedFrame['vertical'], over: Partial<ResolvedRun>): number =>
+      laid(body([paragraph([run(CJK, over)])], { vertical })).lines.flatMap(({ rules }) => rules)
+        .length;
+    for (const vertical of ['horz', 'eaVert', 'wordArtVert'] as const) {
+      expect(rulesOn(vertical, { underline: 'sng' }), vertical).toBe(1);
+      expect(rulesOn(vertical, { underline: 'none', strike: 'noStrike' }), vertical).toBe(0);
     }
-    expect(() => ruled('wordArtVert', { underline: 'none' })).not.toThrow();
+    expect(rulesOn('eaVert', { strike: 'sngStrike' })).toBe(1);
+    expect(rulesOn('wordArtVert', { strike: 'sngStrike' })).toBe([...CJK].length);
+    expect(rulesOn('wordArtVert', { strike: 'dblStrike' })).toBe(2 * [...CJK].length);
+  });
+
+  it("asks for a typeface's rules only where a run draws one", () => {
+    const rulesFor = (): never => {
+      throw new Error('no rules are known for this typeface');
+    };
+    for (const vertical of ['horz', 'eaVert', 'wordArtVert'] as const) {
+      const plain = paragraph([run(CJK, { underline: 'none', strike: 'noStrike' })]);
+      expect(() => laid(body([plain], { vertical }), { rulesFor }), vertical).not.toThrow();
+    }
   });
 });
 

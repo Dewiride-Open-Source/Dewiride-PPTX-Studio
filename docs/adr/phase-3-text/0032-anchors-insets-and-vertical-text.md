@@ -178,6 +178,11 @@ box in the middle and leaves the others aligned inside it. An absent attribute b
 Under rotation it follows the line axis with everything else — `anchorCtr` on a `vert` frame moves
 the block vertically.
 
+> **Corrected in [0067](./0067-every-baseline-follows-from-the-face.md).** What is centred is the block
+> between the outermost edges of all its lines and their margins, 45 of 45, which is the widest line
+> only where all start at one place. A body whose every paragraph is centred is placed the same way
+> with the attribute off.
+
 ### `@vertOverflow` changes what is drawn, never the layout
 
 - `overflow`, and an absent attribute: everything is drawn, overflowing the shape.

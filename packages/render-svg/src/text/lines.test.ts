@@ -98,9 +98,13 @@ const ADVANCES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
     C: 1479,
     D: 1479,
     E: 1366,
+    W: 1933,
+    i: 455,
+    '@': 2079,
     '-': 682,
     '•': 717,
   },
+  'Snap ITC': { a: 1292, b: 1284 },
   Tahoma: {
     ' ': 640,
     a: 1075,
@@ -258,8 +262,8 @@ type Box = readonly [
 ];
 
 function joined(boxes: readonly Box[]): readonly Box[] {
-  const touch = (a: number | null, b: number | null): boolean =>
-    a === null || b === null || near(a, b);
+  const touch = (end: number | null, start: number | null): boolean =>
+    end === null || start === null || start <= end + 1.7 * UNIT;
   const sorted = [...boxes].sort((a, b) =>
     near(a[3], b[3]) ? (a[1] ?? Infinity) - (b[1] ?? Infinity) : a[3] - b[3],
   );
@@ -328,6 +332,8 @@ describe('a body, set as PowerPoint set it', () => {
       'aligned',
       'centred',
       'column',
+      'columnLit',
+      'columnRuled',
       'hyphened',
       'lit',
       'mirrored',
@@ -343,7 +349,7 @@ describe('a body, set as PowerPoint set it', () => {
       'turned',
       'width',
     ]);
-    expect(bodies).toHaveLength(437);
+    expect(bodies).toHaveLength(516);
   });
 
   it.each(bodies.map((body) => [body.id, body] as const))('%s', (_, body) => {
@@ -394,6 +400,29 @@ describe('a stack of lines, set as PowerPoint set it', () => {
       expect(near(mine, baseline), `${text}: ${at(mine)} for ${at(baseline)}`).toBe(true);
     });
     expect(heightOf(block)).toBeCloseTo(stack.height, 1.9);
+  });
+});
+
+describe('what a paragraph says of its line breaks', () => {
+  /** The lines of a text whose letters are 10 points wide and whose kanji are 20. */
+  const linesOf = (attrs: string, lang: string, text: string, width: number): string[] =>
+    blockOf(
+      `<a:p><a:pPr ${attrs}/><a:r><a:rPr lang="${lang}" sz="2000"><a:latin typeface="MS Gothic"/>` +
+        `</a:rPr><a:t>${text}</a:t></a:r></a:p>`,
+      '',
+      width,
+    ).lines.map(({ pieces }) => pieces.map((piece) => piece.text).join(''));
+
+  it('fills a line with part of a word only under @latinLnBrk (T3)', () => {
+    expect(linesOf('', 'en-US', 'aa bbbb', 52)).toEqual(['aa ', 'bbbb']);
+    expect(linesOf('latinLnBrk="0"', 'en-US', 'aa bbbb', 52)).toEqual(['aa ', 'bbbb']);
+    expect(linesOf('latinLnBrk="1"', 'en-US', 'aa bbbb', 52)).toEqual(['aa bb', 'bb']);
+  });
+
+  it('hangs a full stop past its line unless @hangingPunct says not to (T3)', () => {
+    expect(linesOf('', 'ja-JP', '日本。日', 45)).toEqual(['日本。', '日']);
+    expect(linesOf('hangingPunct="1"', 'ja-JP', '日本。日', 45)).toEqual(['日本。', '日']);
+    expect(linesOf('hangingPunct="0"', 'ja-JP', '日本。日', 45)).toEqual(['日', '本。', '日']);
   });
 });
 
@@ -464,6 +493,20 @@ describe('a line as a browser draws it', () => {
     );
     expect(drifts.length).toBeGreaterThan(900);
     expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+  });
+
+  it.each([
+    ['thaiDist', 'th-TH', 'Tahoma', '\u0e01\u0e35\u0e48\u0e02\u0e33\u0e07\u0e39\u0e01', 3],
+    ['dist', 'ko-KR', 'Malgun Gothic', '\u1112\u1161\u11ab\u1100\u116e\u11a8', 1],
+  ])('parts %s only between what a browser draws as one', (align, lang, family, text, gaps) => {
+    const run = `<a:r><a:rPr lang="${lang}" sz="2000"><a:latin typeface="${family}"/></a:rPr><a:t>${text}</a:t></a:r>`;
+    const xml = `<a:p><a:pPr algn="${align}"/>${run}<a:br/>${run}</a:p>`;
+    const block = blockOf(xml, '', 400, createTextEngine());
+    const [line] = block.lines;
+    const [piece] = line?.pieces ?? [];
+    expect(line?.widthPt).toBeCloseTo(400, 6);
+    expect((piece?.letterSpacingPt ?? 0) * gaps).toBeGreaterThan(300);
+    expect(driftsOf(block).filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
   });
 
   it.each([

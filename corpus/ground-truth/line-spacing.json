@@ -3,21 +3,21 @@
   "measuredOn": "PowerPoint 16.0 build 20625, Chromium 153.0.8010.12",
   "questions": {
     "lastLine": {
-      "fits": "347/347",
+      "fits": "360/360",
       "rivals": {
-        "the whole advance": "99/347",
-        "the whole descent": "198/347",
-        "whole up to single spacing only": "303/347",
-        "Arial's numbers for every face": "84/347"
+        "the whole advance": "101/360",
+        "the whole descent": "211/360",
+        "whole up to single spacing only": "316/360",
+        "Arial's numbers for every face": "86/360"
       }
     },
     "baseline": {
-      "fits": "347/347",
+      "fits": "360/360",
       "rivals": {
-        "the face's share of the advance": "44/347",
-        "the natural descent above the next line": "99/347",
-        "three quarters down": "165/347",
-        "CSS half-leading": "4/347"
+        "the face's share of the advance": "45/360",
+        "the natural descent above the next line": "101/360",
+        "three quarters down": "176/360",
+        "CSS half-leading": "4/360"
       }
     },
     "outer": {
@@ -46,11 +46,11 @@
     },
     "counted": { "fits": "2/2", "rivals": { "yes": "1/2" } },
     "width": {
-      "fits": "18/18",
+      "fits": "20/20",
       "rivals": {
-        "the column past marL": "11/18",
-        "the whole column": "11/18",
-        "indented after a break too": "16/18"
+        "the column past marL": "11/20",
+        "the whole column": "12/20",
+        "indented after a break too": "16/20"
       }
     },
     "travel": { "fits": "6/6", "rivals": { "nowhere": "2/6" } },
@@ -177,23 +177,26 @@
       }
     },
     "ruled": {
-      "fits": "46/46",
+      "fits": "65/65",
       "rivals": {
-        "one rule a run": "26/46",
-        "one rule a run, its closing spaces aside": "21/46",
-        "one rule a word": "32/46",
-        "the mean of the runs, evenly": "39/46",
-        "the first run's": "35/46",
-        "the largest run's": "35/46",
-        "superscripts counted beside level text": "44/46",
-        "subscripts sharing too": "41/46",
-        "closing spaces weighed however the line is set": "45/46",
-        "closing spaces never weighed": "45/46",
-        "a run of closing spaces weighed too": "45/46",
-        "small capitals at the size drawn": "44/46",
-        "the mean in a turned line too": "41/46",
-        "the first run's in a turned line": "43/46",
-        "the widest run's in a turned line": "42/46"
+        "one rule a run": "36/65",
+        "one rule a run, its closing spaces aside": "31/65",
+        "one rule a word": "51/65",
+        "the mean of the runs, evenly": "55/65",
+        "the first run's": "47/65",
+        "the largest run's": "47/65",
+        "superscripts counted beside level text": "62/65",
+        "subscripts sharing too": "60/65",
+        "closing spaces weighed however the line is set": "64/65",
+        "closing spaces never weighed": "64/65",
+        "a run of closing spaces weighed too": "64/65",
+        "small capitals at the size drawn": "63/65",
+        "the mean of those alike in colour and kind": "57/65",
+        "the mean in a turned line too": "58/65",
+        "the first run's in a turned line": "61/65",
+        "the widest run's in a turned line": "61/65",
+        "wherever its face puts it": "55/65",
+        "kept in the whole line, once shared": "54/65"
       }
     },
     "lit": {
@@ -207,6 +210,39 @@
         "every box and the marker": "24/26",
         "every closing space": "24/26",
         "no closing space": "23/26"
+      }
+    },
+    "columnRuled": {
+      "fits": "39/39",
+      "rivals": {
+        "the first run's": "33/39",
+        "the widest run's": "33/39",
+        "the mean of the runs": "29/39",
+        "each colour's and kind's own": "37/39",
+        "one rule a run": "29/39",
+        "superscripts aside beside level text": "38/39",
+        "subscripts sharing too": "38/39",
+        "small capitals at the size drawn": "38/39",
+        "wherever its face puts it": "30/39",
+        "kept in the whole column, once shared": "34/39",
+        "measured from the middle of the column": "7/39",
+        "measured from its cell": "20/39",
+        "one rule a word": "38/39",
+        "struck down the column": "32/39",
+        "struck at the size asked for": "38/39",
+        "spaces struck too": "38/39"
+      }
+    },
+    "columnLit": {
+      "fits": "19/19",
+      "rivals": {
+        "its widest cell": "4/19",
+        "each run's own cell": "1/19",
+        "its widest cell and half its widths' spread": "14/19",
+        "its cells about the glyphs lit": "18/19",
+        "its cells about their glyphs, the mark aside": "8/19",
+        "every closing space": "18/19",
+        "no closing space": "18/19"
       }
     }
   },
@@ -257,6 +293,15 @@
     { "face": "Microsoft Himalaya", "ascent": 0.5918, "descent": 0.4082 },
     { "face": "Myanmar Text", "ascent": 1.0361, "descent": 0.8247 },
     { "face": "Javanese Text", "ascent": 1.25, "descent": 1.0205 },
+    {
+      "face": "Snap ITC",
+      "ascent": 1.0132,
+      "descent": 0.272,
+      "rules": {
+        "underline": { "offset": 0.1416, "thickness": 0.1872 },
+        "strike": { "offset": -0.3, "thickness": 0.1872 }
+      }
+    },
     { "face": "Gabriola", "ascent": 0.6836, "descent": 0.3164, "dividedAt": 0.185 }
   ],
   "rows": [
@@ -594,6 +639,19 @@
     { "face": "Javanese Text", "size": 40, "pts": 20, "drop": 5.4, "block": 47 },
     { "face": "Javanese Text", "size": 40, "pts": 49, "drop": 27.48, "block": 98 },
     { "face": "Javanese Text", "size": 40, "pts": 100, "drop": 65.4, "block": 187 },
+    { "face": "Snap ITC", "size": 40, "pct": 50, "drop": 18, "block": 52.16 },
+    { "face": "Snap ITC", "size": 40, "pct": 80, "drop": 28.8, "block": 77.36 },
+    { "face": "Snap ITC", "size": 40, "pct": 90, "drop": 33, "block": 86.4 },
+    { "face": "Snap ITC", "size": 40, "pct": 100, "drop": 37.8, "block": 96 },
+    { "face": "Snap ITC", "size": 40, "pct": 101, "drop": 36.36, "block": 95 },
+    { "face": "Snap ITC", "size": 40, "pct": 110, "drop": 39.6, "block": 102.56 },
+    { "face": "Snap ITC", "size": 40, "pct": 120, "drop": 43.2, "block": 110.96 },
+    { "face": "Snap ITC", "size": 40, "pct": 150, "drop": 54, "block": 136.16 },
+    { "face": "Snap ITC", "size": 40, "pct": 200, "drop": 72, "block": 178.16 },
+    { "face": "Snap ITC", "size": 40, "pct": 300, "drop": 108, "block": 262.16 },
+    { "face": "Snap ITC", "size": 40, "pts": 20, "drop": 15, "block": 45.16 },
+    { "face": "Snap ITC", "size": 40, "pts": 49, "drop": 36.72, "block": 95.91 },
+    { "face": "Snap ITC", "size": 40, "pts": 100, "drop": 75, "block": 185.16 },
     { "face": "Gabriola", "size": 40, "pct": 50, "drop": 18, "block": 50.935 },
     { "face": "Gabriola", "size": 40, "pct": 80, "drop": 29.52, "block": 76.8 },
     { "face": "Gabriola", "size": 40, "pct": 90, "drop": 34.32, "block": 86.4 },
@@ -1023,6 +1081,34 @@
       "drawn": [
         ["aaaa bbbb", 0, 17.64, 96],
         ["cccc dddd", 36, 41.64, 132],
+        ["aaaa bbbb", 36, 65.64, 132],
+        ["cccc dddd", 36, 89.64, 132]
+      ]
+    },
+    {
+      "id": "indent-break-wide",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr indent=\"457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["aaaa bbbb", 36, 17.64, 132],
+        ["cccc dddd", 0, 41.64, 96],
+        ["aaaa bbbb cccc", 0, 65.64, 156],
+        ["dddd", 0, 89.64, 36]
+      ]
+    },
+    {
+      "id": "hung-break-wide",
+      "asks": "width",
+      "width": 170,
+      "attrs": "",
+      "xml": "<a:p><a:pPr marL=\"457200\" indent=\"-457200\"></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r><a:br><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr></a:br><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>aaaa bbbb cccc dddd</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["aaaa bbbb cccc", 0, 17.64, 156],
+        ["dddd", 36, 41.64, 72],
         ["aaaa bbbb", 36, 65.64, 132],
         ["cccc dddd", 36, 89.64, 132]
       ]
@@ -6018,6 +6104,124 @@
       ]
     },
     {
+      "id": "ruled-unlike-colours",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cdcd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 38.88, 22.2],
+        ["cdcd", 44.4, 38.88, 75.72]
+      ],
+      "painted": [
+        ["FF0000", 0, 44.4, 42.12, 44.28],
+        ["0000FF", 44.4, 86.88, 42.12, 44.28]
+      ]
+    },
+    {
+      "id": "ruled-unlike-kinds",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"dbl\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cdcd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 38.88, 22.2],
+        ["cdcd", 44.4, 38.88, 75.72]
+      ],
+      "painted": [
+        ["000000", 44.4, 86.88, 39.96, 41.04],
+        ["000000", 0, 44.4, 42.12, 44.28],
+        ["000000", 44.4, 86.88, 43.2, 44.28]
+      ]
+    },
+    {
+      "id": "ruled-unlike-heavy",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"heavy\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cdcd</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["cdcd", 0, 38.88, 31.32],
+        ["ab", 42.48, 38.88, 64.68]
+      ],
+      "painted": [
+        ["000000", 0, 42.48, 39.96, 43.2],
+        ["000000", 42.48, 86.88, 42.12, 44.28]
+      ]
+    },
+    {
+      "id": "ruled-unlike-faces",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 36.12, 22.2],
+        ["cd", 44.4, 36.12, 68.4]
+      ],
+      "painted": [
+        ["FF0000", 0, 44.4, 42.96, 45.24],
+        ["0000FF", 44.4, 92.4, 42.96, 45.24]
+      ]
+    },
+    {
+      "id": "ruled-unlike-between",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"6000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 72,
+      "drawn": [
+        ["ab", 0, 58.32, 22.2],
+        ["cd", 44.4, 58.32, 54.48],
+        ["ab", 65.64, 58.32, 99]
+      ],
+      "painted": [
+        ["FF0000", 0, 44.4, 63.24, 66.72],
+        ["0000FF", 44.4, 65.64, 63.24, 66.72],
+        ["FF0000", 65.64, 132.36, 63.24, 66.72]
+      ]
+    },
+    {
+      "id": "ruled-unlike-parted",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cdcd</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 38.88, 22.2],
+        ["cd", 44.4, 38.88, 64.44],
+        ["cdcd", 86.64, 38.88, 117.96]
+      ],
+      "painted": [
+        ["0000FF", 86.64, 129.12, 41.04, 42.48],
+        ["FF0000", 0, 44.4, 43.08, 45.96]
+      ]
+    },
+    {
+      "id": "ruled-unlike-sup",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 38.88, 22.2],
+        ["cd", 44.4, 26.88, 57.72],
+        ["ab", 72.48, 38.88, 83.64]
+      ],
+      "painted": [
+        ["FF0000", 0, 44.4, 42.36, 44.76],
+        ["0000FF", 44.4, 72.48, 42.36, 44.76],
+        ["FF0000", 72.48, 94.8, 42.36, 44.76]
+      ]
+    },
+    {
       "id": "ruled-heavy",
       "asks": "ruled",
       "width": 600,
@@ -6045,6 +6249,116 @@
         ["000000", 0, 86.88, 39.96, 41.04],
         ["000000", 0, 86.88, 43.2, 44.28]
       ]
+    },
+    {
+      "id": "ruled-kept",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [["ab", 0, 37.8, 25.2]],
+      "painted": [["000000", 0, 50.28, 40.56, 48]]
+    },
+    {
+      "id": "ruled-kept-heavy",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"heavy\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [["ab", 0, 37.8, 25.2]],
+      "painted": [["000000", 0, 50.28, 33.12, 44.28]]
+    },
+    {
+      "id": "ruled-kept-dbl",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"dbl\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [["ab", 0, 37.8, 25.2]],
+      "painted": [
+        ["000000", 0, 50.28, 33.12, 36.84],
+        ["000000", 0, 50.28, 44.28, 48]
+      ]
+    },
+    {
+      "id": "ruled-kept-tight",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 28.16,
+      "drawn": [["ab", 0, 18, 25.2]],
+      "painted": [["000000", 0, 50.28, 20.76, 28.2]]
+    },
+    {
+      "id": "ruled-kept-spaced",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 82.16,
+      "drawn": [["ab", 0, 72, 25.2]],
+      "painted": [["000000", 0, 50.28, 74.76, 82.2]]
+    },
+    {
+      "id": "ruled-kept-sup",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 32,
+      "drawn": [["ab", 0, 13.2, 16.8]],
+      "painted": [["000000", 0, 33.48, 14.88, 19.92]]
+    },
+    {
+      "id": "ruled-kept-beside",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>abababab</a:t></a:r></a:p>",
+      "height": 48,
+      "drawn": [
+        ["ab", 0, 38.04, 25.2],
+        ["abababab", 50.28, 38.04, 205.68]
+      ],
+      "painted": [["000000", 0.01, 227.89, 41.89, 45.73]]
+    },
+    {
+      "id": "ruled-kept-inside",
+      "asks": "ruled",
+      "width": 600,
+      "attrs": "",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "height": 96,
+      "drawn": [
+        ["ab", 0, 77.76, 12.6],
+        ["ab", 25.2, 77.76, 69.72]
+      ],
+      "painted": [["000000", 0, 25.2, 79.08, 82.8]]
+    },
+    {
+      "id": "ruled-kept-turned",
+      "asks": "ruled",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [["ab", 0, 38.76, 25.2]],
+      "painted": [["000000", 0.01, 50.29, 40.55, 47.99]]
+    },
+    {
+      "id": "ruled-kept-turned-inside",
+      "asks": "ruled",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Snap ITC\"/><a:ea typeface=\"Snap ITC\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 55.44, 12.6],
+        ["ab", 25.2, 75.72, 69.72]
+      ],
+      "painted": [["000000", 0.01, 25.21, 56.27, 59.99]]
     },
     {
       "id": "ruled-turned-kanji",
@@ -6140,6 +6454,37 @@
       "painted": [
         ["000000", 39.97, 84.37, 27.47, 29.51],
         ["000000", 0.01, 39.97, 27.95, 29.99]
+      ]
+    },
+    {
+      "id": "ruled-turned-unlike",
+      "asks": "ruled",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["cd", 0, 30.96, 10.08],
+        ["ab", 21.24, 37.8, 43.44]
+      ],
+      "painted": [
+        ["0000FF", 0.01, 21.25, 41.99, 44.87],
+        ["FF0000", 21.25, 65.65, 41.99, 44.87]
+      ]
+    },
+    {
+      "id": "ruled-turned-unlike-kinds",
+      "asks": "ruled",
+      "width": 300,
+      "attrs": "vert=\"eaVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"dbl\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "drawn": [
+        ["ab", 0, 37.8, 22.2],
+        ["cd", 44.4, 30.96, 54.48]
+      ],
+      "painted": [
+        ["000000", 44.41, 65.65, 39.11, 40.55],
+        ["000000", 0.01, 44.41, 41.99, 44.87],
+        ["000000", 44.41, 65.65, 43.43, 44.87]
       ]
     },
     {
@@ -6592,6 +6937,739 @@
         ["FFFF00", 0, 39.96, 57.12, 101.88],
         ["FFFF00", 39.96, 82.2, 57.6, 102.36]
       ]
+    },
+    {
+      "id": "column-one",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [["000000", 0, 104.16, 7.92, 10.8]]
+    },
+    {
+      "id": "column-widths",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>iW</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 95.64, 7.2, 95.64]
+      ],
+      "painted": [["000000", 0, 104.16, 0.12, 3]]
+    },
+    {
+      "id": "column-sizes",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 21.84, 16.68, 21.84],
+        ["i", 69.6, 21.6, 69.6]
+      ],
+      "painted": [["000000", 0, 78.12, 13.08, 14.52]]
+    },
+    {
+      "id": "column-sizes-back",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 73.92, 16.68, 73.92]
+      ],
+      "painted": [["000000", 0, 78.12, 13.08, 14.52]]
+    },
+    {
+      "id": "column-sizes-wide",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 21.84, 16.68, 21.84],
+        ["W", 69.6, 7.2, 69.6]
+      ],
+      "painted": [["000000", 0, 78.12, 0.12, 3]]
+    },
+    {
+      "id": "column-faces",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\" u=\"sng\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 41.76, 43.56],
+        ["b", 95.64, 41.76, 95.64],
+        ["a", 185.76, 28.8, 185.76],
+        ["b", 291.36, 28.8, 291.36]
+      ],
+      "painted": [["000000", 0.01, 315.37, 6.97, 10.21]]
+    },
+    {
+      "id": "column-faces-wide",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"sng\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 20.4, 20.04, 20.4],
+        ["b", 46.8, 20.04, 46.8],
+        ["W", 96.36, 7.2, 96.36]
+      ],
+      "painted": [["000000", 0, 104.88, 0.12, 3]]
+    },
+    {
+      "id": "column-sup-alone",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r></a:p>",
+      "drawn": [["b", 29.04, 22.08, 29.04]],
+      "painted": [["000000", 0, 34.68, 17.28, 19.2]]
+    },
+    {
+      "id": "column-sup-beside",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 43.56, 15, 43.56],
+        ["W", 81.12, 25.56, 81.12]
+      ],
+      "painted": [["000000", 0, 86.76, 7.92, 10.8]]
+    },
+    {
+      "id": "column-sup-low",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"5000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 81.12, 15.6, 81.12]
+      ],
+      "painted": [["000000", 0, 86.76, 10.8, 12.72]]
+    },
+    {
+      "id": "column-sub-beside",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\" baseline=\"-25000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>a</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 43.56, 23.64, 43.56],
+        ["a", 110.16, 0, 110.16]
+      ],
+      "painted": [
+        ["000000", 52.08, 121.44, -9.6, -5.64],
+        ["000000", 0, 52.08, 16.56, 19.44]
+      ]
+    },
+    {
+      "id": "column-caps",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 34.92, 15.36, 34.92],
+        ["B", 76.68, 15.36, 76.68]
+      ],
+      "painted": [["000000", 0, 83.52, 8.28, 11.16]]
+    },
+    {
+      "id": "column-unlike",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 43.56, 15, 43.56],
+        ["W", 95.64, 7.2, 95.64]
+      ],
+      "painted": [
+        ["FF0000", 0, 52.08, 0.12, 3],
+        ["0000FF", 52.08, 104.16, 0.12, 3]
+      ]
+    },
+    {
+      "id": "column-unlike-kinds",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" u=\"dbl\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64],
+        ["c", 126, 21.12, 126],
+        ["d", 152.04, 20.52, 152.04]
+      ],
+      "painted": [
+        ["000000", 0, 104.16, 7.92, 10.8],
+        ["000000", 104.16, 156.24, 7.92, 9.36],
+        ["000000", 104.16, 156.24, 12.24, 13.68]
+      ]
+    },
+    {
+      "id": "column-parted",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 43.56, 15, 43.56],
+        ["W", 95.64, 7.2, 95.64],
+        ["i", 147.72, 21.6, 147.72]
+      ],
+      "painted": [
+        ["FF0000", 0, 52.08, 7.92, 10.8],
+        ["0000FF", 104.16, 156.24, 14.52, 17.4]
+      ]
+    },
+    {
+      "id": "column-words",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"words\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64],
+        ["a", 199.92, 15, 199.92],
+        ["b", 252, 15, 252]
+      ],
+      "painted": [["000000", 0.01, 260.53, 7.93, 10.81]]
+    },
+    {
+      "id": "column-heavy",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"heavy\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [["000000", 0, 104.16, 9.36, 13.68]]
+    },
+    {
+      "id": "column-dbl",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"dbl\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [
+        ["000000", 0, 104.16, 7.92, 9.36],
+        ["000000", 0, 104.16, 12.24, 13.68]
+      ]
+    },
+    {
+      "id": "column-wrapped",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>abab ababab abab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64],
+        ["a", 147.72, 15, 147.72],
+        ["b", 199.8, 15, 199.8],
+        ["a", 43.56, 67.08, 43.56],
+        ["b", 95.64, 67.08, 95.64],
+        ["a", 147.72, 67.08, 147.72],
+        ["b", 199.8, 67.08, 199.8],
+        ["a", 251.88, 67.08, 251.88],
+        ["b", 303.96, 67.08, 303.96],
+        ["a", 43.56, 119.28, 43.56],
+        ["b", 95.64, 119.28, 95.64],
+        ["a", 147.72, 119.28, 147.72],
+        ["b", 199.8, 119.28, 199.8]
+      ],
+      "painted": [
+        ["000000", 0, 208.32, 7.92, 10.8],
+        ["000000", 0.01, 312.49, 60.01, 62.89],
+        ["000000", 0, 208.32, 112.2, 115.08]
+      ]
+    },
+    {
+      "id": "column-closing",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab  </a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [["000000", 0, 104.16, 7.92, 10.8]]
+    },
+    {
+      "id": "column-spaced",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [["000000", 0, 104.16, 7.92, 10.8]]
+    },
+    {
+      "id": "column-rtl",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>Wi</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 43.56, 44.88, 43.56],
+        ["i", 95.64, 30.48, 95.64]
+      ],
+      "painted": [["000000", 0.01, 104.17, 49.07, 51.95]]
+    },
+    {
+      "id": "column-wide",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"8000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>@</a:t></a:r></a:p>",
+      "drawn": [["@", 87.36, 11.64, 87.36]],
+      "painted": [["000000", 0, 104.28, 0.12, 6]]
+    },
+    {
+      "id": "column-kanji",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日a</a:t></a:r></a:p>",
+      "drawn": [
+        ["日", 40.92, 3.36, 40.92],
+        ["a", 87.48, 13.44, 87.48]
+      ],
+      "painted": [["000000", 0, 93.12, 0.12, 2.16]]
+    },
+    {
+      "id": "column-kanji-narrow",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>a</a:t></a:r></a:p>",
+      "drawn": [["a", 40.92, 13.44, 40.92]],
+      "painted": [["000000", 0, 46.56, 7.44, 9.48]]
+    },
+    {
+      "id": "column-kanji-inside",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["日", 40.92, 32.16, 40.92],
+        ["W", 133.92, 14.52, 133.92]
+      ],
+      "painted": [["000000", 0, 46.56, 28.92, 30.96]]
+    },
+    {
+      "id": "column-kanji-beside",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["日", 40.92, 6, 40.92],
+        ["W", 90.12, 7.2, 90.12]
+      ],
+      "painted": [["000000", 0, 98.64, 2.76, 4.8]]
+    },
+    {
+      "id": "column-kanji-sup",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [["日", 27.36, 14.28, 27.36]],
+      "painted": [["000000", 0, 31.08, 12, 13.32]]
+    },
+    {
+      "id": "column-kanji-sub",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"8000\" baseline=\"-25000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [["日", 54.72, -15.36, 54.72]],
+      "painted": [["000000", 0, 62.16, -19.8, -17.16]]
+    },
+    {
+      "id": "column-kanji-heavy",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"heavy\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [["日", 40.92, 3.36, 40.92]],
+      "painted": [["000000", 0, 46.56, 1.08, 4.2]]
+    },
+    {
+      "id": "column-kanji-tight",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [["日", 40.92, 3.24, 40.92]],
+      "painted": [["000000", 0, 46.56, 0, 2.04]]
+    },
+    {
+      "id": "column-kanji-spaced",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" u=\"sng\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日</a:t></a:r></a:p>",
+      "drawn": [["日", 40.92, 3.36, 40.92]],
+      "painted": [["000000", 0, 46.56, 0.12, 2.16]]
+    },
+    {
+      "id": "column-struck",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>iW</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 95.64, 7.2, 95.64]
+      ],
+      "painted": [
+        ["000000", 85.32, 87.36, 7.2, 44.88],
+        ["000000", 33.24, 35.28, 21.6, 30.48]
+      ]
+    },
+    {
+      "id": "column-struck-spaces",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b  b  </a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 43.56, 15, 43.56],
+        ["b", 199.92, 15, 199.92]
+      ],
+      "painted": [
+        ["000000", 33.24, 35.28, 15, 37.2],
+        ["000000", 189.6, 191.64, 15, 37.2]
+      ]
+    },
+    {
+      "id": "column-struck-sizes",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 43.56, 7.2, 43.56],
+        ["W", 73.92, 16.68, 73.92]
+      ],
+      "painted": [
+        ["000000", 33.24, 35.28, 7.2, 44.88],
+        ["000000", 68.76, 69.72, 16.68, 35.64]
+      ]
+    },
+    {
+      "id": "column-struck-sup",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>d</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 29.04, 30.72, 29.04],
+        ["d", 78.24, 15, 78.24]
+      ],
+      "painted": [
+        ["000000", 67.92, 69.96, 15, 37.2],
+        ["000000", 22.2, 23.52, 30.72, 45.48]
+      ]
+    },
+    {
+      "id": "column-struck-caps",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>bD</a:t></a:r></a:p>",
+      "drawn": [
+        ["B", 34.92, 15.36, 34.92],
+        ["D", 85.32, 11.64, 85.32]
+      ],
+      "painted": [
+        ["000000", 75, 77.04, 11.64, 40.44],
+        ["000000", 26.64, 28.2, 15.36, 36.72]
+      ]
+    },
+    {
+      "id": "column-struck-kanji",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日a</a:t></a:r></a:p>",
+      "drawn": [
+        ["日", 40.92, 3.36, 40.92],
+        ["a", 87.48, 13.44, 87.48]
+      ],
+      "painted": [
+        ["000000", 30.6, 32.64, 3.36, 43.44],
+        ["000000", 77.16, 79.2, 13.44, 33.48]
+      ]
+    },
+    {
+      "id": "column-struck-rtl",
+      "asks": "columnRuled",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" strike=\"sngStrike\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>Wi</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 43.56, 97.08, 43.56],
+        ["i", 95.64, 82.68, 95.64]
+      ],
+      "painted": [
+        ["000000", 33.25, 35.29, 59.39, 97.07],
+        ["000000", 85.33, 87.37, 73.79, 82.67]
+      ]
+    },
+    {
+      "id": "column-lit-wide",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [["W", 43.56, 7.2, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -6.72, 58.8]]
+    },
+    {
+      "id": "column-lit-narrow",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r></a:p>",
+      "drawn": [["i", 43.56, 21.6, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -0.6, 52.68]]
+    },
+    {
+      "id": "column-lit-widths",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>iW</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 95.64, 7.2, 95.64]
+      ],
+      "painted": [["FFFF00", 0, 104.16, -7.26, 59.34]]
+    },
+    {
+      "id": "column-lit-sizes",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 73.92, 16.68, 73.92]
+      ],
+      "painted": [["FFFF00", 0, 78.12, 0, 52.08]]
+    },
+    {
+      "id": "column-lit-sizes-wide",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"2000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 43.56, 7.2, 43.56],
+        ["W", 73.92, 16.68, 73.92]
+      ],
+      "painted": [["FFFF00", 0, 78.12, -1.62, 53.7]]
+    },
+    {
+      "id": "column-lit-plain-beside",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [
+        ["i", 43.56, 21.6, 43.56],
+        ["W", 95.64, 7.2, 95.64]
+      ],
+      "painted": [["FFFF00", 0, 52.08, -7.26, 59.34]]
+    },
+    {
+      "id": "column-lit-mark-size",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"2000\"><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:endParaRPr></a:p>",
+      "drawn": [["W", 43.56, 7.2, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -6.72, 58.8]]
+    },
+    {
+      "id": "column-lit-mark-face",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>i</a:t></a:r><a:endParaRPr lang=\"en-US\" sz=\"4000\"><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:endParaRPr></a:p>",
+      "drawn": [["i", 43.56, 22.08, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -3.48, 56.52]]
+    },
+    {
+      "id": "column-lit-faces",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"8000\"><a:highlight><a:srgbClr val=\"00FF00\"/></a:highlight><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>cd</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 41.76, 43.56],
+        ["b", 95.64, 41.76, 95.64],
+        ["c", 185.76, 28.8, 185.76],
+        ["d", 291.36, 28.8, 291.36]
+      ],
+      "painted": [
+        ["FFFF00", 0, 104.16, -0.06, 105.78],
+        ["00FF00", 104.16, 315.37, -0.12, 105.72]
+      ]
+    },
+    {
+      "id": "column-lit-one-width",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"8000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Courier New\"/><a:ea typeface=\"Courier New\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 81.6, 28.8, 81.6],
+        ["b", 187.2, 28.8, 187.2]
+      ],
+      "painted": [["FFFF00", 0, 211.2, -0.12, 105.72]]
+    },
+    {
+      "id": "column-lit-kanji",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"MS Gothic\"/><a:ea typeface=\"MS Gothic\"/></a:rPr><a:t>日a</a:t></a:r></a:p>",
+      "drawn": [
+        ["日", 40.92, 3.36, 40.92],
+        ["a", 87.48, 13.44, 87.48]
+      ],
+      "painted": [["FFFF00", 0, 93.12, -4.92, 51.72]]
+    },
+    {
+      "id": "column-lit-sup-alone",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [["W", 29.04, 16.92, 29.04]],
+      "painted": [["FFFF00", 0, 34.68, -4.32, 39.36]]
+    },
+    {
+      "id": "column-lit-sup-beside",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" baseline=\"30000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>b</a:t></a:r><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>d</a:t></a:r></a:p>",
+      "drawn": [
+        ["b", 29.04, 30.72, 29.04],
+        ["d", 78.24, 15, 78.24]
+      ],
+      "painted": [["FFFF00", 0, 86.76, -2.76, 54.96]]
+    },
+    {
+      "id": "column-lit-caps",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\" cap=\"small\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab</a:t></a:r></a:p>",
+      "drawn": [
+        ["A", 34.92, 15.36, 34.92],
+        ["B", 76.68, 15.36, 76.68]
+      ],
+      "painted": [["FFFF00", 0, 83.52, -0.06, 52.14]]
+    },
+    {
+      "id": "column-lit-wrapped",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>abab ababab abab</a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64],
+        ["a", 147.72, 15, 147.72],
+        ["b", 199.8, 15, 199.8],
+        ["a", 43.56, 67.08, 43.56],
+        ["b", 95.64, 67.08, 95.64],
+        ["a", 147.72, 67.08, 147.72],
+        ["b", 199.8, 67.08, 199.8],
+        ["a", 251.88, 67.08, 251.88],
+        ["b", 303.96, 67.08, 303.96],
+        ["a", 43.56, 119.28, 43.56],
+        ["b", 95.64, 119.28, 95.64],
+        ["a", 147.72, 119.28, 147.72],
+        ["b", 199.8, 119.28, 199.8]
+      ],
+      "painted": [
+        ["FFFF00", 0, 260.41, -2.76, 54.96],
+        ["FFFF00", 0, 364.57, 49.32, 107.04],
+        ["FFFF00", 0, 208.32, 101.52, 159.24]
+      ]
+    },
+    {
+      "id": "column-lit-closing",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>ab  </a:t></a:r></a:p>",
+      "drawn": [
+        ["a", 43.56, 15, 43.56],
+        ["b", 95.64, 15, 95.64]
+      ],
+      "painted": [["FFFF00", 0, 104.16, -2.76, 54.96]]
+    },
+    {
+      "id": "column-lit-spaced-50",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"50000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [["W", 43.56, 7.32, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -6.6, 58.92]]
+    },
+    {
+      "id": "column-lit-spaced-200",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVert\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"200000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>W</a:t></a:r></a:p>",
+      "drawn": [["W", 43.56, 7.2, 43.56]],
+      "painted": [["FFFF00", 0, 52.08, -6.72, 58.8]]
+    },
+    {
+      "id": "column-lit-rtl",
+      "asks": "columnLit",
+      "width": 300,
+      "attrs": "vert=\"wordArtVertRtl\"",
+      "xml": "<a:p><a:pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"4000\"><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/><a:ea typeface=\"Arial\"/></a:rPr><a:t>Wi</a:t></a:r></a:p>",
+      "drawn": [
+        ["W", 43.56, 70.92, 43.56],
+        ["i", 95.64, 56.52, 95.64]
+      ],
+      "painted": [["FFFF00", 0.01, 104.17, 18.77, 85.37]]
     },
     {
       "id": "shaped-dist-marked",

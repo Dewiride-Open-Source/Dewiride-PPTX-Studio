@@ -159,12 +159,7 @@ function colorOf(fill: Fill | undefined, context: ColorContext): Rgba | null {
   return fill?.type === 'solid' ? resolveColor(fill.color, context) : null;
 }
 
-/**
- * The typeface a run asks for, theme reference followed.
- *
- * Only the Latin slot: splitting a run by script is `splitScriptRuns`, and it
- * happens at layout time where the characters are.
- */
+/** A run as the cascade leaves it, every character of it in its `a:latin` typeface. */
 function runOf(
   { context, colors, fontScale }: TextSource,
   paragraph: Paragraph,

@@ -21,7 +21,13 @@ import {
 } from '@pptx-studio/text';
 
 import { setInRoom, type BrokenLine } from './align.js';
-import { highlightsOf, rulesOf, type TextHighlight, type TextRule } from './decoration.js';
+import {
+  highlightsOf,
+  rulesOf,
+  type Mark,
+  type TextHighlight,
+  type TextRule,
+} from './decoration.js';
 import {
   advanceOf,
   cellOf,
@@ -173,12 +179,9 @@ type Sized = Pick<Style, 'box' | 'sizePt'>;
  * The mark that closes a row, which counts in its own face and shift, at the size the run before it
  * asks for, or alone at its own (T15).
  */
-function markOf({ runs, mark }: ResolvedSegment, { faceBox }: Pick<LineTools, 'faceBox'>): Sized {
-  const { font } = runs.at(-1) ?? mark;
-  return {
-    box: faceBox.box(mark.font.family),
-    sizePt: (font.sz / 100) * (isShifted(mark) ? SHIFT_SIZE_RATIO : 1),
-  };
+function markOf({ runs, mark }: ResolvedSegment, { faceBox }: Pick<LineTools, 'faceBox'>): Mark {
+  const sz = (runs.at(-1) ?? mark).font.sz * (isShifted(mark) ? SHIFT_SIZE_RATIO : 1);
+  return { box: faceBox.box(mark.font.family), font: { ...mark.font, sz }, sizePt: sz / 100 };
 }
 
 /** A line from its own top, and what the lines around it need to know of it. */
@@ -228,15 +231,15 @@ function paragraphLines(
         (chars) => advanceOf(chars, stance, tools),
       );
 
+      const mark = closes ? markOf(segment, tools) : null;
       const sizes: readonly Sized[] = [
         ...new Set(row.chars.map(({ style }) => style)),
-        ...(closes ? [markOf(segment, tools)] : []),
+        ...(mark === null ? [] : [mark]),
       ];
       // A stacked line's natural height is its widest cell, where any other's is 1.2 of its size.
-      const columnCellPt = stance === 'stacked' ? Math.max(...sizes.map(cellOf)) : 0;
       const emPt =
         stance === 'stacked'
-          ? columnCellPt / NATURAL_LINE_FACTOR
+          ? Math.max(...sizes.map(cellOf)) / NATURAL_LINE_FACTOR
           : Math.max(...sizes.map(({ sizePt }) => sizePt));
       const split = stance === 'level' ? sharedSplit(sizes) : CENTRED_SPLIT;
       const heightPt = autofitAdvance(emPt, frame.lnSpcReduction, paragraph.lineSpacing);
@@ -251,7 +254,7 @@ function paragraphLines(
           leftPt: startPt + set.offsetPt,
           widthPt: set.widthPt,
           pieces: piecesOf(set, stance, dropPt, tools),
-          highlights: highlightsOf(set, stance, { sizes, closes, columnPt: columnCellPt }),
+          highlights: highlightsOf(set, stance, mark, tools),
           rules: rulesOf(set, stance, tools),
         },
         emPt,

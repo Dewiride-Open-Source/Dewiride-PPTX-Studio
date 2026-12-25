@@ -34,6 +34,7 @@ import {
   type Baseline,
   type BodyModel,
   type Face,
+  type FaceRule,
   type Glyph,
   type LastLine,
   type Outer,
@@ -75,6 +76,8 @@ const DRAWN = UNIT * 1.1;
 const REPORTED = 0.01;
 /** The same where a rise or a cell was rounded before it was added. */
 const SUMMED = UNIT * 1.7;
+/** How far apart two boxes that touch may be drawn, each end rounded on its own. */
+const TOUCHING = UNIT * 2.5;
 /** How far the sum of a line's advances may drift, each of them rounded to a whole unit. */
 const DRIFT = 0.003;
 
@@ -231,7 +234,7 @@ function paintedOn(probe: BodyProbe, emf: string): readonly Painted[] {
     };
     return [{ color: mark.color, along: spanOf(0), across: spanOf(1) }];
   });
-  return joined(boxes, SUMMED);
+  return joined(boxes, TOUCHING);
 }
 
 const bodies = (
@@ -255,14 +258,24 @@ const bodies = (
 const ownRules = new Map(
   slidesOf('rules', OWN_RULES.length).map((slide, i): [string, NonNullable<Face['rules']>] => {
     const probe = OWN_RULES[i] as BodyProbe;
-    const [run] = drawnOn(probe, slide.emf);
-    const [strike, underline] = paintedOn(probe, slide.emf).map(({ across: [top, bottom] }) => ({
-      offset: (top - (run?.[2] ?? NaN)) / RULED_SIZE,
-      thickness: (bottom - top) / RULED_SIZE,
-    }));
-    if (strike === undefined || underline === undefined)
+    const [glyph] = drawnOn(probe, slide.emf);
+    const [under, through] = paintedOn(probe, slide.emf);
+    if (glyph === undefined || under === undefined || through === undefined)
       throw new Error(`${probe.id} has no rules`);
-    return [RULED_FACES[i] as string, { underline, strike }];
+    // Stacked, a glyph is underlined down its left side and struck across, below its baseline.
+    const [, baseline, side] = glyph;
+    const ruleOf = (from: number, to: number): FaceRule => ({
+      offset: from / RULED_SIZE,
+      thickness: (to - from) / RULED_SIZE,
+    });
+    const [top, bottom] = through.along as readonly [number, number];
+    return [
+      RULED_FACES[i] as string,
+      {
+        underline: ruleOf(side - under.across[1], side - under.across[0]),
+        strike: ruleOf(top - baseline, bottom - baseline),
+      },
+    ];
   }),
 );
 const faces: Readonly<Record<string, Face>> = Object.fromEntries(
@@ -429,7 +442,7 @@ const coincide = (seen: readonly Painted[], said: readonly Painted[]): boolean =
 
 const predicted = (probe: BodyProbe, model: BodyModel): ReturnType<typeof bodyOf> => {
   const body = bodyOf(probe, model, faces);
-  return { ...body, painted: joined(body.painted, SUMMED) };
+  return { ...body, painted: joined(body.painted, TOUCHING) };
 };
 for (const [question, rivals] of Object.entries(BODY_RIVALS) as [
   BodyQuestion,

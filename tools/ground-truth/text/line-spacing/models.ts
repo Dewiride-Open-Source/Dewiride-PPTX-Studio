@@ -337,6 +337,20 @@ export interface BodyModel {
   readonly capsRuledAt: 'asked' | 'drawn';
   /** Where a rule stops: at the line's last character, each run's, or each word's. */
   readonly ruledTo: 'the line' | 'the run' | 'the word';
+  /** Whose rule has one place: every underlined neighbour's, or that of those alike. */
+  readonly ruledTogether: 'every neighbour' | 'those alike';
+  /** What an underline stays within: its run's own natural line, all of its line's, or nothing. */
+  readonly ruledWithin: "its run's own line" | 'the line' | 'nothing';
+
+  /** Whose underline a stacked column's neighbours have, the leftmost glyph's being the deepest. */
+  readonly columnUnderline: "the deepest's" | "the first's" | "the widest's" | 'by width';
+  /** Whether a superscript has a say there beside level text. */
+  readonly columnShifted: boolean;
+  /** What an underline of stacked glyphs is measured from. */
+  readonly columnRuledFrom: 'the glyph' | 'the middle' | 'the cell';
+  /** Whether a strike crosses each stacked glyph, at the size it is drawn or asked for. */
+  readonly columnStruck: 'across, as drawn' | 'across, as asked' | 'down the column';
+  readonly columnSpacesStruck: boolean;
 
   /** What a highlight covers from top to bottom. */
   readonly litBy:
@@ -349,6 +363,13 @@ export interface BodyModel {
   readonly markerLit: boolean;
   /** Which closing spaces are lit: those a line wraps at, those that end a paragraph or a row. */
   readonly spacesLit: 'wrapped' | 'every one' | 'none';
+  /** How wide the highlight of a stacked column is. */
+  readonly columnLitBy:
+    | 'its cells about their glyphs'
+    | 'its widest cell'
+    | "each run's own cell"
+    | "its widest cell and half its widths' spread"
+    | 'its cells about the glyphs lit';
 }
 
 export const BODY_MODEL: BodyModel = {
@@ -404,10 +425,18 @@ export const BODY_MODEL: BodyModel = {
   closingRunWeighed: false,
   capsRuledAt: 'asked',
   ruledTo: 'the line',
+  ruledTogether: 'every neighbour',
+  ruledWithin: "its run's own line",
+  columnUnderline: "the deepest's",
+  columnShifted: true,
+  columnRuledFrom: 'the glyph',
+  columnStruck: 'across, as drawn',
+  columnSpacesStruck: false,
   litBy: 'every box on the line',
   markLit: true,
   markerLit: false,
   spacesLit: 'wrapped',
+  columnLitBy: 'its cells about their glyphs',
 };
 
 /** Each question's rivals: what each reads otherwise than `BODY_MODEL`. */
@@ -531,9 +560,12 @@ export const BODY_RIVALS: Readonly<
     'closing spaces never weighed': { closingWeighed: 'never' },
     'a run of closing spaces weighed too': { closingRunWeighed: true },
     'small capitals at the size drawn': { capsRuledAt: 'drawn' },
+    'the mean of those alike in colour and kind': { ruledTogether: 'those alike' },
     'the mean in a turned line too': { turnedUnderlines: 'by width' },
     "the first run's in a turned line": { turnedUnderlines: "the first's" },
     "the widest run's in a turned line": { turnedUnderlines: "the widest's" },
+    'wherever its face puts it': { ruledWithin: 'nothing' },
+    'kept in the whole line, once shared': { ruledWithin: 'the line' },
   },
   lit: {
     "the line's own height": { litBy: "the line's own height" },
@@ -544,6 +576,35 @@ export const BODY_RIVALS: Readonly<
     },
     'every box but the mark': { markLit: false },
     'every box and the marker': { markerLit: true },
+    'every closing space': { spacesLit: 'every one' },
+    'no closing space': { spacesLit: 'none' },
+  },
+  columnRuled: {
+    "the first run's": { columnUnderline: "the first's" },
+    "the widest run's": { columnUnderline: "the widest's" },
+    'the mean of the runs': { columnUnderline: 'by width' },
+    "each colour's and kind's own": { ruledTogether: 'those alike' },
+    'one rule a run': { underlines: 'one each' },
+    'superscripts aside beside level text': { columnShifted: false },
+    'subscripts sharing too': { subscriptsShare: true },
+    'small capitals at the size drawn': { capsRuledAt: 'drawn' },
+    'wherever its face puts it': { ruledWithin: 'nothing' },
+    'kept in the whole column, once shared': { ruledWithin: 'the line' },
+    'measured from the middle of the column': { columnRuledFrom: 'the middle' },
+    'measured from its cell': { columnRuledFrom: 'the cell' },
+    'one rule a word': { ruledTo: 'the word' },
+    'struck down the column': { columnStruck: 'down the column' },
+    'struck at the size asked for': { columnStruck: 'across, as asked' },
+    'spaces struck too': { columnSpacesStruck: true },
+  },
+  columnLit: {
+    'its widest cell': { columnLitBy: 'its widest cell' },
+    "each run's own cell": { columnLitBy: "each run's own cell" },
+    "its widest cell and half its widths' spread": {
+      columnLitBy: "its widest cell and half its widths' spread",
+    },
+    'its cells about the glyphs lit': { columnLitBy: 'its cells about the glyphs lit' },
+    'its cells about their glyphs, the mark aside': { markLit: false },
     'every closing space': { spacesLit: 'every one' },
     'no closing space': { spacesLit: 'none' },
   },
@@ -577,10 +638,11 @@ export interface Painted {
   readonly across: readonly [number, number];
 }
 
-/** Boxes in the order they are read, those of one colour that touch on a line joined. */
+/** Boxes in the order they are read, those of one colour that touch or overlap on a line joined. */
 export function joined(boxes: readonly Painted[], within: number): readonly Painted[] {
-  const near = (a: number | null, b: number | null): boolean =>
-    a === null || b === null || Math.abs(a - b) <= within;
+  const near = (a: number, b: number): boolean => Math.abs(a - b) <= within;
+  const follows = (end: number | null, start: number | null): boolean =>
+    end === null || start === null || start <= end + within;
   const out: Painted[] = [];
   const sorted = [...boxes].sort((a, b) =>
     near(a.across[0], b.across[0])
@@ -591,7 +653,7 @@ export function joined(boxes: readonly Painted[], within: number): readonly Pain
     const last = out.at(-1);
     if (
       last?.color === box.color &&
-      near(last.along[1], box.along[0]) &&
+      follows(last.along[1], box.along[0]) &&
       near(last.across[0], box.across[0]) &&
       near(last.across[1], box.across[1])
     ) {
@@ -613,9 +675,13 @@ const ARIAL: Readonly<Record<string, number>> = {
   C: 1479,
   D: 1479,
   E: 1366,
+  W: 1933,
+  i: 455,
+  '@': 2079,
   '-': 682,
   '•': 717,
 };
+const SNAP: Readonly<Record<string, number>> = { a: 1292, b: 1284 };
 const TAHOMA: Readonly<Record<string, number>> = {
   ' ': 640,
   a: 1075,
@@ -633,7 +699,7 @@ function advanceIn(face: string, char: string): number | null {
   if (isCombining(char)) return 0;
   if (face === 'Courier New') return 1229 / 2048;
   if (face === 'MS Gothic') return isUpright(char) ? 1 : 0.5;
-  const units = { Arial: ARIAL, Tahoma: TAHOMA }[face]?.[char];
+  const units = { Arial: ARIAL, 'Snap ITC': SNAP, Tahoma: TAHOMA }[face]?.[char];
   return units === undefined ? null : units / 2048;
 }
 
@@ -767,6 +833,10 @@ const sinkOf = (setting: Setting, { face, size }: Part): number => {
   const { ascent, descent } = faceBox(setting, face);
   return setting.turned && isCentred(setting) ? ((ascent - descent) / 2) * size : 0;
 };
+
+/** How wide a character is drawn, which a stacked one's cell is not. */
+const glyphWidth = ({ face, char, size }: Part & { readonly char: string }): number =>
+  (advanceIn(face, char) ?? 0) * size;
 
 const SOFT_HYPHEN = String.fromCharCode(0xad);
 
@@ -1149,7 +1219,7 @@ function glyphsOf(setting: Setting, line: SetLine): readonly Glyph[] {
     let across = baseOf(setting, line, asked) - rise;
     if (stacked) {
       along = (start ?? 0) + (advance ?? 0) - faceBox(setting, run.face).descent * size;
-      across = drop + ((advanceIn(run.face, char) ?? 0) * size) / 2 - rise;
+      across = drop + glyphWidth(one) / 2 - rise;
     } else if (upright && model.uprightRise === 'along') {
       along = (start ?? 0) - rise;
       across += rise;
@@ -1181,7 +1251,7 @@ function stretchesOf({ chars }: Line): readonly Stretch[] {
 }
 
 function litOn(setting: Setting, line: SetLine, height: number): readonly Painted[] {
-  const { model, turned } = setting;
+  const { model, turned, stacked } = setting;
   const { chars, seen, starts, marker, closing, drop, descent } = line;
   /** How far a face's box reaches above the baseline and below, its line at single spacing. */
   const reachOf = (part: Part): readonly [above: number, below: number] => {
@@ -1197,7 +1267,36 @@ function litOn(setting: Setting, line: SetLine, height: number): readonly Painte
   ];
   const tall = largestOf(parts.map((part) => boxOf(setting, part)));
   const tallest = parts.find((part) => boxOf(setting, part) === tall) as Part;
+  const lights = { wrapped: !closing, 'every one': true, none: false }[model.spacesLit];
+  const end = lights ? chars.length : seen;
+  /** The width of a column's highlight, which lies about its middle. */
+  const columnBand = (one: Char): number => {
+    const marks = model.markLit ? markPart(line, 'the run before it, by its own shift') : [];
+    const cells = [
+      ...(model.columnLitBy === 'its cells about the glyphs lit'
+        ? chars.slice(0, end).filter(({ run }) => run.lit !== undefined)
+        : chars),
+      ...marks.map((mark) => ({ ...mark, char: ' ' })),
+    ].map((part) => ({ cell: CELL * boxOf(setting, part), width: glyphWidth(part) }));
+    const most = (of: (part: (typeof cells)[number]) => number): number => largestOf(cells.map(of));
+    const widest = most(({ cell }) => cell);
+    const spread = most(({ width }) => width) + most(({ width }) => -width);
+    switch (model.columnLitBy) {
+      case 'its cells about their glyphs':
+      case 'its cells about the glyphs lit':
+        return (
+          most(({ cell, width }) => cell + width) / 2 + most(({ cell, width }) => cell - width) / 2
+        );
+      case 'its widest cell':
+        return widest;
+      case "each run's own cell":
+        return CELL * boxOf(setting, one);
+      case "its widest cell and half its widths' spread":
+        return widest + spread / 2;
+    }
+  };
   const bandOf = (one: Char): readonly [number, number] => {
+    if (stacked) return [drop - columnBand(one) / 2, drop + columnBand(one) / 2];
     const base = baseOf(setting, line, one);
     const { ascent, descent: below } = faceBox(setting, one.face);
     switch (model.litBy) {
@@ -1216,8 +1315,6 @@ function litOn(setting: Setting, line: SetLine, height: number): readonly Painte
         return [drop + descent - tall, drop + descent];
     }
   };
-  const lights = { wrapped: !closing, 'every one': true, none: false }[model.spacesLit];
-  const end = lights ? chars.length : seen;
   return stretchesOf(line).flatMap(({ run, first, from, to }): Painted[] =>
     run.lit === undefined || from >= end
       ? []
@@ -1243,9 +1340,26 @@ function ownRules(
   line: SetLine,
   kind: 'underline' | 'strike',
 ): readonly OwnRule[] {
-  const { model } = setting;
-  const { seen, starts, justified } = line;
+  const { model, stacked } = setting;
+  const { chars, seen, starts, justified, drop } = line;
   const closing = { 'unless stretched': !justified, always: true, never: false };
+  /** The side of a column's glyphs that takes a baseline's place, of those a run covers. */
+  const sideOf = (from: number, to: number): number => {
+    const own = chars.slice(from, Math.min(to, seen));
+    const reach = {
+      'the glyph': largestOf(own.map(glyphWidth)) / 2,
+      'the middle': 0,
+      'the cell': largestOf(own.map((one) => CELL * boxOf(setting, one))) / 2,
+    };
+    return drop + reach[model.columnRuledFrom];
+  };
+  /** The bottom of a run's own natural line, which its glyphs are centred in unless it is level. */
+  const bottomOf = (part: Part): number =>
+    stacked
+      ? drop + (CELL * boxOf(setting, part)) / 2
+      : isCentred(setting)
+        ? drop + (NATURAL * part.size) / 2
+        : drop + NATURAL * part.size * shareOf(setting, part.face);
   return stretchesOf(line).flatMap((stretch): OwnRule[] => {
     const { run, first, from, to } = stretch;
     const rule = setting.faces[run.face]?.rules?.[kind];
@@ -1255,32 +1369,52 @@ function ownRules(
     const drawn = isShifted(run) || model.capsRuledAt === 'drawn';
     const size = drawn ? first.size : run.size;
     const end = closing[model.closingWeighed] ? to : Math.max(from, Math.min(to, seen));
+    const base = stacked ? sideOf(from, to) : baseOf(setting, line, first);
+    const thickness = rule.thickness * size;
+    const room =
+      kind === 'underline' && model.ruledWithin === "its run's own line"
+        ? bottomOf({ face: run.face, size }) - base - thickness
+        : Infinity;
     return [
       {
         ...stretch,
-        base: baseOf(setting, line, first) - riseOf(first),
+        base: base - riseOf(first),
         width: (starts[end] ?? 0) - (starts[from] ?? 0),
-        rule: { offset: rule.offset * size, thickness: rule.thickness * size },
+        rule: { offset: Math.min(rule.offset * size, room), thickness },
       },
     ];
   });
 }
 
-/** Neighbours underlined alike, which share one rule; a subscript keeps its own. */
+/** A list cut wherever two neighbours are told apart. */
+function cutWhere<T>(items: readonly T[], apart: (one: T, next: T) => boolean): readonly T[][] {
+  const out: T[][] = [];
+  for (const item of items) {
+    const open = out.at(-1);
+    if (open === undefined || apart(open.at(-1) as T, item)) out.push([item]);
+    else open.push(item);
+  }
+  return out;
+}
+
+/** Whether two neighbours are ruled in one colour and one kind. */
+const isAlike = ({ run: a }: OwnRule, { run: b }: OwnRule): boolean =>
+  a.underline === b.underline && a.color === b.color;
+
+/** Underlined neighbours, whose rules have one place; a subscript's has its own. */
 function groupsOf(rules: readonly OwnRule[], model: BodyModel): readonly (readonly OwnRule[])[] {
   const lowered = ({ run }: OwnRule): boolean => !model.subscriptsShare && (run.shift ?? 0) < 0;
   const out: OwnRule[][] = [];
   for (const one of rules) {
     const open = out.at(-1);
     const beside = open?.at(-1);
-    const alike =
+    const together =
       open !== undefined &&
       beside?.to === one.from &&
-      beside.run.underline === one.run.underline &&
-      beside.run.color === one.run.color &&
+      (model.ruledTogether === 'every neighbour' || isAlike(beside, one)) &&
       !lowered(beside) &&
       !lowered(one);
-    if (alike) open.push(one);
+    if (together) open.push(one);
     else out.push([one]);
   }
   return out;
@@ -1288,11 +1422,12 @@ function groupsOf(rules: readonly OwnRule[], model: BodyModel): readonly (readon
 
 /** The one rule a group of neighbours has. */
 function sharedRule(
-  { model, turned }: Setting,
+  { model, turned, stacked }: Setting,
   group: readonly OwnRule[],
 ): Pick<OwnRule, 'base' | 'rule'> {
   const level = group.filter(({ run }) => !isShifted(run));
-  const counted = level.length === 0 || model.shiftedUnderlines ? group : level;
+  const shiftedCount = stacked ? model.columnShifted : model.shiftedUnderlines;
+  const counted = level.length === 0 || shiftedCount ? group : level;
   const most = (by: (one: OwnRule) => number): OwnRule =>
     counted.reduce((a, b) => (by(b) > by(a) ? b : a));
   const mean = (weight: (one: OwnRule) => number): Pick<OwnRule, 'base' | 'rule'> => {
@@ -1317,13 +1452,38 @@ function sharedRule(
     evenly: () => mean(() => 1),
     'one each': () => counted[0] as OwnRule,
   };
+  if (stacked) return choices[model.columnUnderline]();
   if (turned) return choices[model.turnedUnderlines]();
   return level.length === 0 ? choices["the deepest's"]() : choices[model.underlines]();
 }
 
-function ruledOn(setting: Setting, line: SetLine): readonly Painted[] {
+/** The bar across each glyph of a stacked column, at its own baseline. */
+function crossedOn(setting: Setting, line: SetLine): readonly Painted[] {
   const { model } = setting;
-  const { chars, seen, starts } = line;
+  const { chars, seen, starts, drop } = line;
+  return chars.slice(0, seen).flatMap((one, i): Painted[] => {
+    const { run, size, face, advance } = one;
+    const strike = setting.faces[face]?.rules?.strike;
+    if (run.struck === undefined || strike === undefined) return [];
+    if (isSpace(one) && !model.columnSpacesStruck) return [];
+    const at = (starts[i] ?? 0) + (advance ?? 0) - faceBox(setting, face).descent * size;
+    const ruledAt = model.columnStruck === 'across, as asked' && !isShifted(run) ? run.size : size;
+    const top = at + strike.offset * ruledAt;
+    const middle = drop - riseOf(one);
+    const half = glyphWidth(one) / 2;
+    return [
+      {
+        color: run.color ?? '000000',
+        along: [top, top + strike.thickness * ruledAt],
+        across: [middle - half, middle + half],
+      },
+    ];
+  });
+}
+
+function ruledOn(setting: Setting, line: SetLine): readonly Painted[] {
+  const { model, stacked } = setting;
+  const { chars, seen, starts, drop, descent } = line;
   /** The parts of `[from, to)` a rule covers: none of the spaces the line closes with. */
   const covered = (from: number, to: number): readonly (readonly [number, number])[] => {
     const end = Math.min(to, seen);
@@ -1364,16 +1524,23 @@ function ruledOn(setting: Setting, line: SetLine): readonly Painted[] {
       })),
     );
   const underlines = ownRules(setting, line, 'underline');
+  const groups =
+    model.underlines === 'one each' ? underlines.map((one) => [one]) : groupsOf(underlines, model);
   return [
-    ...(model.underlines === 'one each'
-      ? underlines.map((one) => [one])
-      : groupsOf(underlines, model)
-    )
-      .map((group) => ({ group, first: group[0] as OwnRule, to: (group.at(-1) as OwnRule).to }))
-      .flatMap(({ group, first, to }) =>
-        painted({ ...first, to }, first.run.underline, sharedRule(setting, group)),
-      ),
-    ...ownRules(setting, line, 'strike').flatMap((one) => painted(one, 'sng', one)),
+    ...groups.flatMap((group) => {
+      const shared = sharedRule(setting, group);
+      const { base, rule } = shared;
+      const room =
+        model.ruledWithin === 'the line' ? drop + descent - base - rule.thickness : Infinity;
+      const place = { base, rule: { ...rule, offset: Math.min(rule.offset, room) } };
+      return cutWhere(group, (one, next) => !isAlike(one, next)).flatMap((alike) => {
+        const [first, last] = [alike[0], alike.at(-1)] as [OwnRule, OwnRule];
+        return painted({ ...first, to: last.to }, first.run.underline, place);
+      });
+    }),
+    ...(stacked && model.columnStruck !== 'down the column'
+      ? crossedOn(setting, line)
+      : ownRules(setting, line, 'strike').flatMap((one) => painted(one, 'sng', one))),
   ];
 }
 

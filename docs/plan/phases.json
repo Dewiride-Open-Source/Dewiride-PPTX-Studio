@@ -278,7 +278,7 @@
         {
           "id": "4.4",
           "title": "Table render and cell editing",
-          "note": "From 4.3 (ADR 0064): the corpus is at 16.0 of its 16 MiB cap, so 4.4's rendering fixtures need a decision on the cap; and a vertical 4-pt double line covers its sixth pixel 0.375 where a horizontal one covers 0.5, which the rasteriser has to answer."
+          "note": "ADR 0067 is its first half: a row is as tall as the text in it, so the text engine now sets lines at any spacing in any face, and the corpus cap 4.3 ran into is answered by packing the fidelity grids. The tables themselves are still to come. Open from 4.3 (ADR 0064): a vertical 4-pt double line covers its sixth pixel 0.375 where a horizontal one covers 0.5, which the rasteriser has to answer."
         },
         {
           "id": "4.5",
@@ -422,7 +422,8 @@
       "subPhases": [
         {
           "id": "8.1",
-          "title": "SFNT reader"
+          "title": "SFNT reader",
+          "note": "From 4.4 (ADR 0067): PowerPoint draws a strikethrough at the font's own OS/2 numbers in 263 of 263 installed faces and an underline at its post numbers in 248. The renderers draw eight faces' measured rules and Arial's for the rest, so this reader should replace that table. The exceptions are measured there: MS Gothic and Malgun Gothic, MingLiU and Microsoft JhengHei, and the double rule of every East Asian face."
         },
         {
           "id": "8.2",
@@ -634,9 +635,9 @@
       "raisedIn": ["ADR 0029", "ADR 0032", "ADR 0033", "ADR 0034"]
     },
     {
-      "title": "vite is held at 8.2.2",
-      "detail": "With vite 8.3.1, vitest 5.0.2's own `vitest:mocks:interceptor` plugin warns that its `configureServer` hook will be ignored. The catalog holds vite at 8.2.2 until a vitest release is clean on 8.3; Dependabot proposes each newer vite, and #62 was declined on this ground.",
-      "raisedIn": ["ADR 0060"]
+      "title": "Every character is drawn in its run's `a:latin` typeface",
+      "detail": "3.5 measured which of `a:latin`, `a:ea`, `a:cs` and `a:sym` each character takes, and `splitScriptRuns` in `packages/text` says so, but neither renderer calls it. East Asian, complex-script and symbol text is measured and drawn in the Latin typeface, and falls back to whatever the browser has for it.",
+      "raisedIn": ["ADR 0031", "ADR 0067"]
     }
   ]
 }

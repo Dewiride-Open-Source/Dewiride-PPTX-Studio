@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import fixture from '../../../../corpus/ground-truth/text-rendering.json' with { type: 'json' };
 import spacing from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 import { TextError } from '../errors.js';
-import type { BaselineSplit } from '../lines/baseline.js';
+import { wordArtCell } from '../frames/frame.js';
+import { CENTRED_SPLIT, naturalDescent, type BaselineSplit } from '../lines/baseline.js';
 
 import {
   APPROXIMATE_FACE_RULES,
   MEASURED_FACE_RULES,
+  columnHighlightReach,
   faceRules,
   hasFaceRules,
   highlightReach,
@@ -111,10 +113,19 @@ describe('faceRules', () => {
   });
 });
 
+const ARIAL_BOX: BaselineSplit = { ascent: 0.9053, descent: 0.2119 };
+
 /** The rules under one run of Arial, with no neighbour to share them. */
 const alone = (kind: Underline | undefined, sizePt: number): readonly DrawnRule[] =>
   underlineRules(kind, [
-    { rules: faceRules('Arial'), sizePt, risePt: 0, widthPt: 10, shifted: false },
+    {
+      rules: faceRules('Arial'),
+      sizePt,
+      risePt: 0,
+      belowPt: naturalDescent(sizePt, ARIAL_BOX),
+      widthPt: 10,
+      shifted: false,
+    },
   ]);
 
 describe('underlineRules', () => {
@@ -124,7 +135,14 @@ describe('underlineRules', () => {
   });
 
   it('draws nothing under nothing', () => {
-    const run = { rules: faceRules('Arial'), sizePt: 40, risePt: 0, widthPt: 0, shifted: false };
+    const run: RuledRun = {
+      rules: faceRules('Arial'),
+      sizePt: 40,
+      risePt: 0,
+      belowPt: 9,
+      widthPt: 0,
+      shifted: false,
+    };
     expect(underlineRules('sng', [])).toEqual([]);
     expect(underlineRules('sng', [], true)).toEqual([]);
     expect(underlineRules('sng', [run])).toEqual([]);
@@ -319,10 +337,13 @@ describe('a rule that neighbours share', () => {
       const { face, asked, drawnAt, shift, from } = run;
       if (face.rules === undefined) throw new Error(`no rules for ${face.face}`);
       const to = runs[index + 1]?.from ?? body.painted[0]?.[2] ?? 0;
+      const sizePt = shift === 0 ? asked : drawnAt;
+      const sunkPt = turned ? sinkOf(run) : 0;
       return {
         rules: face.rules,
-        sizePt: shift === 0 ? asked : drawnAt,
-        risePt: shift * asked - (turned ? sinkOf(run) : 0),
+        sizePt,
+        risePt: shift * asked - sunkPt,
+        belowPt: naturalDescent(sizePt, turned ? CENTRED_SPLIT : face) - sunkPt,
         widthPt: to - from,
         shifted: shift !== 0,
       };
@@ -345,6 +366,12 @@ describe('a rule that neighbours share', () => {
     'ruled-turned-faces',
     'ruled-turned-sup',
     'ruled-turned-sup-alone',
+    'ruled-kept',
+    'ruled-kept-heavy',
+    'ruled-kept-dbl',
+    'ruled-kept-sup',
+    'ruled-kept-beside',
+    'ruled-kept-turned',
   ])('lies where PowerPoint drew the one of %s', (id) => {
     const line = lineOf(id);
     const origin = originOf(line);
@@ -395,6 +422,35 @@ describe('highlightReach', () => {
 
   it('is nothing where the line holds nothing', () => {
     expect(highlightReach([])).toEqual({ abovePt: 0, belowPt: 0 });
+  });
+});
+
+describe('columnHighlightReach', () => {
+  /** Arial's advances, in font units. */
+  const UNITS = { W: 1933, i: 455, ' ': 569 };
+  const glyph = (
+    char: keyof typeof UNITS,
+    sizePt: number,
+  ): { cellPt: number; widthPt: number } => ({
+    cellPt: wordArtCell(sizePt, ARIAL_BOX),
+    widthPt: (UNITS[char] * sizePt) / 2048,
+  });
+
+  // The last glyph of each is the mark that closes the column, as wide as a space.
+  it.each([
+    ['column-lit-wide', [glyph('W', 40), glyph(' ', 40)]],
+    ['column-lit-narrow', [glyph('i', 40), glyph(' ', 40)]],
+    ['column-lit-widths', [glyph('i', 40), glyph('W', 40), glyph(' ', 40)]],
+    ['column-lit-sizes', [glyph('i', 40), glyph('W', 20), glyph(' ', 20)]],
+  ] as const)('is half the band PowerPoint filled behind %s, either side', (id, glyphs) => {
+    const [, , , top = 0, bottom = 0] = bodies.get(id)?.painted[0] ?? [];
+    const { abovePt, belowPt } = columnHighlightReach(glyphs);
+    expect(abovePt).toBe(belowPt);
+    expect(Math.abs(abovePt + belowPt - (bottom - top))).toBeLessThan(1.7 * UNIT_PT);
+  });
+
+  it('is nothing where the column holds nothing', () => {
+    expect(columnHighlightReach([])).toEqual({ abovePt: 0, belowPt: 0 });
   });
 });
 

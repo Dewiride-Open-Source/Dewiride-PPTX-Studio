@@ -86,6 +86,7 @@ date.
 | [0053](phase-3-text/0053-what-linux-and-macos-said.md)                            | What Linux and macOS said                                            |
 | [0054](phase-3-text/0054-a-hundred-slides-at-any-zoom.md)                         | A hundred slides, at any zoom                                        |
 | [0055](phase-3-text/0055-the-website-installs-what-it-documents.md)               | The website installs what it documents                               |
+| [0067](phase-3-text/0067-every-baseline-follows-from-the-face.md)                 | Every baseline follows from the face                                 |
 
 ## Phase 4 — tables and smartart
 
