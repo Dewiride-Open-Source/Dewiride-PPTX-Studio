@@ -1,17 +1,6 @@
-# What npm is actually serving, checked against the website that consumes it.
-#
-# This is a monitor, not a gate, and the distinction is the whole reason it is
-# its own workflow. It installs `@pptx-studio/*` from the public registry, so
-# its answer is a property of the world rather than of any commit: the same
-# commit can be green today and red tomorrow with nobody touching it.
-#
-# It used to be a job inside `ci.yml`, where the release gate reads the run's
-# conclusion. That deadlocked - the published packages were broken, so CI was
-# red, so the release that would fix them was refused. A monitor wired into a
-# gate socket can block the only thing that could ever repair it. ADR 0046.
-#
-# What the release gate requires instead is `candidate`, which proves the
-# tarballs this commit would publish, and depends on nothing already published.
+# What npm serves, checked daily against the website the last release was proved with. A monitor
+# and never a gate: its answer belongs to the registry, and a release is what repairs it.
+# ADR 0046, 0069.
 name: canary
 
 on:
@@ -32,20 +21,42 @@ jobs:
   published:
     name: the website, installed from npm
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      # main's site may need a version no release has published yet; the last release's cannot.
+      - name: Stand on the last release
+        run: |
+          tag=$(git describe --abbrev=0 --match '@pptx-studio/*')
+          git checkout --detach "refs/tags/$tag"
+          echo "The last release is $tag, at $(git rev-parse --short HEAD)." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
-      # `latest` rather than the website's own ranges. A `^0.1.0` cannot resolve
-      # to 0.2.0 - a caret below 1.0 is bounded by the minor - so a monitor that
-      # honoured the manifest would keep reporting on the version the next
-      # release replaces, and would need a hand-edit after every one.
+      # npm accepts a publish and serves it minutes later, so each version is asked for. ADR 0059.
+      - name: Wait until the registry serves every version that release published
+        run: |
+          deadline=$(( $(date +%s) + 900 ))
+          specs=$(node -p "const fs = require('fs'); fs.readdirSync('packages').map((dir) => JSON.parse(fs.readFileSync('packages/' + dir + '/package.json', 'utf8'))).filter((p) => !p.private).map((p) => p.name + '@' + p.version).join(' ')")
+          for spec in $specs; do
+            until served=$(npm view "$spec" version --json --prefer-online 2>/dev/null) && [ -n "$served" ]; do
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "::error::the registry does not serve $spec after 15 minutes"
+                exit 1
+              fi
+              echo "$spec: not served yet, asking again in 20 s"
+              sleep 20
+            done
+            echo "$spec -> $served"
+          done
+
+      # `latest` is what an install that names no version resolves, so it is what is monitored.
       - name: Point every @pptx-studio dependency at what npm is serving
         working-directory: website
         run: |
@@ -58,12 +69,23 @@ jobs:
             fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
           '
 
-      # `--no-package-lock` is the point rather than a shortcut: a committed
-      # lockfile would pin this to the day it was written and it would never be
-      # a canary again.
+      # No lockfile, which would pin the tree to a day; a version npm does not serve yet is retried.
       - name: Install from the registry
         working-directory: website
-        run: npm install --no-package-lock --no-fund --no-audit
+        run: |
+          deadline=$(( $(date +%s) + 300 ))
+          log="$RUNNER_TEMP/install.log"
+          until npm install --no-package-lock --no-audit --no-fund --prefer-online > "$log" 2>&1; do
+            cat "$log"
+            grep -Eq 'ETARGET|E404' "$log" || exit 1
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::a version npm names as latest is still not installable after 5 minutes"
+              exit 1
+            fi
+            echo "not served yet, asking again in 20 s"
+            sleep 20
+          done
+          cat "$log"
 
       # Real directories, not symlinks. If pnpm had linked these the whole job
       # would pass while proving nothing.

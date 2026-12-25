@@ -71,6 +71,10 @@ pnpm changeset
 Pick the packages, pick the bump, and write the entry for someone reading the changelog rather than
 for someone reading the diff. Changes confined to `tools/`, `docs/`, `website/` or CI do not need one.
 
+While a changeset waits for its release the `website` workflow builds nothing, because the site on
+`main` may need a version npm does not serve yet. The check named `the packages this commit would
+publish` is what proves the site against your change, in a browser as well.
+
 ## Releases
 
 A release is dispatched by hand and never by a push. From the repository's **Actions** tab, run the

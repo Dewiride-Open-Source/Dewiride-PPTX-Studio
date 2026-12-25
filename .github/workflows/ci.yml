@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 # Actions are pinned to commit SHAs, not tags. A tag is mutable; a compromised
 # upstream can move v4 and every workflow that references it runs new code.
@@ -117,103 +116,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-  # The one record a runner is allowed to make, and it is not a gate.
-  #
-  # `pnpm fidelity` and `pnpm gate3` gate the SHA-256 of our own rasters against
-  # a baseline recorded per platform, and a baseline has to be recorded on the
-  # platform it gates. This job is how a platform gets its first ones - it writes
-  # `expected.linux-x64.json` for each on the runner CI actually uses.
-  #
-  # It never runs on a push or a pull request, it uploads rather than commits,
-  # and `--bootstrap` is refused the moment a baseline for the platform exists -
-  # so this cannot become the thing that turns a red gate green. A person
-  # downloads the artifact, reads it, and commits it; that commit is the review.
-  #
-  # The manifest is uploaded too because `--record` also claims the new fixture
-  # in `corpus/ground-truth/manifest.json`, and `pnpm corpus` refuses a file
-  # under `corpus/` that no entry claims.
-  #
-  # Once a baseline is committed there is nothing left to record for it, so that
-  # record is skipped rather than attempted: `--bootstrap` would refuse it and a
-  # red run would claim something was wrong. The check is a step and not the
-  # job's `if`, because `hashFiles` is evaluated before the checkout.
-  record-linux-baselines:
-    name: record the linux baselines
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Which baselines does this platform still need?
-        id: baseline
-        run: |
-          needed=false
-          if [ -f corpus/ground-truth/render/fidelity/expected.linux-x64.json ]; then
-            echo 'fidelity=false' >> "$GITHUB_OUTPUT"
-            echo 'linux-x64 has a committed fidelity baseline; nothing to record.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo 'fidelity=true' >> "$GITHUB_OUTPUT"; needed=true
-          fi
-          if [ -f corpus/ground-truth/render/fidelity/zoom/expected.linux-x64.json ]; then
-            echo 'gate3=false' >> "$GITHUB_OUTPUT"
-            echo 'linux-x64 has a committed Gate 3 baseline; nothing to record.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo 'gate3=true' >> "$GITHUB_OUTPUT"; needed=true
-          fi
-          echo "needed=$needed" >> "$GITHUB_OUTPUT"
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.baseline.outputs.needed == 'true'
-        with:
-          run_install: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.baseline.outputs.needed == 'true'
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install
-        if: steps.baseline.outputs.needed == 'true'
-        run: pnpm install --frozen-lockfile
-
-      # The harness loads the packages as built ESM through an import map, so
-      # there has to be a `dist`.
-      - name: Build
-        if: steps.baseline.outputs.needed == 'true'
-        run: pnpm build
-
-      - name: Install Chromium
-        if: steps.baseline.outputs.needed == 'true'
-        run: pnpm exec playwright install --with-deps chromium
-
-      # Each refuses outright if its linux-x64 baseline is already committed, so
-      # the step above is a courtesy and these are the actual locks.
-      - name: Record the fidelity baseline
-        if: steps.baseline.outputs.fidelity == 'true'
-        run: pnpm fidelity --record --bootstrap
-
-      - name: Report
-        if: steps.baseline.outputs.fidelity == 'true'
-        run: cat fidelity/report.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Record the Gate 3 baseline
-        if: steps.baseline.outputs.gate3 == 'true'
-        run: pnpm gate3 --record --bootstrap
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.baseline.outputs.needed == 'true'
-        with:
-          name: baselines-linux-x64
-          path: |
-            corpus/ground-truth/render/fidelity/expected.linux-x64.json
-            corpus/ground-truth/render/fidelity/zoom/expected.linux-x64.json
-            corpus/ground-truth/manifest.json
-          if-no-files-found: error
-
   # The one job that resolves `@pptx-studio/*` through package boundaries.
   #
   # Everything else here reads the working tree: `check` resolves through the
@@ -229,7 +131,9 @@ jobs:
   candidate:
     name: the packages this commit would publish
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -251,6 +155,17 @@ jobs:
 
       - name: Pack the candidates, install them, and consume them
         run: node tools/release/candidate/candidate.ts "$RUNNER_TEMP/candidate"
+
+      - name: Install Chromium
+        working-directory: ${{ runner.temp }}/candidate/consumer
+        run: npx playwright install --with-deps chromium
+
+      # A build that succeeds proves nothing about a base path, a Worker chunk or a fetched deck.
+      - name: Walk the export in a browser, served the way Pages serves it
+        working-directory: ${{ runner.temp }}/candidate/consumer
+        run: |
+          grep -q "\"$BASE_PATH/_next/" out/index.html
+          npm run check-export
 
       # Every job runs on `.nvmrc`, which is newer than the packages ask of a
       # consumer. So the oldest Node they name runs the same install. ADR 0066.
@@ -378,60 +293,6 @@ jobs:
         if: always()
         with:
           name: font-agreement
-          path: ${{ runner.temp }}/real-faces
-          if-no-files-found: warn
-
-  # CoreText is measured by nobody, so this scores the DirectWrite reading the
-  # reader assumes there. Dispatch only and gating nothing until its first
-  # reading is on the record; expected red on `advance-quantum`. ADR 0052.
-  real-faces-macos:
-    name: the font reader against Chromium, on real faces, on macOS
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          run_install: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      - name: Build the CLI
-        run: pnpm turbo run build --filter=@pptx-studio/cli... --force
-
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Build the probe fonts
-        run: node tools/ground-truth/fonts/metrics/build-fonts.ts "$RUNNER_TEMP/probe-fonts"
-
-      # /System/Library/Fonts reaches Supplemental on its own; naming both
-      # would index every face there twice and skip it as a collection.
-      - name: Measure
-        run: >
-          node tools/ground-truth/fonts/real-faces/measure-in-browser.ts
-          "$RUNNER_TEMP/real-faces" --font-dir /System/Library/Fonts
-          --font-dir /Library/Fonts --font-dir "$RUNNER_TEMP/probe-fonts"
-
-      - name: Score
-        run: >
-          node tools/ground-truth/fonts/real-faces/analyse.ts
-          "$RUNNER_TEMP/real-faces" --summary "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: font-agreement-macos
           path: ${{ runner.temp }}/real-faces
           if-no-files-found: warn
 

@@ -1,0 +1,93 @@
+# The one record a runner makes: a platform's own baselines for `pnpm fidelity` and `pnpm gate3`.
+# It uploads and never commits, and `--bootstrap` refuses a platform that has one. ADR 0041, 0069.
+name: baselines
+
+on:
+  workflow_dispatch:
+
+env:
+  CI: 'true'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  record-linux-baselines:
+    name: record the linux baselines
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Which baselines does this platform still need?
+        id: baseline
+        run: |
+          needed=false
+          if [ -f corpus/ground-truth/render/fidelity/expected.linux-x64.json ]; then
+            echo 'fidelity=false' >> "$GITHUB_OUTPUT"
+            echo 'linux-x64 has a committed fidelity baseline; nothing to record.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'fidelity=true' >> "$GITHUB_OUTPUT"; needed=true
+          fi
+          if [ -f corpus/ground-truth/render/fidelity/zoom/expected.linux-x64.json ]; then
+            echo 'gate3=false' >> "$GITHUB_OUTPUT"
+            echo 'linux-x64 has a committed Gate 3 baseline; nothing to record.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'gate3=true' >> "$GITHUB_OUTPUT"; needed=true
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.baseline.outputs.needed == 'true'
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.baseline.outputs.needed == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        if: steps.baseline.outputs.needed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # The harness loads the packages as built ESM through an import map, so
+      # there has to be a `dist`.
+      - name: Build
+        if: steps.baseline.outputs.needed == 'true'
+        run: pnpm build
+
+      - name: Install Chromium
+        if: steps.baseline.outputs.needed == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Each refuses outright if its linux-x64 baseline is already committed, so
+      # the step above is a courtesy and these are the actual locks.
+      - name: Record the fidelity baseline
+        if: steps.baseline.outputs.fidelity == 'true'
+        run: pnpm fidelity --record --bootstrap
+
+      - name: Report
+        if: steps.baseline.outputs.fidelity == 'true'
+        run: cat fidelity/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record the Gate 3 baseline
+        if: steps.baseline.outputs.gate3 == 'true'
+        run: pnpm gate3 --record --bootstrap
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.baseline.outputs.needed == 'true'
+        with:
+          name: baselines-linux-x64
+          path: |
+            corpus/ground-truth/render/fidelity/expected.linux-x64.json
+            corpus/ground-truth/render/fidelity/zoom/expected.linux-x64.json
+            corpus/ground-truth/manifest.json
+          if-no-files-found: error

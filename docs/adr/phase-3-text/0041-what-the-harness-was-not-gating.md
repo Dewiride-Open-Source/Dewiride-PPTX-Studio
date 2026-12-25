@@ -90,6 +90,9 @@ So `--bootstrap` writes a platform its first baseline and nothing else:
 - the job is `workflow_dispatch` only, never on a push or a pull request, and it
   uploads rather than commits. The commit is the review.
 
+**Since [0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) that job is the whole of `baselines.yml`, so a dispatch runs nothing
+beside it.**
+
 Verified by running the runner's exact command here against a platform with its
 baseline removed: it wrote all 155 digests **byte-identical** to the recorded
 ones, and both refusals fire.

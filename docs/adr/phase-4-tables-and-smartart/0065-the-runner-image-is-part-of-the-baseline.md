@@ -76,7 +76,8 @@ The sheet reaches the page as a `data:` URL. Gate 3 lets a page make no request 
 and counts a `blob:` image as one.
 
 **3. The baselines are recorded again**, by 0041's procedure: the files removed, the branch
-dispatched, and the artifact committed.
+dispatched, and the artifact committed. **([0069](0069-no-run-is-red-by-design.md) moves that dispatch to
+`baselines.yml`.)**
 
 | record                   | entries | raster digests moved | SVG digests moved | environment          |
 | ------------------------ | ------- | -------------------- | ----------------- | -------------------- |

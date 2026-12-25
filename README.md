@@ -280,10 +280,12 @@ demo of each, running entirely in the tab on the sample decks or on a `.pptx` yo
 It sits **outside** `pnpm-workspace.yaml` on purpose and installs `@pptx-studio/*` from the public
 registry with npm. Nothing else in this repository does: everything here resolves through the pnpm
 link farm, so nothing else can tell whether a published tarball actually works. Three things build
-it: the release gate, against this commit's own tarballs; the daily canary, against `latest` with
-no lockfile; and `website.yml`, against the ranges committed here, after every release — so the
-site is what the last release proved and never ahead of it. The ranges are the caret of each
-workspace version, written by `pnpm version-packages` and refused by the gate when they are not.
+it: the release gate, against this commit's own tarballs, and it walks the result in a browser
+under the path Pages serves; the daily canary, on the last release's site, against `latest` with no
+lockfile; and `website.yml`, against the ranges committed here, after every release and on a change
+to the site while no changeset waits for one — so the site is what the last release proved and
+never ahead of it. The ranges are the caret of each workspace version, written by
+`pnpm version-packages` and refused by the gate when they are not.
 
 ```sh
 cd website

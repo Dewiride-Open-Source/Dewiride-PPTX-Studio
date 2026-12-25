@@ -25,6 +25,9 @@ linux baselines` ran `--record --bootstrap` and uploaded `baselines-linux-x64`, 
    Its `font-metrics-windows` artifact was scored with the job's own command (`analyse.ts …
 --fixture corpus/ground-truth/font-metrics.json`), and the manifest entry updated to the file.
 
+**[0069](0069-no-run-is-red-by-design.md) replaces steps 2 and 3:** the Linux record is the `baselines` workflow,
+dispatched on a branch that has no pull request yet, and `font-metrics.json` is measured here.
+
 ## What moved
 
 | record                        | entries | raster digests moved | SVG digests moved | other change    |

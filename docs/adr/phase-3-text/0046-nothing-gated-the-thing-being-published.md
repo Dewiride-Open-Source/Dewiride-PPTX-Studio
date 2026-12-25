@@ -93,6 +93,9 @@ anything. It installs `latest` rather than the example's own ranges, because a c
 bounded by the minor: `^0.1.0` can never resolve to 0.2.0, so a monitor honouring the manifest would
 report on the version each release replaces and need a hand-edit after every one.
 
+**Since [0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) the canary checks out the last release and waits for the registry to
+serve it. `latest` stays, as what an install that names no version resolves.**
+
 **The release gate names jobs** instead of reading the run's conclusion, which folds in every job in
 the file. A job absent from the list cannot block a publish. A job named in the list that did not run
 is a failure, not a pass — without that, a rename makes the gate pass vacuously, which is worse than

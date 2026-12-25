@@ -112,6 +112,8 @@ if it is wrong; the summary now says CoreText is "scored against the DirectWrite
 assumed to share" rather than calling the runner DirectWrite. Its first run is expected red on
 `advance-quantum` — CoreText positions subpixel — and the artifact carries the face-box table
 regardless, since `score()` runs every gate before `analyse.ts` throws.
+**[0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) removed this job: it cannot be green until the reader reads widths as CoreText
+does.**
 
 So that the table question cannot depend on which faces a runner ships, both real-faces jobs now
 index T13's probe fonts as a second `--font-dir`, written by `build-fonts.ts`: `split` separates

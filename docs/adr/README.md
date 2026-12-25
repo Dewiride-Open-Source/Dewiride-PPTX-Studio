@@ -104,3 +104,4 @@ date.
 | [0065](phase-4-tables-and-smartart/0065-the-runner-image-is-part-of-the-baseline.md)  | The runner image is part of the baseline  |
 | [0066](phase-4-tables-and-smartart/0066-node-26-and-a-clean-audit.md)                 | Node 26, and a clean audit                |
 | [0068](phase-4-tables-and-smartart/0068-chromium-161-obeys-the-harness-flag.md)       | Chromium 161 obeys the harness's flag     |
+| [0069](phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md)                   | No run is red by design                   |

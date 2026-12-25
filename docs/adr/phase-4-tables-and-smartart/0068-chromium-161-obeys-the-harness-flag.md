@@ -17,7 +17,8 @@ to fonts and none that breaks how this repository drives it.
 ## What moved
 
 The procedure is 0061's: each file removed and written fresh, Windows on this machine and Linux by
-the dispatch of `record the linux baselines`.
+the dispatch of `record the linux baselines`. **Since [0069](0069-no-run-is-red-by-design.md) that job is
+`baselines.yml`.**
 
 | record                        | entries | raster digests moved | SVG digests moved | other change    |
 | ----------------------------- | ------- | -------------------- | ----------------- | --------------- |
@@ -182,7 +183,7 @@ tests is six pieces and three units.
 - **Real faces (Linux, release-required):** green on 161, 2922 of 2922 widths inside the tolerance
   and the face box 93/93.
 - **Real faces (macOS, dispatch only, not required):** red, as on every dispatch since 2026-09-12.
-  It stays what 0053 left open.
+  It stays what 0053 left open. **[0069](0069-no-run-is-red-by-design.md) removed the job.**
 
 ## Verification
 

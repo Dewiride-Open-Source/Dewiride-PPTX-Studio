@@ -572,6 +572,7 @@ after it — `npm install` asked for `@pptx-studio/cli@0.3.1` at 20:48:08 and th
 published it at 20:47:30 and was not yet serving it — so it opened issue #29 as ADR 0053 designed,
 and the next run (34718207672) was green and closed it. Replication lag, not the release; a canary
 dispatched straight after a publish should expect one red run.
+**Since [0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) it waits for the registry instead.**
 
 Pull request #31 merged on CI run 34745569128 (main's run 34745831906 green on the merge). The
 first release dispatch refused itself — no completed CI run for the merge commit yet — which is the
