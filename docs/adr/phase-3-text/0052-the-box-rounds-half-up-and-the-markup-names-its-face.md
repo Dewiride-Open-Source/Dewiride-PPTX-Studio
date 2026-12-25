@@ -171,7 +171,10 @@ Ubuntu, dropped from `REQUIRED`, the macOS job running on push, `--force` droppe
    sizes; whether Chromium rounds one that is not is unmeasured, and the reader hands it back
    exact.
 3. **The Linux borrow under subpixel positioning.** Refuted on DirectWrite and never seen on the
-   whole-pixel CI runner; a Linux desktop with subpixel positioning on is neither.
+   whole-pixel CI runner; a Linux desktop with subpixel positioning on is neither. **Seen, in
+   [0068](../phase-4-tables-and-smartart/0068-chromium-161-obeys-the-harness-flag.md):** the
+   fidelity harness had subpixel positioning on until Chromium 160, and Arial's box at 1000 px was
+   904/213 with the borrow where it is 905/212 without. A display above 1x is still unmeasured.
 4. **The browser renderer's own exported SVG** still carries a bare family, deliberately, to keep
    the fidelity baseline still; a file saved from the studio and opened elsewhere has the problem
    the CLI no longer has.

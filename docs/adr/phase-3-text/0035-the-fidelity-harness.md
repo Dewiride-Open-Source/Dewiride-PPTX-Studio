@@ -228,7 +228,10 @@ compared to each other. The report names every substituted face for exactly this
    `--bootstrap` lock in [0041](0041-what-the-harness-was-not-gating.md) is what lets a runner write
    a platform its first baseline without becoming able to rewrite one.
 2. **The pinned Chromium flags are unverified where they matter.** They change nothing on win32-x64.
-   Whether they are sufficient on a Linux runner is exactly what question 1 would answer.
+   Whether they are sufficient on a Linux runner is exactly what question 1 would answer. **One is
+   measured, in [0068](../phase-4-tables-and-smartart/0068-chromium-161-obeys-the-harness-flag.md):**
+   until Chromium 160, `--disable-font-subpixel-positioning` turned subpixel positioning on there,
+   and a face's box was cut a pixel lower for it. The other four are still unverified.
 3. ~~**`a03-fills-02` scores 8199 bp and nothing in the plan explains it.**~~ **Answered, and
    neither way round.** Slide 2 is the image-fill probe slide and image fills were not drawn at
    all; [2.12](../phase-2-geometry-and-paint/0036-image-fills.md) took it to 9378 and
