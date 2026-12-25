@@ -502,17 +502,19 @@ async function pictureOf(markup: string): Promise<ImageData> {
   return context.getImageData(0, 0, width, height);
 }
 
-/** How many pixels of either picture have nothing like them within a pixel in the other. */
+/** Between what half a pixel's shift of a solid edge moves such an average by, 43, and a whole one's, 85. */
+const APART = 64;
+
+/** How many pixels two pictures differ in, each averaged with its neighbours: Linux draws a turned glyph on the half pixel. */
 function unlike({ data: a }: ImageData, { data: b }: ImageData): number {
-  const apart = (one: Uint8ClampedArray, i: number, two: Uint8ClampedArray, j: number): number =>
-    Math.max(...[0, 1, 2].map((c) => Math.abs((one[i + c] ?? 255) - (two[j + c] ?? 255))));
-  const steps = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => 4 * (dy * PICTURE.width + dx)));
+  const near = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => 4 * (dy * PICTURE.width + dx)));
   let count = 0;
   for (let i = 0; i < a.length; i += 4) {
     if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue;
-    const alone = (one: Uint8ClampedArray, two: Uint8ClampedArray): boolean =>
-      steps.every((step) => apart(one, i, two, i + step) > 96);
-    if (alone(a, b) || alone(b, a)) count += 1;
+    const apart = [i, i + 1, i + 2].map((at) =>
+      near.reduce((sum, step) => sum + (a[at + step] ?? 255) - (b[at + step] ?? 255), 0),
+    );
+    if (Math.max(...apart.map(Math.abs)) / near.length > APART) count += 1;
   }
   return count;
 }
