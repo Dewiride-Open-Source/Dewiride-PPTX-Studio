@@ -396,5 +396,5 @@ two apart because every one of them ran on Latin text.
 > - **4.** It is the face's own number after all. The 150/2048 above is the thickness of Arial's
 >   underline; its strikethrough's is 102/2048, 0.050 em.
 > - **11.** An empty box taller than any glyph on the line holds the baseline where the layout put it, to
->   0.016 of a pixel and with nothing measured. It was not within one pixel before: small text sat up to
+>   0.001 of a pixel and with nothing measured. It was not within one pixel before: small text sat up to
 >   3 px too low.

@@ -241,9 +241,8 @@ describe('mountTextLayer', () => {
       widthPt: 960,
       heightPt: 540,
     });
-    expect(layer.element(7)?.style.transform).toBe('');
-    expect(layer.element(8)?.style.transform).toBe('rotate(180deg)');
-    expect(layer.element(8)?.style.transform).not.toContain('scale');
+    expect(layer.element(7)?.style.transform).toBe('translate(120px, 120px)');
+    expect(layer.element(8)?.style.transform).toBe('translate(120px, 120px) rotate(180deg)');
   });
 
   it('holds the text as real nodes, which is the point of the layer', () => {
@@ -259,11 +258,9 @@ describe('mountTextLayer', () => {
     const block = laid([
       paragraph([run('x'), run('2', { baseline: 30000 }), run('y', { baseline: -25000 })]),
     ]);
-    const layer = mountTextLayer(host(), [entry(block)], { widthPt: 960, heightPt: 540 });
-    const spans = drawnIn(layer.element(7));
-    expect(Number.parseFloat(spans[1]?.style.top ?? '0')).toBeLessThan(0);
-    expect(Number.parseFloat(spans[2]?.style.top ?? '0')).toBeGreaterThan(0);
-    expect(spans[0]?.style.top).toBe('');
+    const { shape, corner } = unturned(block);
+    const drops = drawnIn(shape).map((el) => penOf(el, corner).y - block.lines[0]!.baselinePt);
+    expect(drops.map((drop) => Math.sign(Math.round(drop)))).toEqual([0, -1, 1]);
   });
 
   it("writes a run's colour, rather than inheriting one", () => {
@@ -482,18 +479,25 @@ describe('a line as a browser draws it', () => {
 /* -------------------------------------------------------------------------- */
 
 const PICTURE = { width: 600, height: 550 };
+/** Off every half pixel, where one place may be rounded to either side. */
+const CORNER = { leftPt: 60.13, topPt: 20.17 };
+/** Pixels to the point, which makes half a point a whole pixel. */
+const SCALE = 2;
+/** How far apart two levels of a pixel may be: a glyph is rounded to a quarter of one, an edge moves by a whole. */
+const APART = 192;
 const SVG_XMLNS = 'xmlns="http://www.w3.org/2000/svg"';
 
-/** What a browser paints for some markup that stands 60 pixels in and 20 down, on white. */
+/** What a browser paints for some markup, on white. */
 async function pictureOf(markup: string): Promise<ImageData> {
-  const { width, height } = PICTURE;
+  const width = PICTURE.width * SCALE;
+  const height = PICTURE.height * SCALE;
   const image = new Image();
   image.src = `data:image/svg+xml,${encodeURIComponent(
-    `<svg ${SVG_XMLNS} width="${String(width)}" height="${String(height)}">${markup}</svg>`,
+    `<svg ${SVG_XMLNS} width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(PICTURE.width)} ${String(PICTURE.height)}">${markup}</svg>`,
   )}`;
   await image.decode();
   const canvas = document.createElement('canvas');
-  Object.assign(canvas, PICTURE);
+  Object.assign(canvas, { width, height });
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (context === null) throw new Error('no 2d context');
   context.fillStyle = '#FFFFFF';
@@ -502,40 +506,23 @@ async function pictureOf(markup: string): Promise<ImageData> {
   return context.getImageData(0, 0, width, height);
 }
 
-/** Between what half a pixel's shift of a solid edge moves such an average by, 43, and a whole one's, 85. */
-const APART = 64;
+/** How many levels of two pictures are apart. */
+const unlike = (a: ImageData, b: ImageData): number =>
+  a.data.filter((level, i) => Math.abs(level - (b.data[i] ?? 0)) > APART).length;
 
-/** How many pixels two pictures differ in, each averaged with its neighbours: Linux draws a turned glyph on the half pixel. */
-function unlike({ data: a }: ImageData, { data: b }: ImageData): number {
-  const near = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => 4 * (dy * PICTURE.width + dx)));
-  let count = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue;
-    const apart = [i, i + 1, i + 2].map((at) =>
-      near.reduce((sum, step) => sum + (a[at + step] ?? 255) - (b[at + step] ?? 255), 0),
-    );
-    if (Math.max(...apart.map(Math.abs)) / near.length > APART) count += 1;
-  }
-  return count;
-}
-
-/** The unlike pixels of one block drawn by both renderers, and how many the SVG inks at all. */
+/** The unlike levels of one block drawn by both renderers, and how many pixels the SVG inks at all. */
 async function picturesOf(
   block: TextBlock,
   widthPt: number,
 ): Promise<[off: number, inked: number]> {
-  const layer = mountTextLayer(
-    host(),
-    [entry(block, { leftPt: 60, topPt: 20, widthPt, heightPt: 500 })],
-    {
-      widthPt: PICTURE.width,
-      heightPt: PICTURE.height,
-    },
-  );
+  const layer = mountTextLayer(host(), [entry(block, { ...CORNER, widthPt, heightPt: 500 })], {
+    widthPt: PICTURE.width,
+    heightPt: PICTURE.height,
+  });
   const xml = new XMLSerializer();
   const [group] = textNodes(block, {
-    x: 60 * EMU_PER_POINT,
-    y: 20 * EMU_PER_POINT,
+    x: CORNER.leftPt * EMU_PER_POINT,
+    y: CORNER.topPt * EMU_PER_POINT,
     cx: widthPt * EMU_PER_POINT,
     cy: 500 * EMU_PER_POINT,
   });
@@ -559,7 +546,7 @@ describe('one picture from either renderer', () => {
     for (const { id, xml, attrs, width } of bodies) {
       const [off, inked] = await picturesOf(blockOf(xml, attrs, width), width);
       expect(inked, id).toBeGreaterThan(100);
-      expect(off, id).toBeLessThan(5);
+      expect(off, id).toBe(0);
     }
   });
 
@@ -571,7 +558,7 @@ describe('one picture from either renderer', () => {
     const xml = `<a:p><a:r><a:rPr lang="en-US" sz="4800" u="${underline}"/><a:t>Alpha</a:t></a:r></a:p>`;
     const [off, inked] = await picturesOf(blockOf(xml), 200);
     expect(inked).toBeGreaterThan(100);
-    expect(off).toBeLessThan(5);
+    expect(off).toBe(0);
   });
 
   it('of a rule over glyphs that have colours of their own', async () => {
@@ -579,7 +566,7 @@ describe('one picture from either renderer', () => {
       '<a:p><a:r><a:rPr lang="en-US" sz="4800" strike="dblStrike"/><a:t>🟥🟥</a:t></a:r></a:p>';
     const [off, inked] = await picturesOf(blockOf(xml), 200);
     expect(inked).toBeGreaterThan(100);
-    expect(off).toBeLessThan(5);
+    expect(off).toBe(0);
   });
 });
 
@@ -694,7 +681,7 @@ describe('an eaVert frame, in the HTML layer', () => {
       const { width, height } = glyph.getBoundingClientRect();
       expect(height).toBeCloseTo(32, 0);
       expect(width).toBeGreaterThan(0);
-      expect(glyph.parentElement?.style.transform).toBe('rotate(-90deg)');
+      expect(glyph.parentElement?.style.transform).toContain('rotate(-90deg)');
     }
   });
 

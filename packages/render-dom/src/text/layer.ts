@@ -60,6 +60,20 @@ function px(value: number): string {
   return `${String(Math.round(value * 1000) / 1000)}px`;
 }
 
+/**
+ * Put an element's corner at a point by a transform alone, turned about its middle by default.
+ *
+ * A browser rounds the place `left` and `top` give a line of text, or anything transformed, to
+ * whole pixels, so neither says anything here. ADR 0067.
+ */
+function place(style: CSSStyleDeclaration, leftPt: number, topPt: number, turnDeg = 0): void {
+  style.position = 'absolute';
+  style.left = '0';
+  style.top = '0';
+  const turn = turnDeg === 0 ? '' : ` rotate(${String(turnDeg)}deg)`;
+  style.transform = `translate(${px(leftPt)}, ${px(topPt)})${turn}`;
+}
+
 /** Through `toCss`, because `Rgba` channels are 0..1 and not bytes. */
 function css(color: Rgba | null): string {
   return color === null ? 'inherit' : toCss(color);
@@ -80,9 +94,7 @@ function paintElement(
     element('svg', { 'aria-hidden': 'true', width: 1, height: 1 }, nodes),
   ) as SVGElement;
   const { style } = el;
-  style.position = 'absolute';
-  style.left = px(-line.leftPt);
-  style.top = px(-line.topPt);
+  place(style, -line.leftPt, -line.topPt);
   style.overflow = 'visible';
   style.pointerEvents = 'none';
   return el;
@@ -110,30 +122,30 @@ interface Baseline {
   readonly dropPt: number;
   /** From the baseline to the line's bottom, which a selection covers with the rest. */
   readonly belowPt: number;
+  /** Degrees the inlines are turned by, about the pen. */
+  readonly turnDeg?: number;
 }
 
 /**
- * Inline elements on one baseline, whatever faces they are in. Its transforms turn about the pen.
+ * Inline elements on one baseline, whatever faces they are in.
  *
- * An empty box holds the baseline down, taller than any glyph beside it. Those have `line-height: 0`,
- * so no face's own box, which a browser rounds to whole pixels, moves it. ADR 0067.
+ * An empty box holds the baseline down, a whole number of pixels and taller than any glyph beside it.
+ * Those have `line-height: 0`, so no face's own box, which a browser rounds, moves it. ADR 0067.
  */
 function baselineElement(
   document: Document,
   inlines: readonly HTMLElement[],
   pieces: readonly TextPiece[],
-  { leftPt, dropPt, belowPt }: Baseline,
+  { leftPt, dropPt, belowPt, turnDeg }: Baseline,
 ): HTMLElement {
-  const reachPt = Math.max(dropPt, ...pieces.map(({ font }) => font.sz / 100));
+  const reachPt = Math.ceil(Math.max(dropPt, ...pieces.map(({ font }) => font.sz / 100)));
   const strut = document.createElement('span');
   strut.style.display = 'inline-block';
   strut.style.height = px(reachPt + belowPt);
   strut.style.verticalAlign = px(-belowPt);
   const el = document.createElement('div');
   const { style } = el;
-  style.position = 'absolute';
-  style.left = px(leftPt);
-  style.top = px(dropPt - reachPt);
+  place(style, leftPt, dropPt - reachPt, turnDeg);
   style.transformOrigin = `0 ${px(reachPt)}`;
   el.append(strut, ...inlines);
   return el;
@@ -149,8 +161,8 @@ function flowElements(document: Document, pieces: readonly TextPiece[]): readonl
     const gap = px(piece.leftPt - penPt);
     if (gap !== '0px') style.marginLeft = gap;
     if (piece.risePt !== 0) {
-      style.position = 'relative';
-      style.top = px(-piece.risePt);
+      style.display = 'inline-block';
+      style.transform = `translateY(${px(-piece.risePt)})`;
     }
     penPt = piece.leftPt + piece.widthPt;
     return el;
@@ -161,10 +173,8 @@ function flowElements(document: Document, pieces: readonly TextPiece[]): readonl
 function uprightElement(document: Document, piece: TextPiece, glyph: UprightGlyph): HTMLElement {
   const inline = pieceElement(document, piece);
   inline.textContent = glyph.text;
-  const pen = { leftPt: glyph.alongPt, dropPt: glyph.acrossPt, belowPt: 0 };
-  const el = baselineElement(document, [inline], [piece], pen);
-  el.style.transform = 'rotate(-90deg)';
-  return el;
+  const pen = { leftPt: glyph.alongPt, dropPt: glyph.acrossPt, belowPt: 0, turnDeg: -90 };
+  return baselineElement(document, [inline], [piece], pen);
 }
 
 function lineElement(document: Document, line: TextLine): HTMLElement {
@@ -172,9 +182,7 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
   const belowPt = line.heightPt - dropPt;
   const el = document.createElement('div');
   const style = el.style;
-  style.position = 'absolute';
-  style.left = px(line.leftPt);
-  style.top = px(line.topPt);
+  place(style, line.leftPt, line.topPt);
   style.width = px(line.widthPt);
   style.height = px(line.heightPt);
   // Everything on a line is positioned, so it is painted in this order.
@@ -198,15 +206,9 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
 function blockElement(document: Document, entry: LayerBlock): HTMLElement {
   const el = document.createElement('div');
   const style = el.style;
-  style.position = 'absolute';
-  style.left = px(entry.leftPt);
-  style.top = px(entry.topPt);
+  place(style, entry.leftPt, entry.topPt, entry.block.turnDeg);
   style.width = px(entry.widthPt);
   style.height = px(entry.heightPt);
-  if (entry.block.turnDeg !== 0) {
-    style.transformOrigin = '50% 50%';
-    style.transform = `rotate(${String(entry.block.turnDeg)}deg)`;
-  }
   el.setAttribute('data-text', String(entry.cNvPrId));
   if (entry.name !== undefined && entry.name !== '') el.setAttribute('data-name', entry.name);
   for (const line of entry.block.lines) el.appendChild(lineElement(document, line));

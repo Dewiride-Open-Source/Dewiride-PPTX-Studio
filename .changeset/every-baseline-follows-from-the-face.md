@@ -50,5 +50,7 @@ What you will see in a rendered slide:
 - `RENDER_TEXT_UNSUPPORTED` is gone, because nothing throws it. So are `SHIFT_SIZE_RATIO`,
   `SMALL_CAPS_RATIO`, `alignOffset`, `capStretches`, `stretches`, `strutHeight` and `PieceRule`.
 
-`render-dom`: every baseline in the HTML layer is within 0.016 of a pixel of the layout's, where it had
-been up to 3 pixels low, and the page's own text styles no longer reach the layer.
+`render-dom`: every baseline in the HTML layer is within 0.001 of a pixel of the layout's, where it had
+been up to 3 pixels low, and text is painted there and not on the nearest whole pixel. Blocks and lines
+are placed by `transform`, not by `left` and `top`. The page's own text styles no longer reach the
+layer.

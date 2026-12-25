@@ -367,15 +367,23 @@ row's height comes from the first and a cell's anchor from the second.
 ADR 0034 said this layer's baselines were within one CSS pixel. I measured 1,920 mixtures of faces,
 sizes and spacings in Chromium, and they were not:
 
-| how a line is built                                                   | drift, CSS px    | over 1 px |
-| --------------------------------------------------------------------- | ---------------- | --------- |
-| as released: the page's 16-px font on the line itself                 | up to 3.06 low   | 611       |
-| `font-size: 0` on the line                                            | −1.35 to +0.36   | 91        |
-| **an empty box that holds the baseline, taller than any glyph on it** | −0.014 to +0.016 | 0         |
+| how a line is built                                                    | drift, CSS px    | over 1 px |
+| ---------------------------------------------------------------------- | ---------------- | --------- |
+| as released: the page's 16-px font on the line itself                  | up to 3.06 low   | 611       |
+| `font-size: 0` on the line                                             | −1.35 to +0.36   | 91        |
+| an empty box that holds the baseline, taller than any glyph on it      | −0.014 to +0.016 | 0         |
+| **the same box, reaching a whole number of pixels above the baseline** | ±0.001           | 0         |
 
 Chromium rounds a font's ascent to whole pixels before it lays a line out. The empty box is what the
 line is laid out by, and everything beside it has `line-height: 0`, so no font's rounding reaches the
 baseline, at any spacing and with a bullet of any size.
+
+That is where a browser lays text out, and not yet where it paints it. **Text that `left` and `top`
+place is painted on the nearest whole pixel, and so is anything transformed.** A glyph stood upright
+was both, and came out nearly a point aside. A `transform` is not rounded, so blocks, lines, glyphs and
+raised text are now all placed by one. I compared 166 pictures from the two renderers, at two pixels to
+the point: 57 of them differed when `left` and `top` did the placing, and none does now, on Windows or
+on Linux.
 
 The layer draws its rules and highlights from the SVG's own nodes, so the two cannot differ. It drops
 whatever text styles its page has. SVG has attributes for five of those, and the text's group states
@@ -398,9 +406,10 @@ bytes of header and one zlib stream. All 655 grids decode to the same values, 8,
 - **The browser's own pen.** A string can be right and still not be what is drawn. Chromium is asked
   where it puts each character of stretched, kerned, Thai and decomposed Hangul text, in the SVG and in
   the HTML layer, and that is held to the layout. Both renderers' pictures of lit and ruled text are
-  compared pixel by pixel, level, turned and stacked.
-- **Mutants, 211 of 211 killed**: 61 in `text`, 121 in `render-svg`, 24 in `render-dom` and 5 in the
-  grid packer. Fourteen survived a first run. Thirteen were missing assertions: Thai marks and a sara am
+  compared pixel by pixel at two pixels to the point, level, turned and stacked, on Windows and Linux.
+- **Mutants, 225 of 225 killed**: 61 in `text`, 121 in `render-svg`, 38 in `render-dom` and 5 in the
+  grid packer. Eighteen survived a first run. Four of those stood text half a pixel aside, which the
+  picture comparison then let pass. Thirteen were missing assertions: Thai marks and a sara am
   parted, `@latinLnBrk` and `@hangingPunct` unread, every segment wrapped as the first, a stacked band
   of the wrong width, a typeface's rules asked for where nothing is ruled, a rule under a coloured glyph,
   a run always kerned, and a page's font size. The last had changed nothing because the two styles it
@@ -443,6 +452,10 @@ bytes of header and one zlib stream. All 655 grids decode to the same values, 8,
 - A comment of mine said a run is split by script when it is laid out. It is not; see the first open
   question.
 - My mutant runner counted failures from files it had run earlier, and reported false kills.
+- I had compared the renderers' pictures on Windows alone, at one pixel to the point, and let five
+  pixels differ. Four bodies failed on Linux. I averaged that difference away before I asked where it
+  came from, and it came from my own layer: `left` and `top`, as above. The comparison now lets nothing
+  differ.
 
 ## Deviations from the plan
 

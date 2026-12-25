@@ -66,8 +66,11 @@ There is one set of line boxes and both renderers read it, which is what stops t
 browser would put an inline baseline a half-leading plus an ascent below the line box, from font
 metrics it has rounded to whole pixels, so no `line-height` is exact. Each line starts instead with
 an empty box, taller than any glyph beside it, that holds the baseline down, and everything beside it
-has `line-height: 0`. That puts every baseline within 0.016 of a pixel of the layout's, measured over
+has `line-height: 0`. That puts every baseline within 0.001 of a pixel of the layout's, measured over
 1,920 mixtures of face, size and spacing.
+
+Every block, line and upright glyph is placed by a `transform`. A browser paints text that `left` and
+`top` place on the nearest whole pixel, and a `transform` it leaves alone.
 
 The page's own text styles stop at the layer. It takes its colour and its visibility from the page and
 nothing else.
