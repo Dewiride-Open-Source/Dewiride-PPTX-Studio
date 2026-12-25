@@ -409,7 +409,8 @@ bytes of header and one zlib stream. All 655 grids decode to the same values, 8,
   72 moved: 68 are closer to PowerPoint, none is further, and 4 score the same. The largest step is slide
   40 of `a46`, from 9,819 to 9,946 of 10,000, and the mean goes from 9,844 to 9,849. The builds on npm
   gave the scores before, and reproduced the recorded baseline exactly. Gate 3 moved at the same 19
-  slides of `a46`, at each of its five widths. All four baselines are recorded again, Linux's two in CI.
+  slides of `a46`, at each of its five widths. All four baselines are recorded again, Linux's two by CI
+  run 51701259014, where the same 72 slides and the same 95 zoomed rasters moved as on Windows.
 - **`pnpm check`** green before the commit that claims this.
 
 ## What I had wrong on the way
@@ -447,7 +448,9 @@ bytes of header and one zlib stream. All 655 grids decode to the same values, 8,
 
 - **This is a change of its own**, ahead of the tables 4.4 is for. The plan has no row for it, because
   ADR 0028 to 0040 recorded the text engine as finished.
-- **Exports changed in `text` and `render-svg`.** The changeset names them. There is no shim.
+- **Exports changed in `text` and `render-svg`.** The changeset names them. There is no shim. The site's
+  text demo, snippet and guide move with them, so `website.yml` is red until a release serves the new
+  names, which is what ADR 0055 asks of it.
 - **The corpus cap needed no decision.** 4.3 left it to the owner, and packing the grids answered it.
 
 ## Open questions

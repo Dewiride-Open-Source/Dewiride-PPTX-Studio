@@ -8,8 +8,8 @@ const font = { family: 'Arial', sz: 1800 }; // sz in hundredths of a point
 const lines = wrapText({
   text,
   widthPt: 200,
-  hyphenWidthPt: measure.measure('-', font).width,
   measure: (start, end) => measure.measure(text.slice(start, end), font).width,
+  measureHyphen: () => measure.measure('-', font).width, // drawn where a line ends at a soft hyphen
 });
 lines.length; // how many lines the package broke it into
 

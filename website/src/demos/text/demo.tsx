@@ -16,8 +16,9 @@ const font = { family: 'Calibri', sz: 1800 };   // sz is hundredths of a point
 // The package breaks the lines and places each one absolutely. That is what
 // makes measure-equals-render true, and it is what autofit needs.
 const lines = wrapText({
-  text, widthPt: 320, hyphenWidthPt: 0,
+  text, widthPt: 320,
   measure: (start, end) => measurer.measure([...text].slice(start, end).join(''), font).width,
+  measureHyphen: () => measurer.measure('-', font).width,
 });
 
 // Edit mode: walk the ladder and take the first rung that fits.

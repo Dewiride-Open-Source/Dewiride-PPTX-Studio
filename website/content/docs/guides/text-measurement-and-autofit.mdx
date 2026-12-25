@@ -29,19 +29,29 @@ measurer.measure('Hello', font).width; // points
 
 ### 2. The line model
 
-The line box is 1.2 times the size, whatever the face; spacing is a percentage of it or a fixed number of points.
+The line box is 1.2 times the size, whatever the face; spacing is a percentage of it or a fixed number of points. Where the baseline sits in it, and how tall the last line is, follow from the face's own box.
 
 ```ts
-import { blockHeight, lineAdvance, naturalLineHeight } from '@pptx-studio/text';
+import {
+  baselineDrop,
+  blockHeight,
+  createFaceBoxProbe,
+  lastLineHeight,
+  lineAdvance,
+  naturalLineHeight,
+} from '@pptx-studio/text';
 
 naturalLineHeight(18); // 21.6
-lineAdvance(1800, { kind: 'percent', value: 150000 }); // 32.4
-blockHeight(3, 21.6, 21.6); // three single-spaced lines
+const advance = lineAdvance(1800, { kind: 'percent', value: 150000 }); // 32.4
+
+const box = createFaceBoxProbe().box('Calibri');
+baselineDrop(advance, 18, box); // from a line's top to its baseline, in points
+blockHeight(3, advance, lastLineHeight(advance, 18, box)); // three lines at 150%
 ```
 
 ### 3. Break lines
 
-`breakOpportunities` is PowerPoint's breaker, which is smaller than UAX #14; `wrapText` fits them to a width using your measurer.
+`breakOpportunities` is PowerPoint's breaker, which is smaller than UAX #14; `wrapText` fits them to a width using your measurer. In text tagged Japanese or Chinese, pass `holdsMarksAt` as well: only there does PowerPoint keep a comma or a full stop off the start of a line, and `holdsMarks` says which languages those are.
 
 ```ts
 import { breakOpportunities, wrapText } from '@pptx-studio/text';
@@ -51,8 +61,8 @@ breakOpportunities(text);
 const lines = wrapText({
   text,
   widthPt: 200,
-  hyphenWidthPt: measurer.measure('-', font).width,
   measure: (start, end) => measurer.measure(text.slice(start, end), font).width,
+  measureHyphen: () => measurer.measure('-', font).width, // drawn where a line ends at a soft hyphen
 });
 ```
 
@@ -69,7 +79,7 @@ const fitted = fitAutofit({
     paragraphs.map((p) => ({
       lines: wrapAt(effectiveFontSize(p.sz, scale.fontScale) / 100).length,
       sz: p.sz,
-      metrics,
+      box,
     })),
 });
 fitted.scale; // { fontScale, lnSpcReduction } - a rung of the ladder
@@ -91,7 +101,7 @@ fontReport(['Aptos', 'Calibri'], createFontProbe()); // present | substituted | 
 ## What can go wrong
 
 - **`TextError` with `TEXT_NO_CANVAS`** - No 2D context: measure in a tab or a Worker, or supply your own `TextMeasurer`.
-- **`TextError` with `TEXT_FACE_METRICS`** - `faceLineMetrics` was asked about a face nobody measured; `hasFaceLineMetrics` tells you first, and `APPROXIMATE_FACE_METRICS` is the named fallback.
+- **`TextError` with `TEXT_FACE_METRICS`** - `faceRules` was asked where a face nobody measured draws its underline; `hasFaceRules` tells you first, and `APPROXIMATE_FACE_RULES` is the named fallback.
 - **`TextError` with `TEXT_AUTONUMBER_UNMEASURED`** - One of the two schemes PowerPoint shapes into glyph ids; the package refuses rather than guesses.
 
 ## Try it
