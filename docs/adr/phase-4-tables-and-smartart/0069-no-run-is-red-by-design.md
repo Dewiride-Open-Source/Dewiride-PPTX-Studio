@@ -173,9 +173,9 @@ copy had not been written, a script named a deck that is not in the corpus, and 
 file did not parse. Nothing had read them before GitHub did.
 
 `tools/release/gate.test.ts` now names the five workflow files that may exist, so a sixth fails
-`pnpm check` until it has tests there. A workflow file is parsed by those tests and each script it
-runs is run by them, here, before it is pushed. A measurement that needs a runner is a workflow on
-`main` that passed that, as `baselines.yml` is.
+`pnpm check` until it has tests there. A workflow file is parsed by those tests, and a script that
+is added to one or changed is run by them, here, before it is pushed. A measurement that needs a
+runner is a workflow on `main` that passed that, as `baselines.yml` is.
 
 ## Recording after a Chromium update
 
@@ -193,9 +193,9 @@ branch with no pull request runs nothing when it is pushed.
 
 ## The tests
 
-`tools/release/gate.test.ts` parses all five workflows and, where a step is a script, runs it:
-under `bash -e` as a runner does, in a directory and a git configuration of its own, with `npm`,
-`sleep` and `date` replaced by functions.
+`tools/release/gate.test.ts` parses all five workflows and runs eight of their scripts: under
+`bash -e` as a runner does, in a directory and a git configuration of its own, with `npm`, `sleep`
+and `date` replaced by functions.
 
 - The `due` step answers none with no changeset and due with one, and fails without the folder.
 - The build's and the deploy's conditions are evaluated over each event, not compared as text.
@@ -207,13 +207,24 @@ under `bash -e` as a runner does, in a directory and a git configuration of its 
   fifteen minutes are gone. Each install asks again after `ETARGET` and after `E404`, and fails at
   once on `ERESOLVE`.
 - A job that waits for the registry has fifteen minutes beyond its waits.
+- The first step of `baselines.yml` is run in a tree that holds both baselines, either, and
+  neither, and each later step's condition is evaluated over what it answered. Nothing follows
+  where both are held, and where one is missing its own record runs and the other's does not.
 
-51 mutants, one line each, 50 of the workflow files and one of the line in `publish.ts` that tags a
+The eight are the website's count, wait and install, the canary's stand, wait, manifest and
+install, and that first step. Eleven that earlier records wrote, and this one left as they were,
+are parsed and not run: in the release, the gate, the step that requires a changeset, the pack,
+the refusal of a `main` that moved and the digest check; in the canary, the link check, the
+signature check and the two steps of its issue; in the website, the link check and the deploy's
+path check.
+
+62 mutants, one line each, 61 of the workflow files and one of the line in `publish.ts` that tags a
 release: a dispatch trigger back in CI, an `if` on a job, the README counted as a changeset,
 `always()` on the deploy, the `--match` or the checkout dropped from the canary, `--tags` given to
 it, `--follow-tags` dropped from the release's push, `E404` dropped from a retry, `--bootstrap`
-dropped from the record, a walk or its `BASE_PATH` taken out. 51 of 51 are killed, each by the test
-that names what it broke.
+dropped from the record, a walk or its `BASE_PATH` taken out, a committed baseline read as missing,
+one record run on the other's answer, a step that runs whatever the first step answered. 62 of 62
+are killed, each by a test of what it broke.
 
 ## The shell a step runs in, and what stops it
 
@@ -311,6 +322,14 @@ otherwise.
 "Close the input stream. This is done to prevent commands from blocking the build waiting for
 input from the user." The step is given `/dev/null`, and a test runs `cat` to its end.
 
+**What a step is handed.** Its three standard descriptors, and 8. In a step, `ls /proc/$$/fd` lists
+0, 1, 2 and 8. Descriptor 3 is the supervisor's copy of its own standard output, and it is closed
+for the step. Left open it is listed too, and a step that runs `echo kept >&3` prints the word and
+ends 0, where it otherwise ends 1 with `3: Bad file descriptor`. A test asks a step which of 3 to 9
+it holds, and the answer is 8. Nothing comes down from above the supervisor: Node 26.15.1 starts
+with "Make inherited handles noninheritable", a call to libuv's `uv_disable_stdio_inheritance`,
+whose own comment is "Set the CLOEXEC flag on all open descriptors."
+
 **What it left.** Measured on Windows, eight processors, with the text the test file holds. The
 steps that are stopped have a limit of 0.5 s.
 
@@ -327,7 +346,7 @@ steps that are stopped have a limit of 0.5 s.
 | is starting a hundred `sleep`s                           | 24 busy processes | nothing, 12 of 12                          | 2.5–5.4 s      |
 | waits for a child                                        | 40 busy processes | nothing, 13 of 13                          | 4.1–7.6 s      |
 
-Beside 24 and 40 busy processes `timeout` had left the child in 2 of 12 and 10 of 13. The file's 79
+Beside 24 and 40 busy processes `timeout` had left the child in 2 of 12 and 10 of 13. The file's 86
 tests take 15 to 18 s here; under `timeout`, when two of its 75 listed processes through
 PowerShell, they took 31 to 41 s.
 
@@ -338,6 +357,56 @@ group of its own. In all six runs the `sleep` was left, the supervisor did not r
 limit ended it with `ETIMEDOUT`. In the test file that limit comes a minute after the step's, so
 the test fails for its time as well. No step in the five workflows starts a process in the
 background or names a descriptor above 2.
+
+**Mutants of the runner.** 22, each one change to `SUPERVISOR` or to the helper around it, and 19
+are killed.
+
+| the test that fails                       | the mutants it kills                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| a step that runs past its limit is thrown | no KILL; job control off; a `read` whose time is up taken for the end; the step's limit ignored; a stopped step returned    |
+| the same                                  | Node's limit no later than the step's                                                                                       |
+| the same, of a step that ignores TERM     | TERM in place of KILL                                                                                                       |
+| the same, of a step that waits            | KILL to the shell and not to its group                                                                                      |
+| the same, of a step starting processes    | one KILL and then a wait; one KILL and then the exit                                                                        |
+| a test is given the time a shell is       | `vi.setConfig` removed                                                                                                      |
+| a step a signal killed                    | the status replaced by 0; the notice left on standard error                                                                 |
+| a step has nothing to read                | `</dev/null` removed; Git's directories left off the path, which shows from PowerShell alone, where `cat` is then not found |
+| a step holds descriptor 8 and no other    | `3>&-` removed; `8>&1` removed                                                                                              |
+| a stopped step after a setup that ended   | the mark never removed                                                                                                      |
+| the canary fails with no release in reach | the step run without `-e`                                                                                                   |
+
+Three survive.
+
+- **The step does not wait for its line.** Nothing measured changes: 80 of 80 above. What goes is
+  an order bash does not promise, and a test of it would rest on speed.
+- **The supervisor runs without `-e`.** No step can make one of the supervisor's own commands fail,
+  so a test has nothing to give it. `-e` is kept for a `coproc` or an `exec` that fails, which
+  would otherwise go on to write the mark.
+- **The helper returns a status that comes beside an error from Node.** One case of that was found:
+  Node's limit passing while a process out of the supervisor's reach holds the output, and by then
+  the test is past its own time. A step that prints two megabytes, where Node keeps one, is ended
+  by Node with `ENOBUFS` and no status, 10 of 10, and nothing of it was left. The clause is kept
+  because a status beside an error is not a result.
+
+## Verification
+
+- `tools/release/gate.test.ts`, 86 tests, is green from Git Bash and from PowerShell, where the
+  `bash` on the path is the launcher of the Windows Subsystem for Linux.
+- Mutants: 62 of 62 of the workflows, and 19 of 22 of the step runner with the three accounted for
+  above.
+- `pnpm check` is green on Windows: 118 test files, 4,754 tests.
+- CI 51788529347, on the pull request, was the step runner's first run on Linux: `ubuntu-26.04`,
+  image 20261214.36.1, 118 test files and 4,747 tests, before the last seven were written. Its
+  `candidate` installed Chromium in 20 s and walked the export in 9 s.
+- `website` 51788529336, on the pull request: no release was due, and the site was built from npm
+  and not deployed.
+- `canary` 51789771309, dispatched on the branch: it stood on `0370a7e`, the last release, was
+  served all twelve versions at the first asking, and found 87 versions with provenance, 12
+  deprecated and none with neither.
+- `website` 51789775581, dispatched on the branch: built under the repository's name, walked, and
+  not deployed, the branch not being `main`.
+- `baselines.yml` cannot be dispatched before it is on `main`. Its first run is after the merge,
+  on a tree that holds both baselines.
 
 ## Open questions
 
@@ -352,15 +421,19 @@ background or names a descriptor above 2.
    reaches the canary with the next release, not with its merge.
 4. **A package change with no changeset that the site needs** is never released, and `website.yml`
    sees it only on a pull request opened while no release is due.
-5. **`github.event.repository.name` on a dispatch.** GitHub documents `repository` in every payload
-   raised by activity in a repository, and `website.yml` has read it on a push, a pull request and
-   a `workflow_run`. The release is dispatched, and its first run with `BASE_PATH` is the next
+5. **The release has not walked the export.** `prove` gains the steps the candidate ran in
+   51788529347, and the tests hold the two alike. Its `BASE_PATH` is the expression run 51789775581
+   evaluated on a dispatch, which is how a release is started. Its own first walk is the next
    release. `next.config.ts` refuses a path that is not `/<segment>`, so a wrong one stops `prove`
    before anything is published.
 6. **The step runner needs bash 4.0.** Its NEWS lists the `coproc` reserved word, a `read -t` that
    "now supports fractional timeout values", and a `read` that "returns an exit status greater than
    128" when it times out. The runner images and Git for Windows carry bash 5. macOS ships 3.2,
    where the supervisor stops at `coproc` and every test that runs a step throws.
+7. **Eleven scripts are read and not run.** Each has done its work on a runner since it was
+   written: the release's five in run 51741050247, and the step that opens the canary's issue in
+   run 51741985577. One is run by a test when it is next changed, and until then a slip in one
+   shows on a runner first.
 
 ## The runs
 

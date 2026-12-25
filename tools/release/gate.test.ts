@@ -17,7 +17,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 
 import { parse } from 'yaml';
 import { describe, expect, it, vi } from 'vitest';
@@ -362,6 +362,32 @@ describe('no run is red by design', () => {
 describe('the baselines a runner records', () => {
   const recording = baselines.jobs['record-linux-baselines'];
   const runs = stepsOf(recording).map((step) => step.run ?? '');
+  const asking = scriptOf(recording, /needed=/);
+  /** The files the first step looks for: the fidelity baseline, then Gate 3's. */
+  const sought = [...(asking ?? '').matchAll(/\[ -f (\S+) \]/g)].map((found) => found[1] ?? '');
+  const READY = ['pnpm/action-setup', 'actions/setup-node', 'Install', 'Build', 'Install Chromium'];
+  const FIDELITY = ['Record the fidelity baseline', 'Report'];
+  const GATE3 = ['Record the Gate 3 baseline'];
+  const UPLOAD = ['actions/upload-artifact'];
+
+  /** The steps that run after the first in a tree that holds the baselines at `held`. */
+  const followedWith = (held: readonly number[]): readonly string[] => {
+    const files = Object.fromEntries(held.map((at) => [sought[at] ?? '', '{}'] as const));
+    const asked = runStep(asking, { files });
+    if (asked.status !== 0) throw new Error(`the first step failed:\n${asked.output}`);
+    const outputs: Record<string, string> = {};
+    for (const line of asked.outputs.trim().split('\n')) {
+      const [name = '', value = ''] = line.split('=');
+      outputs[name] = value;
+    }
+    const steps = stepsOf(recording);
+    const first = steps.findIndex((step) => step.run === asking);
+    const scope = { steps: { [steps[first]?.id ?? '']: { outputs } } };
+    return steps
+      .slice(first + 1)
+      .filter((step) => step.if === undefined || holds(step.if, scope))
+      .map((step) => step.name ?? (step.uses ?? '').split('@')[0] ?? '');
+  };
 
   it('are recorded when a hand asks, and by nothing else', () => {
     expect(triggers(baselines)).toEqual(['workflow_dispatch']);
@@ -380,6 +406,31 @@ describe('the baselines a runner records', () => {
     expect(runs).toContain('pnpm gate3 --record --bootstrap');
   });
 
+  it("are looked for beside the baselines of Windows, under the name of the runner's platform", () => {
+    expect(new Set(sought).size).toBe(2);
+    for (const path of sought) {
+      expect(basename(path)).toBe('expected.linux-x64.json');
+      expect(readdirSync(repoPath(dirname(path)))).toContain('expected.win32-x64.json');
+    }
+  });
+
+  it.each([
+    ['both', [0, 1], []],
+    ['the fidelity baseline alone', [0], [...READY, ...GATE3, ...UPLOAD]],
+    ["Gate 3's alone", [1], [...READY, ...FIDELITY, ...UPLOAD]],
+    ['neither', [], [...READY, ...FIDELITY, ...GATE3, ...UPLOAD]],
+  ])(
+    'are recorded where they are missing, and nothing else is: a tree with %s',
+    (_, held, steps) => {
+      expect(followedWith(held)).toEqual(steps);
+    },
+  );
+
+  it('are named in the summary of a run that had nothing to record', () => {
+    const files = Object.fromEntries(sought.map((path) => [path, '{}'] as const));
+    expect(runStep(asking, { files }).summary.match(/nothing to record\.$/gm)).toHaveLength(2);
+  });
+
   it('are uploaded and never committed', () => {
     expect(baselines.permissions).toEqual({ contents: 'read' });
     expect(recording?.permissions).toBeUndefined();
@@ -390,6 +441,9 @@ describe('the baselines a runner records', () => {
       /actions\/upload-artifact/.test(step.uses ?? ''),
     );
     expect(upload?.with?.['if-no-files-found']).toBe('error');
+    const path = upload?.with?.['path'];
+    const uploaded = typeof path === 'string' ? path.trim().split('\n') : [];
+    expect(uploaded).toEqual([...sought, 'corpus/ground-truth/manifest.json']);
   });
 });
 
@@ -513,6 +567,11 @@ describe('the shell a step runs in', () => {
 
   it('gives a step nothing to read, as a runner does by closing its standard input', () => {
     expect(runStep('cat')).toMatchObject({ status: 0, output: '' });
+  });
+
+  it('gives a step descriptor 8 to be watched by, and no other from 3 to 9', () => {
+    const held = 'for n in {3..9}; do if { true >&"$n"; } 2>/dev/null; then echo "$n"; fi; done';
+    expect(runStep(held)).toMatchObject({ status: 0, output: '8\n' });
   });
 
   // Each runs ninety seconds if nothing stops it: longer than Node waits for one, and not for ever.
