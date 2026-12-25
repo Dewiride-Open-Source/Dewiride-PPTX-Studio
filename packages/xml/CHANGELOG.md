@@ -1,5 +1,12 @@
 # @pptx-studio/xml
 
+## 0.1.3
+
+### Patch Changes
+
+- 51f0fcd: Built with tsdown 0.23.11. The code does the same and the types are the same; the internal chunks have new
+  file names, and every declaration is exported where it is declared.
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @pptx-studio/opc
 
+## 0.1.4
+
+### Patch Changes
+
+- 51f0fcd: Requires fflate `^0.8.4`. An entry whose stored data is longer than it declares is now refused with
+  `ERR_CRC_MISMATCH`, as one whose compressed data is longer always was, instead of `ERR_INFLATE_FAILED`.
+- 51f0fcd: Built with tsdown 0.23.11. The code does the same and the types are the same; the internal chunks have new
+  file names, and every declaration is exported where it is declared.
+
 ## 0.1.3
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @pptx-studio/census
 
+## 0.1.3
+
+### Patch Changes
+
+- 51f0fcd: Built with tsdown 0.23.11. The code does the same and the types are the same; the internal chunks have new
+  file names, and every declaration is exported where it is declared.
+- Updated dependencies [51f0fcd]
+- Updated dependencies [51f0fcd]
+  - @pptx-studio/opc@0.1.4
+  - @pptx-studio/xml@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes
