@@ -452,11 +452,42 @@ describe('the space before the first paragraph and after the last', () => {
 /* the browser's own pen                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** Chromium lays text out in sixty-fourths of a pixel, and a line has a place for each piece. */
-const PEN_DRIFT_PT = 1 / 24;
+/** Chromium's layout unit, a sixty-fourth of a pixel: of a point, on a slide 960 wide. ADR 0068. */
+const LAYOUT_UNIT_PT = 1 / 64;
+/** What three decimals can move a number a renderer writes. */
+const WRITTEN_PT = 0.0005;
+/** What single precision can move a place on a slide: two steps of a number under 1024. */
+const FLOAT_PT = 2 ** -13;
 
-/** How far from its place in the layout a browser starts and ends each piece it lets flow. */
-function driftsOf(block: TextBlock, page = ''): readonly { text: string; drift: number }[] {
+/** The whole layout units a browser might make of a width. */
+const TAKEN = {
+  up: Math.ceil,
+  nearest: Math.round,
+  down: Math.floor,
+  kept: (units: number): number => units,
+};
+
+/** How far a value is past a reach either side of nothing. */
+const past = (value: number, reach: number): number => Math.max(Math.abs(value) - reach, 0);
+
+/** One flowing piece as a browser has it, beside what the layout set. */
+interface Pen {
+  readonly text: string;
+  /** How far it starts from where its pen was moved to, or stands off its baseline. */
+  readonly misplaced: number;
+  /** How wide the browser has it, how wide the layout, and how loosely the layout's is known. */
+  readonly width: readonly [drawnPt: number, setPt: number, loosePt: number];
+}
+
+/** How far a piece's width in a browser is from its layout's, taken into layout units one way. */
+function missized({ width: [drawnPt, setPt, loosePt] }: Pen, taken: keyof typeof TAKEN): number {
+  const units = (pt: number): number => TAKEN[taken](pt / LAYOUT_UNIT_PT) * LAYOUT_UNIT_PT;
+  const [least, most] = [units(setPt - loosePt) - FLOAT_PT, units(setPt + loosePt) + FLOAT_PT];
+  return Math.max(least - drawnPt, drawnPt - most, 0);
+}
+
+/** Each piece a browser lets flow: where its pen is against the layout's, and how wide it is. */
+function pensOf(block: TextBlock, page = ''): readonly Pen[] {
   const holder = document.createElement('div');
   holder.style.cssText = page;
   const [group] = textNodes(block, { x: 0, y: 0, cx: 0, cy: 0 });
@@ -465,35 +496,71 @@ function driftsOf(block: TextBlock, page = ''): readonly { text: string; drift: 
     `${serializeSvg(group as SvgElement)}</svg>`;
   document.body.append(holder);
   const drawn = [...holder.querySelectorAll('text')].filter((el) => !el.hasAttribute('transform'));
-  const drifts = block.lines.flatMap((line) =>
+  const pens = block.lines.flatMap((line) =>
     [line.pieces, line.bullet].flatMap((pieces) => {
       const flowing = pieces.filter(({ upright }) => upright.length === 0);
       if (flowing.length === 0) return [];
       const el = drawn.shift() as SVGTextElement;
       let from = 0;
-      return flowing.map(({ text, leftPt, widthPt, risePt }) => {
+      // Where the piece before ended: for the browser, and in the layout.
+      let pen: { readonly drawnPt: number; readonly setPt: number } | null = null;
+      return flowing.map((piece, at): Pen => {
+        const { text, widthPt } = piece;
         const start = el.getStartPositionOfChar(from);
         const end = el.getEndPositionOfChar((from += text.length) - 1);
-        const [x, y] = [line.leftPt + leftPt, line.baselinePt - risePt];
-        const drift = Math.max(...[start.x - x, end.x - x - widthPt, start.y - y].map(Math.abs));
-        return { text, drift };
+        const [x, y] = [line.leftPt + piece.leftPt, line.baselinePt - piece.risePt];
+        // A `dx` moves the pen as far as the layout does, wherever the pieces before left it.
+        const moved = pen === null ? start.x - x : start.x - pen.drawnPt - (x - pen.setPt);
+        const spacings = [piece.letterSpacingPt, piece.wordSpacingPt].filter((pt) => pt !== 0);
+        pen = { drawnPt: end.x, setPt: x + widthPt };
+        return {
+          text,
+          misplaced: Math.max(
+            past(moved, WRITTEN_PT + FLOAT_PT),
+            // The line's `y` is one written number, and each piece so far may add a `dy`.
+            past(start.y - y, (at + 2) * WRITTEN_PT + FLOAT_PT),
+          ),
+          // A spacing is written once and added for each character at most.
+          width: [end.x - start.x, widthPt, spacings.length * text.length * WRITTEN_PT + FLOAT_PT],
+        };
       });
     }),
   );
   expect(drawn).toEqual([]);
   holder.remove();
-  return drifts;
+  return pens;
 }
 
+/** How far each flowing piece is from where Chromium lays it out, and nothing where it is there. */
+const driftsOf = (block: TextBlock, page = ''): readonly { text: string; drift: number }[] =>
+  pensOf(block, page).map((pen) => ({
+    text: pen.text,
+    drift: Math.max(pen.misplaced, missized(pen, 'up')),
+  }));
+
 describe('a line as a browser draws it', () => {
-  it('has every piece where the layout set it, in the faces and widths of the browser', () => {
+  let measured: readonly (Pen & { readonly id: string })[] | undefined;
+  /** Every flowing piece of T15's bodies, measured once. */
+  function pens(): readonly (Pen & { readonly id: string })[] {
+    if (measured !== undefined) return measured;
     const engine = createTextEngine();
-    const drifts = bodies.flatMap(({ id, xml, attrs, width }) =>
-      driftsOf(blockOf(xml, attrs, width, engine)).map((piece) => ({ id, ...piece })),
+    measured = bodies.flatMap(({ id, xml, attrs, width }) =>
+      pensOf(blockOf(xml, attrs, width, engine)).map((pen) => ({ id, ...pen })),
     );
-    expect(drifts.length).toBeGreaterThan(900);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    return measured;
+  }
+
+  it('has every piece where the layout set it, as wide as its width in whole layout units', () => {
+    expect(pens().length).toBeGreaterThan(900);
+    expect(pens().filter((pen) => pen.misplaced > 0 || missized(pen, 'up') > 0)).toEqual([]);
   });
+
+  it.each(['nearest', 'down', 'kept'] as const)(
+    'would have a hundred of them another width, were a width taken %s',
+    (taken) => {
+      expect(pens().filter((pen) => missized(pen, taken) > 0).length).toBeGreaterThan(100);
+    },
+  );
 
   it.each([
     ['thaiDist', 'th-TH', 'Tahoma', '\u0e01\u0e35\u0e48\u0e02\u0e33\u0e07\u0e39\u0e01', 3],
@@ -506,7 +573,7 @@ describe('a line as a browser draws it', () => {
     const [piece] = line?.pieces ?? [];
     expect(line?.widthPt).toBeCloseTo(400, 6);
     expect((piece?.letterSpacingPt ?? 0) * gaps).toBeGreaterThan(300);
-    expect(driftsOf(block).filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(driftsOf(block).filter(({ drift }) => drift > 0)).toEqual([]);
   });
 
   it.each([
@@ -518,9 +585,7 @@ describe('a line as a browser draws it', () => {
   ])('is %s', (_, attrs) => {
     const engine = createTextEngine();
     const xml = `<a:p><a:r><a:rPr lang="en-US" sz="2000" ${attrs}/><a:t>AVAWATo</a:t></a:r></a:p>`;
-    expect(driftsOf(blockOf(xml, '', 400, engine))).toEqual([
-      { text: 'AVAWATo', drift: expect.closeTo(0, 1) as number },
-    ]);
+    expect(driftsOf(blockOf(xml, '', 400, engine))).toEqual([{ text: 'AVAWATo', drift: 0 }]);
   });
 
   it.each([
@@ -532,7 +597,7 @@ describe('a line as a browser draws it', () => {
   ])('is where it was in a page that says %s', (page) => {
     const xml = '<a:p><a:r><a:rPr lang="en-US" sz="2000"/><a:t>Alpha bravo</a:t></a:r></a:p>';
     expect(driftsOf(blockOf(xml, '', 400, createTextEngine()), page)).toEqual([
-      { text: 'Alpha bravo', drift: expect.closeTo(0, 1) as number },
+      { text: 'Alpha bravo', drift: 0 },
     ]);
   });
 });

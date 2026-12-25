@@ -124,8 +124,55 @@ function penOf(
   return { x: left - corner.left, y: bottom - corner.top };
 }
 
-/** Chromium lays text out in sixty-fourths of a pixel, and a line has a place for each piece. */
-const PEN_DRIFT_PT = 1 / 24;
+/** Chromium's layout unit, a sixty-fourth of a pixel: of a point, in an unturned block. ADR 0068. */
+const LAYOUT_UNIT_PT = 1 / 64;
+/** A number as a renderer writes it, to three decimals, and what that can move it. */
+const written = (value: number): number => Math.round(value * 1000) / 1000;
+const WRITTEN_PT = 0.0005;
+/** What single precision can move a place on a slide: two steps of a number under 1024. */
+const FLOAT_PT = 2 ** -13;
+/** A line, and what stands in it, are each put in place by one written number. */
+const PLACED_PT = 2 * WRITTEN_PT + FLOAT_PT;
+
+/** The whole layout units a browser might make of a width, or of a gap it is told to leave. */
+const TAKEN = {
+  up: Math.ceil,
+  nearest: Math.round,
+  down: Math.floor,
+  towardNothing: Math.trunc,
+  kept: (units: number): number => units,
+};
+type Taken = keyof typeof TAKEN;
+
+/** How far a value is past a reach either side of nothing. */
+const past = (value: number, reach: number): number => Math.max(Math.abs(value) - reach, 0);
+
+/** One flowing piece or upright glyph as a browser has it, beside what the layout set. */
+interface Pen {
+  readonly text: string;
+  /** How far it starts or stands from where the layout set it, past what written numbers explain. */
+  readonly misplaced: number;
+  /** How far the browser starts it from the piece it follows in its flow, and how far the layout. */
+  readonly gap: readonly [drawnPt: number, setPt: number] | null;
+  /** How wide the browser has it, how wide the layout, and how loosely the layout's is known. */
+  readonly width: readonly [drawnPt: number, setPt: number, loosePt: number] | null;
+}
+
+/** How far a piece's width in a browser is from its layout's, taken into layout units one way. */
+function missized({ width }: Pen, taken: Taken): number {
+  if (width === null) return 0;
+  const [drawnPt, setPt, loosePt] = width;
+  const units = (pt: number): number => TAKEN[taken](pt / LAYOUT_UNIT_PT) * LAYOUT_UNIT_PT;
+  const [least, most] = [units(setPt - loosePt) - FLOAT_PT, units(setPt + loosePt) + FLOAT_PT];
+  return Math.max(least - drawnPt, drawnPt - most, 0);
+}
+
+/** How far a gap in a browser is from its layout's, written and then taken into units one way. */
+function misgapped({ gap }: Pen, taken: Taken): number {
+  if (gap === null) return 0;
+  const [drawnPt, setPt] = gap;
+  return past(drawnPt - TAKEN[taken](written(setPt) / LAYOUT_UNIT_PT) * LAYOUT_UNIT_PT, FLOAT_PT);
+}
 
 /** A block mounted at its host's corner and left unturned, so its own points are pixels there. */
 function unturned(block: TextBlock, page = host()): { shape: HTMLElement; corner: DOMRect } {
@@ -139,38 +186,63 @@ function unturned(block: TextBlock, page = host()): { shape: HTMLElement; corner
   return { shape, corner: shape.getBoundingClientRect() };
 }
 
-/** How far from its place in the layout a browser starts each piece or upright glyph, and ends it. */
-function driftsOf(block: TextBlock, page?: HTMLElement): { text: string; drift: number }[] {
+/** Each upright glyph and flowing piece of a block as a browser has it, in the order drawn. */
+function pensOf(block: TextBlock, page?: HTMLElement): Pen[] {
   const { shape, corner } = unturned(block, page);
   return block.lines.flatMap((line, index) => {
     const drawn = textIn(shape.children[index]);
-    const wanted = [line.bullet, line.pieces].flatMap((pieces) => [
-      ...pieces.flatMap(({ upright }) =>
-        upright.map((glyph) => ({
-          text: glyph.text,
-          from: line.leftPt + glyph.alongPt,
-          to: null,
-          y: line.topPt + glyph.acrossPt,
-        })),
-      ),
-      ...pieces
-        .filter(({ upright }) => upright.length === 0)
-        .map(({ text, leftPt, widthPt, risePt }) => ({
-          text,
-          from: line.leftPt + leftPt,
-          to: line.leftPt + leftPt + widthPt,
-          y: line.baselinePt - risePt,
-        })),
-    ]);
-    expect(drawn.map(({ textContent }) => textContent)).toEqual(wanted.map(({ text }) => text));
-    return wanted.map(({ text, from, to, y }, at) => {
-      const start = penOf(drawn[at], corner);
-      const end = penOf(drawn[at], corner, 'append');
-      const off = [start.x - from, start.y - y, to === null ? 0 : end.x - to];
-      return { text, drift: Math.max(...off.map(Math.abs)) };
+    let next = 0;
+    const pens = [line.bullet, line.pieces].flatMap((pieces) => {
+      const upright = pieces
+        .flatMap((piece) => piece.upright)
+        .map((glyph): Pen => {
+          const start = penOf(drawn[next++], corner);
+          const [x, y] = [line.leftPt + glyph.alongPt, line.topPt + glyph.acrossPt];
+          const misplaced = Math.max(past(start.x - x, PLACED_PT), past(start.y - y, PLACED_PT));
+          return { text: glyph.text, misplaced, gap: null, width: null };
+        });
+      // Where the piece before ended: for the browser, and in the layout.
+      let pen: { readonly drawnPt: number; readonly setPt: number } | null = null;
+      const flowing = pieces
+        .filter((piece) => piece.upright.length === 0)
+        .map((piece): Pen => {
+          const { text, widthPt } = piece;
+          const el = drawn[next++];
+          const [start, end] = [penOf(el, corner), penOf(el, corner, 'append')];
+          const [x, y] = [line.leftPt + piece.leftPt, line.baselinePt - piece.risePt];
+          const gap = pen === null ? null : ([start.x - pen.drawnPt, x - pen.setPt] as const);
+          const spacings = [piece.letterSpacingPt, piece.wordSpacingPt].filter((pt) => pt !== 0);
+          pen = { drawnPt: end.x, setPt: x + widthPt };
+          return {
+            text,
+            misplaced: Math.max(
+              gap === null ? past(start.x - x, PLACED_PT) : 0,
+              // A piece that rises is moved by one written number more.
+              past(start.y - y, PLACED_PT + (piece.risePt === 0 ? 0 : WRITTEN_PT)),
+            ),
+            gap,
+            // A spacing is written once and added for each character at most.
+            width: [
+              end.x - start.x,
+              widthPt,
+              spacings.length * text.length * WRITTEN_PT + FLOAT_PT,
+            ],
+          };
+        });
+      return [...upright, ...flowing];
     });
+    expect(drawn.map(({ textContent }) => textContent)).toEqual(pens.map(({ text }) => text));
+    return pens;
   });
 }
+
+/** How far a pen is from where Chromium lays it out, and nothing where it is there. */
+const strayed = (pen: Pen): number =>
+  Math.max(pen.misplaced, missized(pen, 'up'), misgapped(pen, 'towardNothing'));
+
+/** The same of each upright glyph and flowing piece of a block. */
+const driftsOf = (block: TextBlock, page?: HTMLElement): { text: string; drift: number }[] =>
+  pensOf(block, page).map((pen) => ({ text: pen.text, drift: strayed(pen) }));
 
 const hosts: HTMLElement[] = [];
 
@@ -394,7 +466,7 @@ describe('the two renderers agree on line boxes', () => {
       const top = html.getBoundingClientRect().top - corner.top;
       expect(top, `html top ${String(index)}`).toBeCloseTo(line.topPt, 1);
       const drift = penOf(textIn(html)[0], corner).y - line.baselinePt;
-      expect(Math.abs(drift), `html baseline ${String(index)}`).toBeLessThanOrEqual(PEN_DRIFT_PT);
+      expect(Math.abs(drift), `html baseline ${String(index)}`).toBeLessThanOrEqual(PLACED_PT);
     });
   });
 });
@@ -457,20 +529,64 @@ function blockOf(paragraphs: string, attrs = '', width = 200): TextBlock {
 const engine = createTextEngine();
 
 describe('a line as a browser draws it', () => {
-  it('has every piece of the bodies of T15 where the layout set it', () => {
+  let measured: readonly (Pen & { readonly id: string })[] | undefined;
+  /** Every upright glyph and flowing piece of T15's bodies, measured once. */
+  function pens(): readonly (Pen & { readonly id: string })[] {
+    if (measured !== undefined) return measured;
     const page = host();
-    const drifts = spacing.bodies.flatMap(({ id, xml, attrs, width }) =>
-      driftsOf(blockOf(xml, attrs, width), page).map((piece) => ({ id, ...piece })),
+    measured = spacing.bodies.flatMap(({ id, xml, attrs, width }) =>
+      pensOf(blockOf(xml, attrs, width), page).map((pen) => ({ id, ...pen })),
     );
-    expect(drifts.length).toBeGreaterThan(900);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    return measured;
+  }
+
+  it('has every piece of the bodies of T15 where the layout set it, in whole layout units', () => {
+    expect(pens().length).toBeGreaterThan(900);
+    expect(pens().filter((pen) => strayed(pen) > 0)).toEqual([]);
   });
+
+  it.each(['nearest', 'down', 'kept'] as const)(
+    'would have a hundred of them another width, were a width taken %s',
+    (taken) => {
+      expect(pens().filter((pen) => missized(pen, taken) > 0).length).toBeGreaterThan(100);
+    },
+  );
+
+  /** Two pieces on one line, the second moved along it. */
+  function parted(gapPt: number): TextBlock {
+    const block = laid([
+      paragraph([run('Alpha'), run('bravo', { font: { family: 'Georgia', sz: 2400 } })]),
+    ]);
+    const [line] = block.lines;
+    const [first, second] = line?.pieces ?? [];
+    if (line === undefined || first === undefined || second === undefined) {
+      throw new Error('the line has fewer than two pieces');
+    }
+    const moved = { ...second, leftPt: second.leftPt + gapPt };
+    return { ...block, lines: [{ ...line, pieces: [first, moved] }] };
+  }
+  const GAPS_PT = [10.26, -10.26];
+
+  it.each(GAPS_PT)(
+    'leaves a gap of %d points as whole layout units, cut toward nothing',
+    (gapPt) => {
+      const [first, second] = pensOf(parted(gapPt));
+      expect([first?.gap, second?.gap?.[1]]).toEqual([null, expect.closeTo(gapPt, 9)]);
+      expect([first, second].map((pen) => pen && strayed(pen))).toEqual([0, 0]);
+    },
+  );
+
+  it.each(['nearest', 'down', 'up', 'kept'] as const)(
+    'would start a piece elsewhere, were a gap taken %s',
+    (taken) => {
+      const gapped = GAPS_PT.flatMap((gapPt) => pensOf(parted(gapPt)));
+      expect(gapped.filter((pen) => misgapped(pen, taken) > 0)).not.toEqual([]);
+    },
+  );
 
   it.each(['kern="2000"', 'kern="2100"', 'kern="0"'])('has a run of %s as wide as set', (kern) => {
     const xml = `<a:p><a:r><a:rPr lang="en-US" sz="2000" ${kern}/><a:t>AVAWATo</a:t></a:r></a:p>`;
-    expect(driftsOf(blockOf(xml, '', 400))).toEqual([
-      { text: 'AVAWATo', drift: expect.closeTo(0, 1) as number },
-    ]);
+    expect(driftsOf(blockOf(xml, '', 400))).toEqual([{ text: 'AVAWATo', drift: 0 }]);
   });
 });
 
@@ -579,7 +695,7 @@ describe('a face taller than its line', () => {
       }),
       paragraph([run('Alpha')], { lineSpacing }),
     ]);
-    expect(driftsOf(block).filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(driftsOf(block).filter(({ drift }) => drift > 0)).toEqual([]);
   });
 
   it.each([800, 1800, 6000, 12800])('nor does a bullet, at %d hundredths of a point', (sz) => {
@@ -600,7 +716,7 @@ describe('a face taller than its line', () => {
     const drifts = driftsOf(block);
     // It takes no room from the text: each starts where the layout starts it.
     expect(drifts.map(({ text }) => text)).toEqual(['•', 'Alpha']);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(drifts.filter(({ drift }) => drift > 0)).toEqual([]);
   });
 });
 
@@ -613,9 +729,7 @@ describe("a page's own text", () => {
     const block = laid([paragraph([run('Alpha bravo', { font: { family: 'Arial', sz: 500 } })])]);
     const page = host();
     page.style.cssText += css;
-    expect(driftsOf(block, page)).toEqual([
-      { text: 'Alpha bravo', drift: expect.closeTo(0, 1) as number },
-    ]);
+    expect(driftsOf(block, page)).toEqual([{ text: 'Alpha bravo', drift: 0 }]);
   });
 
   it('still colours text that names no colour, and hides what the page hides', () => {
@@ -657,7 +771,7 @@ describe('an eaVert frame, in the HTML layer', () => {
     expect(new Set(pieces.map(({ risePt }) => Math.round(risePt))).size).toBe(2);
     const drifts = driftsOf(block);
     expect(drifts.map(({ text }) => text)).toEqual(['•', 'Alpha']);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(drifts.filter(({ drift }) => drift > 0)).toEqual([]);
   });
 
   function upright(vertical: ResolvedFrame['vertical']): TextBlock {
@@ -671,7 +785,7 @@ describe('an eaVert frame, in the HTML layer', () => {
   it('draws one element per glyph, not one per piece, each from its own pen', () => {
     const drifts = driftsOf(upright('eaVert'));
     expect(drifts.map(({ text }) => text)).toStrictEqual([...CJK]);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(drifts.filter(({ drift }) => drift > 0)).toEqual([]);
   });
 
   it('turns each glyph a quarter back out of the line', () => {
@@ -708,6 +822,6 @@ describe('a WordArt column, in the HTML layer', () => {
   it.each(['wordArtVert', 'wordArtVertRtl'] as const)('stacks %s glyph by glyph', (vertical) => {
     const drifts = driftsOf(stacked(vertical));
     expect(drifts.map(({ text }) => text)).toStrictEqual([...LATIN]);
-    expect(drifts.filter(({ drift }) => drift > PEN_DRIFT_PT)).toEqual([]);
+    expect(drifts.filter(({ drift }) => drift > 0)).toEqual([]);
   });
 });

@@ -45,13 +45,8 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Flags that pin what Skia does to text.
- *
- * Measured on win-x64 to change nothing: the raster digest is identical with
- * and without them, over four decks and five fresh browsers. They are kept as
- * insurance for the Linux runner, where FreeType hinting and LCD filtering are
- * real and version-dependent, and the ADR records that this is unverified
- * there rather than claiming they were shown to matter.
+ * Flags that pin what Skia does to text: nothing on win32-x64, and on Linux where a face's box is
+ * cut. ADR 0035, 0068.
  */
 export const PINNED_ARGS: readonly string[] = [
   '--force-color-profile=srgb',
