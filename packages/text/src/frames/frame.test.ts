@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import fixture from '../../../../corpus/ground-truth/frames.json' with { type: 'json' };
 import glyphs from '../../../../corpus/ground-truth/vertical-glyphs.json' with { type: 'json' };
+import columns from '../../../../corpus/ground-truth/wordart-columns.json' with { type: 'json' };
 import { TextError } from '../errors.js';
-import { lastLineHeight, MEASURED_FACE_METRICS } from '../lines/autofit.js';
+import { lastLineHeight } from '../lines/baseline.js';
 import { blockHeight, lineAdvance } from '../lines/line-model.js';
 import {
   anchorFraction,
@@ -18,6 +19,7 @@ import {
   MAX_COLUMNS,
   offsetAlong,
   turnedInsets,
+  stackedPen,
   uprightPen,
   VERTICAL_AXES,
   type Anchor,
@@ -303,8 +305,8 @@ describe('@anchorCtr', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('the height of a block', () => {
-  const arial = MEASURED_FACE_METRICS['Arial'];
-  if (arial === undefined) throw new Error('Arial has no measured metrics');
+  /** Arial's box, from `corpus/ground-truth/line-spacing.json`. */
+  const arial = { ascent: 0.9053, descent: 0.2119, ideographic: 0 };
 
   it(`keeps a trimmed last line unless spcFirstLastPara (${scoreOf('block-height')})`, () => {
     for (const probe of inFamily('last-line')) {
@@ -616,13 +618,13 @@ describe('turnedInsets', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('uprightPen', () => {
-  const CELL = { sizePt: 96, advancePt: 96, lineHeightPt: 115.2, ideographic: 0.1201 };
+  const CELL = { sizePt: 96, advancePt: 96, centrePt: 57.6, ideographic: 0.1201 };
 
   it('puts the baseline an em box ascent down the cell', () => {
     expect(uprightPen(CELL).alongPt).toBeCloseTo(84.47, 2);
   });
 
-  it('centres the advance box across the line box', () => {
+  it('centres the advance box on the middle of the line', () => {
     // 1.1 of the em: 1.0997 measured on MS Gothic and 1.0998 on SimSun.
     expect(uprightPen(CELL).acrossPt).toBeCloseTo(105.6, 6);
   });
@@ -633,14 +635,14 @@ describe('uprightPen', () => {
   });
 
   it('scales with the size', () => {
-    const half = uprightPen({ ...CELL, sizePt: 48, advancePt: 48, lineHeightPt: 57.6 });
+    const half = uprightPen({ ...CELL, sizePt: 48, advancePt: 48, centrePt: 28.8 });
     expect(half.alongPt).toBeCloseTo(uprightPen(CELL).alongPt / 2, 10);
     expect(half.acrossPt).toBeCloseTo(uprightPen(CELL).acrossPt / 2, 10);
   });
 
   it('follows the glyph, not the size, across the line', () => {
     const half = uprightPen({ ...CELL, advancePt: 48 });
-    expect(half.acrossPt).toBeCloseTo((115.2 + 48) / 2, 10);
+    expect(half.acrossPt).toBeCloseTo(57.6 + 24, 10);
     expect(half.alongPt).toBeCloseTo(uprightPen(CELL).alongPt, 10);
   });
 
@@ -695,7 +697,7 @@ describe('the upright cell, against experiment T10', () => {
       const pen = uprightPen({
         sizePt: 1,
         advancePt: 1,
-        lineHeightPt: LINE_BOX_EM,
+        centrePt: LINE_BOX_EM / 2,
         ideographic: ideographic ?? 0,
       });
       expect(Math.abs(pen.alongPt - row.alongEm), row.face).toBeLessThanOrEqual(0.002);
@@ -709,7 +711,7 @@ describe('the upright cell, against experiment T10', () => {
       const pen = uprightPen({
         sizePt: 1,
         advancePt: 1,
-        lineHeightPt: LINE_BOX_EM,
+        centrePt: LINE_BOX_EM / 2,
         ideographic: row.browserIdeographic ?? 0,
       });
       expect(Math.abs(pen.acrossPt - row.acrossEm), row.face).toBeLessThanOrEqual(0.005);
@@ -746,9 +748,49 @@ describe('the upright cell, against experiment T10', () => {
   it('refutes the reading that centres the em box rather than the advance box', () => {
     // Identical for a full-width glyph and different for every other one, which
     // is what the half-width probe would separate if the two ever diverged.
-    const half = uprightPen({ sizePt: 1, advancePt: 0.5, lineHeightPt: 1.2, ideographic: 0.12 });
+    const half = uprightPen({ sizePt: 1, advancePt: 0.5, centrePt: 0.6, ideographic: 0.12 });
     expect(half.acrossPt).toBeCloseTo(0.85, 10);
     expect(half.acrossPt).not.toBeCloseTo(1.1, 3);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* the stacked cell, against experiment T11                                   */
+/* -------------------------------------------------------------------------- */
+
+const stackedRows = columns.axes as readonly {
+  readonly face: string;
+  readonly columnEm: number;
+  readonly baselineFromBottomEm: number;
+  readonly browserDescent: number;
+}[];
+
+describe('the stacked cell, against experiment T11', () => {
+  it('stands a glyph its descent up from the floor of its cell, in every face', () => {
+    expect(stackedRows.length).toBeGreaterThan(8);
+    for (const { face, columnEm, baselineFromBottomEm, browserDescent } of stackedRows) {
+      const pen = stackedPen({
+        sizePt: 1,
+        advancePt: 0.5,
+        cellPt: columnEm,
+        centrePt: columnEm / 2,
+        descent: browserDescent,
+      });
+      const measured = columnEm - baselineFromBottomEm;
+      expect(Math.abs(pen.alongPt - measured), face).toBeLessThanOrEqual(1 / 40);
+    }
+  });
+
+  it("centres a glyph's own advance on the middle it is given", () => {
+    const cell = { sizePt: 20, cellPt: 26, descent: 0.2, centrePt: 30 };
+    expect(stackedPen({ ...cell, advancePt: 12 }).acrossPt).toBe(36);
+    expect(stackedPen({ ...cell, advancePt: 0 }).acrossPt).toBe(30);
+  });
+
+  it('refuses an advance or a cell that is not a length', () => {
+    const cell = { sizePt: 20, advancePt: 12, cellPt: 26, centrePt: 13, descent: 0.2 };
+    expect(() => stackedPen({ ...cell, advancePt: -1 })).toThrow(TextError);
+    expect(() => stackedPen({ ...cell, cellPt: 0 })).toThrow(TextError);
   });
 });
 

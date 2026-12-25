@@ -1,7 +1,7 @@
 # `@pptx-studio/text`
 
-Text measurement, the line model, and line breaking: how far apart two baselines sit, how wide a run
-is (3.2), and where a line ends (3.3).
+Text measurement and everything that places it: how wide a run is, where a line ends, where its
+baseline sits, how a body is anchored and shrunk, and which typeface a run gets.
 
 Every rule here was measured against Microsoft PowerPoint rather than derived from the standard,
 because on the questions that decide a line count the standard either says nothing or says something
@@ -20,16 +20,17 @@ measurer.measure('Hamburgefonstiv', { family: 'Arial', sz: 1800 }); // { width: 
 
 ## What was measured
 
-| question                       | answer                                                          | refuted                                              |
-| ------------------------------ | --------------------------------------------------------------- | ---------------------------------------------------- |
-| the line box at single spacing | a font-independent **1.2 × font size**                          | anything font-derived: 13 faces, 7 sizes, one number |
-| `a:spcPct`                     | multiplies the **line box** — 150% at 18pt is 32.4pt            | multiplying the font size (66/463)                   |
-| `a:spcPts`                     | used **raw**, no 1.2 anywhere                                   | scaling it by 1.2 too (397/463)                      |
-| `@val` precision               | **rounded half up to a whole percent** — `106667` is 107%       | ceiling (365/371), floor (359/371), exact (353/371)  |
-| where a block starts           | the **frame top exactly**, no half-leading above the first line | CSS-style centred leading                            |
-| a block's height               | `(n − 1) × advance + lastLineHeight`                            | `n × advance`                                        |
-| `a:rPr/@spc`                   | **absolute points**, after every character including the last   | between characters only (0/18); em-relative (0/18)   |
-| `a:rPr/@kern`                  | a **minimum font size, inclusive**; `0` means never             | a boolean (5/12 and 8/12)                            |
+| question                       | answer                                                                                  | refuted                                              |
+| ------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| the line box at single spacing | a font-independent **1.2 × font size**                                                  | anything font-derived: 13 faces, 7 sizes, one number |
+| `a:spcPct`                     | multiplies the **line box** — 150% at 18pt is 32.4pt                                    | multiplying the font size (66/463)                   |
+| `a:spcPts`                     | used **raw**, no 1.2 anywhere                                                           | scaling it by 1.2 too (397/463)                      |
+| `@val` precision               | **rounded half up to a whole percent** — `106667` is 107%                               | ceiling (365/371), floor (359/371), exact (353/371)  |
+| where a block starts           | the **frame top exactly**, no half-leading above the first line                         | CSS-style centred leading                            |
+| a block's height               | `(n − 1) × advance + lastLineHeight`                                                    | `n × advance`                                        |
+| where a baseline sits          | from the **typeface's own box**, at every spacing ([below](#where-every-baseline-sits)) | the box's share of the advance (45/360)              |
+| `a:rPr/@spc`                   | **absolute points**, after every character including the last                           | between characters only (0/18); em-relative (0/18)   |
+| `a:rPr/@kern`                  | a **minimum font size, inclusive**; `0` means never                                     | a boolean (5/12 and 8/12)                            |
 
 The fixture is [`corpus/ground-truth/text-metrics.json`](../../corpus/ground-truth/text-metrics.json)
 and the reasoning is in [ADR 0028](../../docs/adr/phase-3-text/0028-measurement-and-the-line-model.md).
@@ -87,7 +88,7 @@ import { breakOpportunities, wrapText } from '@pptx-studio/text';
 
 breakOpportunities('aa alpha/beta'); // [3] - the space, and nothing else
 breakOpportunities('aa well-known'); // [3, 8]
-breakOpportunities('日本語abcです'); // [1, 2, 3, 9, 10] - not inside the Latin word
+breakOpportunities('日本語abcです'); // [1, 2, 3, 6, 7] - not inside the Latin word
 ```
 
 ### The three tailoring attributes
@@ -107,6 +108,19 @@ The sets are measured one character at a time — 71 may not begin a line, 19 ma
 hang — with six unrestricted controls to show the sweep discriminates. The widely repeated version of
 these sets is **wrong in four places**: it lists `¢`, `£`, `¥` and `＃` as restricted, and PowerPoint
 restricts none of them while restricting the fullwidth `￡` and `￥` the list omits.
+
+**They reach only text tagged Japanese or Chinese**, by `@lang` or `@altLang`, whatever its script:
+40 of 40 bodies, against 24 for marks held in any language. A Japanese deck whose text is tagged
+`en-US` breaks before a `。`, and an English sentence does not hang its last full stop. So a breaker
+has to be told, a code point at a time:
+
+```ts
+import { breakOpportunities, holdsMarks } from '@pptx-studio/text';
+
+breakOpportunities('日本語。です'); // [1, 2, 3, 4, 5]
+const held = holdsMarks({ lang: 'ja-JP' }); // true
+breakOpportunities('日本語。です', { holdsMarksAt: () => held }); // [1, 2, 4, 5]
+```
 
 A `p:kinsoku` whose `@lang` is not East Asian makes PowerPoint **refuse the package outright** —
 "the file is corrupted and unreadable", with no repair offered.
@@ -302,15 +316,46 @@ Every attribute inherits on its own, through the placeholder chain, from any lev
 placeholder writing a bare `<a:bodyPr/>` is anchored where its master says, not at the schema
 default. 24 readings against 12 for both rivals.
 
-## What is not here yet
+## Where every baseline sits
 
-The **last** line of a block does not measure the same as the lines above it — 3.4 had to settle
-that to build a fit test, and it is `0.75 × advance + b × size`, floored at the advance while the
-advance is inside `C × size`. `b` and `C` are properties of the typeface: six faces are measured and
-committed, `faceLineMetrics()` **throws** for a seventh, and `APPROXIMATE_FACE_METRICS` has to be
-named to be used. Chromium's `TextMetrics` cannot supply either — Arial and Verdana report the same
-`fontBoundingBoxDescent` while their coefficients differ by ten times that. Sourcing them from the
-font itself is 8.1.
+Experiment T15: 947 probes, 360 of them one typeface at one line spacing, over 24 faces.
+[`corpus/ground-truth/line-spacing.json`](../../corpus/ground-truth/line-spacing.json) and
+[ADR 0067](../../docs/adr/phase-3-text/0067-every-baseline-follows-from-the-face.md).
+
+With `D = 1.2 × size × descent / (ascent + descent)`, both numbers from the typeface's own box:
+
+```
+lastLine = 0.75 × advance + min(D, 0.3 × size)
+           or the whole advance, if that is larger, up to max(1.2 × size, 4 × D)
+baseline = lastLine − D below the top of its line, on every line and not only the last
+```
+
+360 of 360 for both. Two readings of the baseline that are right at single spacing fit 45 and 101: the
+box's share of the advance, and the descent above the next line. The CSS half-leading every browser
+implements fits 4.
+
+```ts
+import { baselineDrop, createFaceBoxProbe, lastLineHeight, sharedSplit } from '@pptx-studio/text';
+
+const probe = createFaceBoxProbe();
+const arial = probe.box('Arial'); // { ascent: 0.905, descent: 0.212, … }
+baselineDrop(1.2 * 32, 32, arial); // 31.11 - single spacing, 32pt
+baselineDrop(2.4 * 32, 32, arial); // 57.6 - double: three quarters of the advance
+lastLineHeight(2.4 * 32, 32, arial); // 64.89 - and what the last line measures there
+
+// A line of two faces: the tallest part above the baseline over the deepest below.
+sharedSplit([
+  { box: arial, sizePt: 32 },
+  { box: probe.box('Courier New'), sizePt: 24 },
+]);
+```
+
+A superscript counts at two thirds of its size and small capitals at four fifths. The line's
+paragraph mark or closing break counts too, in its own face, at the size the run before it asks for.
+Lines of upright or stacked glyphs are centred instead, whatever the face: that is
+`CENTRED_SPLIT`.
+
+## What is not here yet
 
 **Thai over-runs.** PowerPoint segments Thai with a dictionary — it breaks `สวัสดี` from `ชาวโลก`, two
 words, and nowhere else. No rule over character classes produces that and no JavaScript library
@@ -329,12 +374,6 @@ from the Unicode block would be a sequence nothing has ever checked. Reversing a
 
 **118 date-pattern cells are missing**, mostly where a locale's calendar is not Gregorian or where
 ICU and Windows disagree on a component's spelling. `renderField` shows the cached text for those.
-
-Anchoring is 3.6 — which inherits a smaller question than it was given: not what the last line
-measures, but where the space goes when `spcFirstLastPara` is on, since the block grows a `spcBef`
-taller without the first line moving off the frame top. Alignment is 3.6's too: T5 shows a centred
-paragraph moves the bullet with the text, so the bullet is part of the aligned line, but its probes
-carry a marker run that contaminates the width and nothing quantitative is claimed.
 
 ## Which typeface a run actually gets
 
@@ -371,35 +410,7 @@ is also only comparable at one size — advances are not linear in size, by up t
 The three pairs this machine could confirm are `Arial = Helvetica`, `Times = Times New Roman` and
 `Courier = Courier New` — two names for one file, which is what the flag is supposed to mean.
 
-## The baseline, and the two rules a run draws (3.8)
-
-puts the baseline inside a line box at the typeface's own ascent-to-descent share of
-it. That is not the CSS half-leading model every browser implements — measured across eight faces and
-four sizes, this reading fits 36 of 36 and CSS fits 9, out by a fifth of a line on Courier New.
-
-\
-An underline and a strikethrough are geometry rather than : Chromium draws every
-face at 0.05em below the baseline and 0.1em thick, which matches PowerPoint on none of the eight
-faces measured, and CSS has no way to place a strikethrough at all. The per-face table is generated
-from the fixture by ; a face nobody measured makes
-throw, and is there to be reached for on purpose.
-
-, and
-[ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md).
-
-## The baseline, and the two rules a run draws (3.8)
-
-`baselineDrop` puts the baseline inside a line box at the typeface's own ascent-to-descent share of
-it. That is not the CSS half-leading model every browser implements — measured across eight faces
-and four sizes, this reading fits 36 of 36 and CSS fits 9, out by a fifth of a line on Courier New.
-
-```ts
-import { baselineDrop, createFaceBoxProbe, faceRules, underlineRules } from '@pptx-studio/text';
-
-const probe = createFaceBoxProbe();
-baselineDrop(1.2 * 32, probe.box('Arial')); // 31.11pt below the top of the line box
-underlineRules('sng', 32, faceRules('Arial')); // [{ top: 3.30, thickness: 2.40, ... }]
-```
+## The two rules a run draws
 
 An underline and a strikethrough are geometry rather than `text-decoration`: Chromium draws every
 face at 0.05em below the baseline and 0.1em thick, which matches PowerPoint on none of the eight
@@ -407,5 +418,29 @@ faces measured, and CSS has no way to place a strikethrough at all. The per-face
 from the fixture by `tools/ground-truth/render/text/write-tables.ts`; a face nobody measured makes
 `faceRules` throw, and `APPROXIMATE_FACE_RULES` is there to be reached for on purpose.
 
-`corpus/ground-truth/text-rendering.json`, and
-[ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md).
+```ts
+import { createFaceBoxProbe, faceRules, naturalDescent, underlineRules } from '@pptx-studio/text';
+
+const box = createFaceBoxProbe().box('Arial');
+const run = {
+  rules: faceRules('Arial'),
+  sizePt: 32,
+  risePt: 0,
+  belowPt: naturalDescent(32, box), // what its own line leaves below the baseline
+  widthPt: 100,
+  shifted: false,
+};
+underlineRules('sng', [run]); // [{ top: 3.30, thickness: 2.40, ... }]
+```
+
+**Underlined neighbours share one place**, whatever their faces, sizes, colours and kinds: the mean of
+what each run's own rule would be, weighed by the width it covers. So `underlineRules` takes every run
+of a stretch, and a renderer draws each part in its own colour. No underline leaves its run's own
+natural line. A highlight covers every face on the line, which `highlightReach` measures, and a
+stacked column's `columnHighlightReach`. 65 of 65 ruled bodies and 26 of 26 lit ones in T15, against 36
+for a rule a run and none for the line's own height.
+
+`corpus/ground-truth/text-rendering.json` and
+[ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md) for a run alone,
+`corpus/ground-truth/line-spacing.json` and
+[ADR 0067](../../docs/adr/phase-3-text/0067-every-baseline-follows-from-the-face.md) for a line of them.

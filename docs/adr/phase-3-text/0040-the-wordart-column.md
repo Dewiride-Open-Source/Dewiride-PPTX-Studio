@@ -92,6 +92,10 @@ paragraph, and its pens are 13.08, 28.68, 61.68, 98.04:
 So the two axes disagree about which box they follow, and only a mixed column
 shows it.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** A column is as wide as its cell at single spacing;
+> `a:lnSpc` scales it, 22 of 22 against 14, and an empty paragraph has a column of its mark's cell. It
+> breaks by the word and not by the cell, 16 of 16 against 2.
+
 ## The lines stacked the wrong way, and that was a bug
 
 Laying `wordArtVert` out meant reading the turn code again, and its lines came
@@ -165,3 +169,7 @@ thing that notices if a value is ever added.
 4. **`mongolianVert`'s column order was wrong for four sub-phases** and the
    corpus never noticed, because no corpus slide has a wrapping Mongolian frame.
    The probes that caught it are synthetic; a real deck would be better.
+
+> Question 3 is answered in [0067](./0067-every-baseline-follows-from-the-face.md). One rule runs down the
+> column off the left side of its leftmost glyph, a strikethrough crosses each glyph, and both renderers
+> draw them.

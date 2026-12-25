@@ -257,6 +257,10 @@ plausible guess here is exactly the silent wrong answer the engineering standard
 
 ## Open questions
 
+> Questions 1, 2 and 4 are answered in [0067](./0067-every-baseline-follows-from-the-face.md): the descent is
+> `1.2 × descent / (ascent + descent)` of the face's own box, the whole advance is kept up to four
+> of those descents, which is 106% for Courier New, and a line of several sizes is 1.2 of the largest.
+
 1. **What is `descent`?** A clean per-face ratio (Arial 0.2279 em, Courier New 0.3000, Verdana
    0.2075, Consolas 0.2571) that matches no `TextMetrics` value. 8.1's SFNT reader can answer it for
    a font the user supplies. Until then 3.6 uses the table.

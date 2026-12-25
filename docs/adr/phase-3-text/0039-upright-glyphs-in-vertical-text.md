@@ -82,6 +82,10 @@ function for a full-width glyph and differs for every other one; the `@` face
 having metrics of its own, which GDI denies — `@Yu Gothic` reports the identical
 `TEXTMETRIC` to `Yu Gothic`.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** The middle a glyph is centred on is half the advance at
+> single spacing only. At any other it is the baseline of a line split in half, 44 of 44 against 18, and a
+> bullet is set as the text is.
+
 **Yu Gothic is 0.039 of the em out across the line and nothing measured explains
 it.** It is 0.55pt at 14pt. It is recorded, asserted in a test so that nobody
 narrows it away, and left open.
@@ -162,3 +166,6 @@ which is a font metric nothing has measured; the typed error names it.
    the experiment whose record carries glyph ids. The `@` face has its own
    presentation forms for it, so its advance is not the horizontal one; no probe
    separates that yet.
+
+> Question 4 is answered in [0067](./0067-every-baseline-follows-from-the-face.md). A turned line is ruled as
+> one, by the rule of its deepest baseline, and both renderers draw it.

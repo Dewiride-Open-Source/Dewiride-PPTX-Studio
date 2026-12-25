@@ -573,7 +573,7 @@ choose<UprightRow>(
 /* Q3 - the baseline inside the line box                                      */
 /* -------------------------------------------------------------------------- */
 
-/** `MEASURED_FACE_METRICS` from sub-phase 3.4, as the rival this question has. */
+/** T4's per-face `b`, as the rival this question has. */
 const AUTOFIT_B: Readonly<Record<string, number>> = {
   Arial: 0.227618991,
   'Times New Roman': 0.234424476,

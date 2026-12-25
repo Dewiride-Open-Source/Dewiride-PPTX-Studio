@@ -1,21 +1,14 @@
 /**
- * Line breaking, re-derived from the T3 fixture.
+ * Line breaking, against the two experiments that read it out of PowerPoint.
  *
- * Every assertion below reads `corpus/ground-truth/line-breaks.json` and works
- * out what the answer should be from the measurement. None of them was written
- * by reading `break.ts`: a test that re-derives the rule fails when the code is
- * wrong, and a test written from the code passes forever and proves nothing.
- *
- * The centrepiece is the replay. The fixture carries the prefix widths that
- * sized every probe box, so the whole experiment - 2212 scored readings across twelve
- * packages - can be run again here with no browser and no PowerPoint, and the
- * implementation has to produce the same line 1 that PowerPoint did, on every
- * one of them.
+ * T3 (`corpus/ground-truth/line-breaks.json`) carries the prefix widths that sized its boxes, so
+ * all 2212 readings are replayed here. T15 (`line-spacing.json`) says what a run's language changes.
  */
 
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../../../../corpus/ground-truth/line-breaks.json' with { type: 'json' };
+import spacing from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 
 import {
   breakOpportunities,
@@ -23,8 +16,10 @@ import {
   toCodePoints,
   wrapText,
   type BreakTailoring,
+  type LineBox,
 } from './break.js';
 import { TextError } from '../errors.js';
+import { holdsMarks, type RunLanguages } from '../runs/languages.js';
 import {
   BUILT_IN_KINSOKU,
   HANGING_PUNCTUATION,
@@ -77,6 +72,17 @@ const sweeps = fixture.readings as readonly FixtureSweep[];
 const faceMetrics = fixture.faceMetrics as Readonly<
   Record<string, { family: string; hyphenPt: number; spacePt: number }>
 >;
+
+/** One T15 body: its paragraphs as written, and each line's stretches as PowerPoint placed them. */
+interface SetBody {
+  readonly id: string;
+  readonly asks: string;
+  readonly width: number;
+  readonly xml: string;
+  /** Text, where it starts along its line, and its baseline. */
+  readonly drawn: readonly (readonly [text: string, along: number, across: number])[];
+}
+const setBodies = spacing.bodies as unknown as readonly SetBody[];
 
 const stringById = new Map(strings.map((s) => [s.id, s]));
 const deckById = new Map(decks.map((d) => [d.deck, d]));
@@ -137,26 +143,23 @@ function measurerFor(str: FixtureString) {
   };
 }
 
-/** Replay one reading and return the length of line 1 the implementation produced. */
-function replay(reading: FixtureReading): number {
+/** One reading's box, set again. Only its East Asian strings were written in Japanese runs. */
+function replay(reading: FixtureReading): readonly LineBox[] {
   const str = stringById.get(reading.string);
   const deck = deckById.get(reading.deck);
-  if (str === undefined || deck === undefined) {
-    throw new Error(`${reading.label}: missing string or deck`);
+  const metrics = str === undefined ? undefined : faceMetrics[str.face];
+  if (str === undefined || deck === undefined || metrics === undefined) {
+    throw new Error(`${reading.label}: missing string, deck or face`);
   }
-  const metrics = faceMetrics[str.face];
-  if (metrics === undefined) throw new Error(`no face metrics for ${str.face}`);
-  const lines = wrapText({
+  return wrapText({
     text: str.text,
     widthPt: reading.boxPt,
     measure: measurerFor(str),
-    hyphenWidthPt: metrics.hyphenPt,
+    measureHyphen: () => metrics.hyphenPt,
+    holdsMarksAt: () => str.face === 'ea',
     tailoring: reading.flags,
     kinsoku: kinsokuForDeck(deck),
   });
-  const first = lines[0];
-  if (first === undefined) throw new Error(`${reading.label}: produced no lines`);
-  return first.end;
 }
 
 const isThai = (r: FixtureReading): boolean => r.face === 'thai';
@@ -168,7 +171,7 @@ describe('the T3 replay', () => {
     for (const reading of readings) {
       if (isThai(reading)) continue;
       checked += 1;
-      const got = replay(reading);
+      const got = replay(reading)[0]?.end;
       if (got !== reading.lineOne) {
         misses.push(`${reading.label} expected ${String(reading.lineOne)} got ${String(got)}`);
       }
@@ -178,34 +181,19 @@ describe('the T3 replay', () => {
   });
 
   it('produces the exact text PowerPoint put on line 1', () => {
-    // A length can agree by accident where a slice agrees only if the break is
-    // in the same place, so the whole line is checked and not just its size.
     for (const reading of readings) {
       if (isThai(reading) || reading.deck !== 'latin') continue;
-      const str = stringById.get(reading.string);
-      const deck = deckById.get(reading.deck);
-      if (str === undefined || deck === undefined) throw new Error('missing');
-      const metrics = faceMetrics[str.face];
-      if (metrics === undefined) throw new Error('missing metrics');
-      const lines = wrapText({
-        text: str.text,
-        widthPt: reading.boxPt,
-        measure: measurerFor(str),
-        hyphenWidthPt: metrics.hyphenPt,
-        tailoring: reading.flags,
-        kinsoku: kinsokuForDeck(deck),
-      });
-      const points = [...str.text];
-      expect(lines[0]?.text, reading.label).toBe(points.slice(0, reading.lineOne).join(''));
+      const points = [...(stringById.get(reading.string)?.text ?? '')];
+      expect(replay(reading)[0]?.text, reading.label).toBe(
+        points.slice(0, reading.lineOne).join(''),
+      );
     }
   });
 
   it('over-runs Thai in exactly the places the fixture records, and no more', () => {
-    // PowerPoint segments Thai with a dictionary. We do not, and no JavaScript
-    // library carries one, so this is a scope boundary rather than a bug - see
-    // ADR 0029. The count is pinned so the gap fails the suite if it grows.
+    // PowerPoint segments Thai with a dictionary, which nothing here carries (ADR 0029).
     const thai = readings.filter(isThai);
-    const misses = thai.filter((r) => replay(r) !== r.lineOne);
+    const misses = thai.filter((r) => replay(r)[0]?.end !== r.lineOne);
     const recorded = fixture.rules.thai as { fits: number; total: number };
     expect(thai.length).toBe(recorded.total);
     expect(thai.length - misses.length).toBe(recorded.fits);
@@ -394,21 +382,29 @@ describe('the kinsoku sets', () => {
   });
 
   it('replaces the built-in list entirely, leaving no hard core', () => {
-    // Measured with empty sets: every position in every East Asian probe
-    // became an opportunity, including the one before an ideographic comma.
     const empty: KinsokuSets = { noStart: new Set(), noEnd: new Set() };
     const jp = '\u65e5\u672c\u8a9e\u3001\u30c6\u30b9\u30c8\u3002\u3067\u3059';
-    expect(breakOpportunities(jp, { kinsoku: empty })).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(breakOpportunities(jp)).not.toContain(3);
-    expect(breakOpportunities(jp)).not.toContain(7);
+    const inJapanese = (kinsoku?: KinsokuSets): readonly number[] =>
+      breakOpportunities(jp, { kinsoku, holdsMarksAt: () => true });
+    expect(inJapanese(empty)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(inJapanese()).not.toContain(3);
+    expect(inJapanese()).not.toContain(7);
   });
 
   it('applies only to East Asian positions, not to every break', () => {
-    // The reading ECMA supports would suppress the space break here. Measured:
-    // a package forbidding `b` at the start of a line changed nothing about
-    // English text.
     const latin: KinsokuSets = { noStart: new Set(['b']), noEnd: new Set(['a']) };
-    expect(breakOpportunities('aaaa bbbb', { kinsoku: latin })).toEqual([5]);
+    expect(breakOpportunities('aaaa bbbb', { kinsoku: latin, holdsMarksAt: () => true })).toEqual([
+      5,
+    ]);
+  });
+
+  it('holds nothing in text whose language nobody states', () => {
+    const jp = '\u65e5\u672c\u8a9e\u3001\u30c6\u300c\u30b9';
+    expect(breakOpportunities(jp)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(breakOpportunities(jp, { holdsMarksAt: () => true })).toEqual([1, 2, 4, 5]);
+    // The mark's own run decides, not its neighbours'.
+    expect(breakOpportunities(jp, { holdsMarksAt: (at) => at === 3 })).toEqual([1, 2, 4, 5, 6]);
+    expect(breakOpportunities(jp, { holdsMarksAt: (at) => at === 5 })).toEqual([1, 2, 3, 4, 5]);
   });
 });
 
@@ -422,51 +418,89 @@ describe('the fit test', () => {
         text: 'aaaa bbbb',
         widthPt: 4,
         measure: mono,
-        hyphenWidthPt: 1,
+        measureHyphen: () => 1,
         tailoring: { hangingPunct },
       });
       expect(lines[0]?.end, String(hangingPunct)).toBe(5);
-      expect(lines[0]?.measuredEnd, String(hangingPunct)).toBe(4);
+      expect(lines[0]?.visibleEnd, String(hangingPunct)).toBe(4);
     }
   });
 
   it('hangs one comma or full stop when hangingPunct is on, and not when it is off', () => {
     const jp = '\u65e5\u672c\u8a9e\u3001\u30c6\u30b9\u30c8';
-    const on = wrapText({ text: jp, widthPt: 3, measure: mono, hyphenWidthPt: 1 });
-    expect(on[0]?.end).toBe(4);
-    expect(on[0]?.measuredEnd).toBe(3);
-    const off = wrapText({
-      text: jp,
-      widthPt: 3,
-      measure: mono,
-      hyphenWidthPt: 1,
-      tailoring: { hangingPunct: false },
-    });
+    const setJapanese = (widthPt: number, tailoring?: BreakTailoring): LineBox | undefined =>
+      wrapText({
+        text: jp,
+        widthPt,
+        measure: mono,
+        measureHyphen: () => 1,
+        holdsMarksAt: () => true,
+        tailoring,
+      })[0];
+    // The mark is outside the column, but on the line, and an alignment counts it.
+    expect(setJapanese(3)).toMatchObject({ end: 4, visibleEnd: 4, hangs: true });
+    expect(setJapanese(4)).toMatchObject({ end: 4, visibleEnd: 4, hangs: false });
     // Position 3 is closed - the comma may not begin a line - so it falls to 2.
-    expect(off[0]?.end).toBe(2);
+    expect(setJapanese(3, { hangingPunct: false })).toMatchObject({ end: 2, hangs: false });
+  });
+
+  it('hangs no mark of a language that does not', () => {
+    const lines = wrapText({
+      text: 'aa bb.',
+      widthPt: 5,
+      measure: mono,
+      measureHyphen: () => 1,
+    });
+    expect(lines.map(({ text }) => text)).toEqual(['aa ', 'bb.']);
+  });
+
+  it('hangs a mark before the spaces its line closes with', () => {
+    const text = '\u65e5\u672c\u3001 \u65e5\u672c';
+    const [first] = wrapText({
+      text,
+      widthPt: 2,
+      measure: mono,
+      measureHyphen: () => 1,
+      holdsMarksAt: () => true,
+    });
+    expect(first).toMatchObject({ end: 4, visibleEnd: 3, hangs: true });
   });
 
   it('charges a soft-hyphen break for the hyphen it draws', () => {
     const text = 'aa bbbb\u00adcccc';
     const points = [...text];
-    // A soft hyphen has no advance until a line ends on it, so the measurer
-    // must not charge for it either - which `mono` would, being one point per
-    // code point. This is the real shape of the question.
+    // A soft hyphen has no advance of its own, which `mono` would give it.
     const shy = (start: number, end: number): number => {
       let w = 0;
       for (let i = start; i < end; i += 1) if (points[i] !== '\u00ad') w += 1;
       return w;
     };
-    // Eight code points measure seven, so with no hyphen to draw the break at
-    // the soft hyphen fits a seven-point box.
-    const free = wrapText({ text, widthPt: 7, measure: shy, hyphenWidthPt: 0 });
+    // Eight code points measure seven, so with a hyphen of no width the break fits.
+    const free = wrapText({ text, widthPt: 7, measure: shy, measureHyphen: () => 0 });
     expect(free[0]?.end).toBe(8);
     expect(free[0]?.hyphen).toBe(true);
-    // Charge for the hyphen and the same break no longer fits, so it falls all
-    // the way back to the space - which is what PowerPoint did.
-    const charged = wrapText({ text, widthPt: 7, measure: shy, hyphenWidthPt: 1 });
+    const charged = wrapText({ text, widthPt: 7, measure: shy, measureHyphen: () => 1 });
     expect(charged[0]?.end).toBe(3);
     expect(charged[0]?.hyphen).toBe(false);
+    // It is measured in the run the soft one is in.
+    const asked: number[] = [];
+    const measureHyphen = (at: number): number => {
+      asked.push(at);
+      return 0;
+    };
+    wrapText({ text, widthPt: 7, measure: shy, measureHyphen });
+    expect(asked).toEqual([7]);
+  });
+
+  it('neither draws nor charges for a hyphen where the text ends at a soft one', () => {
+    const [line, ...rest] = wrapText({
+      text: 'aa bbbb\u00ad',
+      widthPt: 8,
+      measure: mono,
+      measureHyphen: () => 5,
+    });
+    expect(line).toMatchObject({ end: 8, hyphen: false });
+    expect(rest).toEqual([]);
   });
 
   it('force-breaks an unbreakable word, even with latinLnBrk="0"', () => {
@@ -475,7 +509,7 @@ describe('the fit test', () => {
         text: 'antidisestablishmentarian',
         widthPt: 5,
         measure: mono,
-        hyphenWidthPt: 1,
+        measureHyphen: () => 1,
         tailoring: { latinLnBrk },
       });
       expect(lines[0]?.end, String(latinLnBrk)).toBe(5);
@@ -483,37 +517,32 @@ describe('the fit test', () => {
   });
 
   it('prefers a real opportunity over a forced break', () => {
-    // With a space at 3, a box that could hold ten code points still stops at
-    // the space rather than force-breaking inside the word.
     const lines = wrapText({
       text: 'ab antidisestablishmentarian',
       widthPt: 10,
       measure: mono,
-      hyphenWidthPt: 1,
+      measureHyphen: () => 1,
     });
     expect(lines[0]?.end).toBe(3);
   });
 
   it('always advances, so a box narrower than one code point still terminates', () => {
-    const lines = wrapText({ text: 'abc', widthPt: 0.25, measure: mono, hyphenWidthPt: 1 });
+    const lines = wrapText({ text: 'abc', widthPt: 0.25, measure: mono, measureHyphen: () => 1 });
     expect(lines.map((l) => l.text)).toEqual(['a', 'b', 'c']);
   });
 
   it('gives one line when the whole text fits', () => {
-    // The end of the text has to be a candidate in its own right. Without it the
-    // last opportunity wins, and text that fits comfortably still wraps - a
-    // mutation that dropped the candidate survived every other assertion here.
-    const lines = wrapText({ text: 'aa bb cc', widthPt: 100, measure: mono, hyphenWidthPt: 1 });
+    const lines = wrapText({
+      text: 'aa bb cc',
+      widthPt: 100,
+      measure: mono,
+      measureHyphen: () => 1,
+    });
     expect(lines).toHaveLength(1);
     expect(lines[0]?.text).toBe('aa bb cc');
   });
 
   it('looks past a soft-hyphen candidate that does not fit', () => {
-    // The candidate scan stops at the first opportunity that does not fit,
-    // which is sound because the charged width rises from one opportunity to
-    // the next - except at a soft hyphen, whose drawn hyphen can make it cost
-    // more than a *later* break where a space hangs instead. So a failed soft
-    // hyphen must not end the scan.
     const text = 'ab\u00adcd efghi';
     const points = [...text];
     const measure = (start: number, end: number): number => {
@@ -521,22 +550,14 @@ describe('the fit test', () => {
       for (let i = start; i < end; i += 1) if (points[i] !== '\u00ad') w += 1;
       return w;
     };
-    // Opportunities are 3 (the soft hyphen) and 6 (the space). At a width of 8
-    // the soft hyphen costs 2 plus a 7-point hyphen and fails; the space break
-    // charges 4 and fits; the whole text costs 9 and does not. Ending the scan
-    // at the soft hyphen loses the space break, falls through to the forced
-    // path, and returns nine code points instead of six.
-    const lines = wrapText({ text, widthPt: 8, measure, hyphenWidthPt: 7 });
+    // In eight points the soft hyphen costs 2 and its hyphen 7, but the later space only 4.
+    const lines = wrapText({ text, widthPt: 8, measure, measureHyphen: () => 7 });
     expect(lines[0]?.end).toBe(6);
     expect(lines[0]?.hyphen).toBe(false);
   });
 
   it('scans past a dip when forced to break mid-word', () => {
-    // Prefix widths are not monotone in a shaped script: T3 measured Arabic
-    // مرحبا at 45.3pt where مرحب, one letter shorter, is 51.0pt. So the forced
-    // path cannot stop at the first prefix that overflows - it has to keep
-    // looking, and the measured dip is what says how far. Eleven percent there;
-    // the scan gives up at twice the box, which no ligature recovers from.
+    // T3 measured مرحبا at 45.3pt, where مرحب, one letter shorter, is 51.0pt.
     const widths = [0, 1, 2, 3, 5, 4, 6];
     const measure = (start: number, end: number): number => {
       const a = widths[start];
@@ -544,33 +565,135 @@ describe('the fit test', () => {
       if (a === undefined || b === undefined) throw new Error('out of range');
       return b - a;
     };
-    const lines = wrapText({ text: 'abcdef', widthPt: 4, measure, hyphenWidthPt: 1 });
-    // Five code points measure 4 and fit; four measure 5 and do not. A scan
-    // that stopped at the first overflow would return three.
+    const lines = wrapText({ text: 'abcdef', widthPt: 4, measure, measureHyphen: () => 1 });
+    // Five code points measure 4 and fit; four measure 5 and do not.
     expect(lines[0]?.end).toBe(5);
   });
 
   it('takes the trailing spaces with a forced break too', () => {
-    // Measured: an ideographic comma may not begin a line, so a two-character
-    // box on `aa \u3001bb` has no opportunity at all - and PowerPoint still
-    // returned three code points, the space among them.
+    // The comma may not begin a line, so nothing in two points is an opportunity (T3).
     const lines = wrapText({
       text: 'aa \u3001bb',
       widthPt: 2,
       measure: mono,
-      hyphenWidthPt: 1,
+      measureHyphen: () => 1,
+      holdsMarksAt: () => true,
     });
-    expect(lines[0]?.text).toBe('aa ');
-    expect(lines[0]?.measuredEnd).toBe(2);
+    expect(lines[0]).toMatchObject({ text: 'aa ', visibleEnd: 2 });
   });
 
   it('covers the text exactly once, with no gap and no overlap', () => {
     const text = 'alpha beta gamma delta epsilon';
-    const lines = wrapText({ text, widthPt: 9, measure: mono, hyphenWidthPt: 1 });
+    const lines = wrapText({ text, widthPt: 9, measure: mono, measureHyphen: () => 1 });
     expect(lines.map((l) => l.text).join('')).toBe(text);
     for (let i = 1; i < lines.length; i += 1) {
       expect(lines[i]?.start).toBe(lines[i - 1]?.end);
     }
+  });
+});
+
+describe('the language of a run', () => {
+  const SIZE = 20;
+  const tagged = setBodies.filter(({ asks }) => asks === 'tagged');
+
+  /** What a tag states, over what its paragraph gives a run that states nothing. */
+  function languagesIn(attrs: string, inherited: RunLanguages = {}): RunLanguages {
+    const read = (name: string): string | undefined =>
+      new RegExp(` ${name}="([^"]*)"`).exec(attrs)?.[1];
+    return {
+      lang: read('lang') ?? inherited.lang,
+      altLang: read('altLang') ?? inherited.altLang,
+    };
+  }
+
+  /** A body's lines as PowerPoint drew them: what each shows, and where that starts. */
+  const drawnIn = ({ drawn }: SetBody): readonly string[] =>
+    [...new Set(drawn.map(([, , across]) => across))].map((across) => {
+      const line = drawn.filter((stretch) => stretch[2] === across);
+      return `${line.map(([text]) => text.replaceAll(' ', '')).join('')} at ${String(Math.round(line[0]?.[1] ?? 0))}`;
+    });
+
+  /** The same lines from `wrapText`, where a run's marks are held as one reading says. */
+  function setAs(
+    { xml, width }: SetBody,
+    holds: (own: RunLanguages) => boolean,
+  ): readonly string[] {
+    const inherited = languagesIn(/<a:defRPr([^>]*)>/.exec(xml)?.[1] ?? '');
+    const chars = [...xml.matchAll(/<a:rPr([^>]*)>(.*?)<a:t>([^<]*)</g)].flatMap(
+      ([, attrs = '', fonts = '', text = '']) =>
+        [...text].map((char) => ({
+          char,
+          own: languagesIn(attrs, inherited),
+          em: fonts.includes('Courier') ? 1229 / 2048 : isEastAsian(char) ? 1 : 0.5,
+        })),
+    );
+    const measure = (from: number, to: number): number =>
+      chars.slice(from, to).reduce((sum, { em }) => sum + em * SIZE, 0);
+    return wrapText({
+      text: chars.map(({ char }) => char).join(''),
+      widthPt: width,
+      measure,
+      measureHyphen: () => 0,
+      holdsMarksAt: (at) => holds(chars[at]?.own ?? {}),
+    }).map(({ start, text }) => {
+      const spaces = text.length - text.trimStart().length;
+      return `${text.replaceAll(' ', '')} at ${String(Math.round(measure(start, start + spaces)))}`;
+    });
+  }
+
+  it('ends every line where PowerPoint ended it', () => {
+    expect(tagged).toHaveLength(40);
+    for (const body of tagged) expect(setAs(body, holdsMarks), body.id).toEqual(drawnIn(body));
+  });
+
+  it.each([
+    ['whatever the language', () => true, 16],
+    ['in none', () => false, 24],
+    ['by the first tag alone', ({ lang }: RunLanguages) => holdsMarks({ lang }), 5],
+    ['in Korean too', (own: RunLanguages) => holdsMarks(own) || own.lang === 'ko-KR', 1],
+  ])('would not, were a mark held %s', (_reading, holds, misses) => {
+    const wrong = tagged.filter((body) => setAs(body, holds).join() !== drawnIn(body).join());
+    expect(wrong.map(({ id }) => id)).toHaveLength(misses);
+  });
+});
+
+describe('a first line of its own width', () => {
+  const WORDS = 'aaaa bbbb cccc dddd';
+  /** Courier New at 20 pt, which T15 set these bodies in. */
+  const measure = (from: number, to: number): number => (to - from) * 12;
+  const linesOf = (widthPt: number, firstWidthPt?: number, text = WORDS): readonly string[] =>
+    wrapText({ text, widthPt, firstWidthPt, measure, measureHyphen: () => 0 }).map(
+      ({ start, end }) => text.slice(start, end).trim(),
+    );
+  const bodies = setBodies.filter(({ id }) => /^(indent|hung)-\d/.test(id));
+
+  it('is the column past where the line starts, as PowerPoint wrapped it', () => {
+    expect(bodies).toHaveLength(8);
+    for (const { id, width, drawn } of bodies) {
+      // Both are 36 points: one indents the first line, the other every line but the first.
+      const [first, rest] = id.startsWith('indent') ? [width - 36, width] : [width, width - 36];
+      expect(linesOf(rest, first), id).toEqual(drawn.map(([text]) => text));
+    }
+  });
+
+  it('breaks a word too long for it where it ends, and the rest where the others end', () => {
+    expect(linesOf(60, 36, 'abcdefghij')).toEqual(['abc', 'defgh', 'ij']);
+    expect(linesOf(36, 60, 'abcdefghij')).toEqual(['abcde', 'fgh', 'ij']);
+  });
+
+  it('gives a word that does not fit in it to the line after', () => {
+    expect(linesOf(120, 36, 'aaa bbb')).toEqual(['aaa', 'bbb']);
+    expect(linesOf(36, 120, 'aaa bbb')).toEqual(['aaa bbb']);
+  });
+
+  it('is the width of every other line where none is given', () => {
+    expect(linesOf(120)).toEqual(linesOf(120, 120));
+    expect(linesOf(120)).toEqual(['aaaa bbbb', 'cccc dddd']);
+  });
+
+  it('is refused where it is not positive', () => {
+    expect(() => linesOf(120, 0)).toThrow(TextError);
+    expect(() => linesOf(120, Number.NaN)).toThrow(TextError);
   });
 });
 
@@ -579,39 +702,38 @@ describe('input validation', () => {
 
   it('refuses a width that is not positive', () => {
     for (const widthPt of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(() => wrapText({ text: 'a', widthPt, measure: mono, hyphenWidthPt: 0 })).toThrow(
+      expect(() => wrapText({ text: 'a', widthPt, measure: mono, measureHyphen: () => 0 })).toThrow(
         TextError,
       );
     }
   });
 
-  it('refuses a hyphen advance that is not a width', () => {
-    expect(() => wrapText({ text: 'a', widthPt: 10, measure: mono, hyphenWidthPt: -1 })).toThrow(
-      /hyphen width/,
-    );
+  it('refuses a hyphen advance that is not a width, where a line could need one', () => {
+    for (const width of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const wrap = (text: string): readonly LineBox[] =>
+        wrapText({ text, widthPt: 10, measure: mono, measureHyphen: () => width });
+      expect(() => wrap('a\u00adb')).toThrow(/hyphen width/);
+      expect(wrap('ab')).toHaveLength(1);
+    }
   });
 
   it('returns no lines for empty text', () => {
-    expect(wrapText({ text: '', widthPt: 10, measure: mono, hyphenWidthPt: 0 })).toEqual([]);
+    expect(wrapText({ text: '', widthPt: 10, measure: mono, measureHyphen: () => 0 })).toEqual([]);
   });
 });
 
 describe('East Asian classification', () => {
   it('puts every restricted character inside an East Asian position', () => {
-    // The filter runs on positions, not characters, and a restricted character
-    // need not itself be East Asian - the sets include ASCII punctuation, which
-    // is restricted only because of the ideographs around it. So the sweep is
-    // replayed: the same string it was measured in, and the same two positions.
+    // The sets hold ASCII punctuation too, so each mark is asked about in the string T3 used.
     const measured = fixture.kinsoku as {
       mayNotBeginLine: readonly string[];
       mayNotEndLine: readonly string[];
     };
-    const at = (ch: string): readonly number[] => breakOpportunities(`日本語${ch}テスト`);
+    const at = (ch: string): readonly number[] =>
+      breakOpportunities(`日本語${ch}テスト`, { holdsMarksAt: () => true });
     const name = (ch: string): string => `U+${(ch.codePointAt(0) ?? 0).toString(16)}`;
     for (const ch of measured.mayNotBeginLine) {
       expect(at(ch), `${name(ch)} may not begin a line`).not.toContain(3);
-      // ...and it must still be free on the other side, or the probe proves
-      // nothing about which of the two sets it is in.
       expect(at(ch), `${name(ch)} may still end a line`).toContain(4);
     }
     for (const ch of measured.mayNotEndLine) {
@@ -623,7 +745,7 @@ describe('East Asian classification', () => {
   it('leaves an unrestricted character both positions', () => {
     for (const ch of (fixture.kinsoku as { unrestrictedControls: readonly string[] })
       .unrestrictedControls) {
-      const opps = breakOpportunities(`日本語${ch}テスト`);
+      const opps = breakOpportunities(`日本語${ch}テスト`, { holdsMarksAt: () => true });
       expect(opps, ch).toContain(3);
       expect(opps, ch).toContain(4);
     }

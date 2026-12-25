@@ -3,17 +3,16 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import {
-  APPROXIMATE_FACE_METRICS,
   AUTOFIT_LADDER,
   NATURAL_LINE_FACTOR,
   breakOpportunities,
   createCanvasMeasurer,
+  createFaceBoxProbe,
   effectiveFontSize,
-  faceLineMetrics,
   fitAutofit,
-  hasFaceLineMetrics,
   naturalLineHeight,
   wrapText,
+  type FaceBox,
   type LineBox,
 } from '@pptx-studio/text';
 
@@ -62,8 +61,10 @@ export function Wrap() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       let measurer: ReturnType<typeof createCanvasMeasurer>;
+      let box: FaceBox;
       try {
         measurer = createCanvasMeasurer();
+        box = createFaceBoxProbe().box(family);
       } catch {
         setNoCanvas(true);
         return;
@@ -74,20 +75,17 @@ export function Wrap() {
         return wrapText({
           text,
           widthPt,
-          hyphenWidthPt: measurer.measure('-', font).width,
           measure: (from, to) => measurer.measure(points.slice(from, to).join(''), font).width,
+          measureHyphen: () => measurer.measure('-', font).width,
         });
       };
-      const metrics = hasFaceLineMetrics(family)
-        ? faceLineMetrics(family)
-        : APPROXIMATE_FACE_METRICS;
       const fitted = fitAutofit({
         bodyHeightPt: heightPt,
         layout: (scale) => [
           {
             lines: wrapAt(effectiveFontSize(sizePt * 100, scale.fontScale) / 100).length,
             sz: sizePt * 100,
-            metrics,
+            box,
           },
         ],
       });

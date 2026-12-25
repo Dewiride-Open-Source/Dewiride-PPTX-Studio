@@ -1,34 +1,8 @@
 /**
- * `@pptx-studio/text` - text measurement and the line model.
+ * `@pptx-studio/text` - measurement, lines, breaking, autofit, bullets, fields, frames and faces.
  *
- * Sub-phase 3.2: what a line box is, how far apart two baselines sit, and how
- * wide a run is. Every rule was measured against Microsoft PowerPoint in
- * experiment T2 - 2091 probes across five packages, read back through the
- * object model - rather than argued from the standard, because on the questions
- * that decide a line count the standard either says nothing or says something
- * PowerPoint does not do:
- *
- * - The line box is a **font-independent 1.2 x the font size**. Thirteen faces,
- *   seven sizes, one number. ECMA-376 does not mention it.
- * - `a:lnSpc` **percent multiplies the line box**, not the font size, so 150% at
- *   18pt is 32.4pt and not 27pt; `a:spcPts` is used raw with no 1.2 anywhere.
- * - The percentage is **rounded half up to a whole percent** before use, so
- *   `val="106667"` is 107%.
- * - `a:rPr/@kern` is a **minimum font size, inclusive**, and `kern="0"` means
- *   never - not the boolean every implementation reaches for first.
- * - `a:rPr/@spc` is an **absolute length in points**, applied after every
- *   character including the last, which is what CSS `letter-spacing` does.
- *
- * The fixture is `corpus/ground-truth/text-metrics.json`; the reasoning and the
- * refuted alternatives are in `docs/adr/phase-3-text/0028-measurement-and-the-line-model.md`.
- *
- * Sub-phase 3.3 added line breaking - which turned out not to be a tailoring of
- * UAX#14 but a much smaller rule that UAX#14 is a superset of - and 3.4 added
- * autofit, whose fit test forced the one question 3.2 left open: what the
- * *last* line of a block measures. It is `0.75 x advance + b x size` with `b` a
- * property of the typeface, floored at the advance while the advance is inside
- * `C x size`. See `autofit.ts`, `docs/adr/phase-3-text/0029-line-breaking.md` and
- * `docs/adr/phase-3-text/0030-autofit.md`.
+ * Every rule here was measured against PowerPoint. The README lists them with their fixtures, and
+ * the evidence is in `docs/adr/phase-3-text/`.
  */
 
 export { TextError, type TextErrorCode } from './errors.js';
@@ -44,10 +18,15 @@ export {
 } from './lines/line-model.js';
 
 export {
+  CENTRED_SPLIT,
   FACE_BOX_PX,
   baselineDrop,
-  baselineShare,
+  centredDrop,
   createFaceBoxProbe,
+  lastLineHeight,
+  naturalDescent,
+  sharedSplit,
+  type BaselineSplit,
   type FaceBox,
   type FaceBoxProbe,
 } from './lines/baseline.js';
@@ -55,15 +34,18 @@ export {
 export {
   APPROXIMATE_FACE_RULES,
   MEASURED_FACE_RULES,
-  decoratedStretches,
   faceRules,
   hasFaceRules,
+  columnHighlightReach,
+  highlightReach,
   strikeRules,
   underlineRules,
   type DrawnRule,
   type FaceRules,
+  type HighlightReach,
   type RuleMetrics,
   type RulePattern,
+  type RuledRun,
   type Strike,
   type Underline,
 } from './runs/decoration.js';
@@ -76,6 +58,7 @@ export {
 } from './lines/kinsoku.js';
 
 export {
+  SOFT_HYPHEN,
   breakOpportunities,
   isEastAsian,
   toCodePoints,
@@ -88,23 +71,18 @@ export {
 } from './lines/break.js';
 
 export {
-  APPROXIMATE_FACE_METRICS,
   AUTOFIT_LADDER,
-  MEASURED_FACE_METRICS,
   SHAPE_AUTOFIT_SLACK,
   autofitAdvance,
   effectiveFontSize,
-  faceLineMetrics,
   fitAutofit,
-  hasFaceLineMetrics,
-  lastLineHeight,
+  paragraphSpace,
   requiredShapeHeight,
   storedScale,
   textBodyHeight,
   type AutofitRequest,
   type AutofitResult,
   type AutofitScale,
-  type FaceLineMetrics,
   type ParagraphBox,
 } from './lines/autofit.js';
 
@@ -170,6 +148,8 @@ export {
 } from './fields/fields.js';
 
 export { FIELD_DATE_PATTERNS } from './fields/field-formats.gen.js';
+
+export { holdsMarks, isThai, spreadsCharacters, type RunLanguages } from './runs/languages.js';
 
 export {
   scriptSlotOf,

@@ -1,17 +1,9 @@
 /**
- * A laid-out block as SVG: real `<text>` and `<tspan>`, never `foreignObject`.
+ * A laid-out block as SVG: real `<text>` and `<tspan>`, never `foreignObject`, which taints a canvas
+ * and which Safari drops inside an `<img>`.
  *
- * `foreignObject` taints a canvas, so a slide holding one cannot be rasterised
- * for a thumbnail, and Safari drops it inside an `<img>` without a word. The
- * cost of doing it properly is this file.
- *
- * ## One `<text>` per line, one `<tspan>` per piece, and no `x` on the tspans
- *
- * T8 measured that a line is shaped as one string and that a run boundary splits
- * only the drawing call - a kern crosses it, 6 of 6. A `<tspan>` carrying its own
- * `x` restarts shaping at that point and loses exactly that kern, so the pieces
- * flow instead and only the line is placed. Justification is `word-spacing` for
- * the same reason.
+ * A line is one `<text>` and its pieces flow, since a `<tspan>` with an `x` of its own loses the kern
+ * across a run boundary that PowerPoint keeps (T8). ADR 0034.
  */
 
 import { toHexColor, type Rgba } from '@pptx-studio/paint';
@@ -19,14 +11,12 @@ import { toHexColor, type Rgba } from '@pptx-studio/paint';
 import { element, text as textNode, type SvgElement, type SvgNode } from '../node.js';
 import { EMU_PER_POINT } from '../transform.js';
 
-import type { PieceRule, TextBlock, TextLine, TextPiece, UprightGlyph } from './layout.js';
+import type { TextRule } from './decoration.js';
+import type { TextBlock } from './layout.js';
+import type { TextLine } from './lines.js';
+import type { TextPiece, UprightGlyph } from './pieces.js';
 
-/**
- * `#rrggbb`, with alpha handed over separately as SVG wants it.
- *
- * Through `toHexColor`, because `Rgba` channels are 0..1 and a renderer that
- * treats them as bytes paints everything black.
- */
+/** `#rrggbb`, with alpha handed over separately as SVG wants it. */
 function paint(color: Rgba | null): { fill: string; opacity: number | null } {
   if (color === null) return { fill: 'currentColor', opacity: null };
   return { fill: `#${toHexColor(color)}`, opacity: color.a >= 1 ? null : color.a };
@@ -41,31 +31,27 @@ const DASHES: Readonly<Record<string, readonly number[]>> = {
   dotDotDash: [1, 3, 1, 3, 4, 3],
 };
 
-function ruleNode(
-  rule: PieceRule,
-  x: number,
-  baseline: number,
-  fill: string,
-  opacity: number | null,
-): SvgElement {
+function ruleNode(rule: TextRule, line: TextLine): SvgElement {
+  const { fill, opacity } = paint(rule.color);
+  const x = line.leftPt + rule.leftPt;
+  const y = line.baselinePt + rule.topPt;
   const dash = DASHES[rule.pattern];
   if (dash === undefined && !rule.wavy) {
     return element('rect', {
-      x: x + rule.leftPt,
-      y: baseline + rule.topPt,
+      x,
+      y,
       width: rule.widthPt,
       height: rule.thickness,
       fill,
       ...(opacity === null ? {} : { 'fill-opacity': opacity }),
     });
   }
-  // A patterned or wavy rule is a stroked line: a dash array needs a stroke, and
-  // a wave needs a path, and both keep the rule one element per stretch.
-  const middle = baseline + rule.topPt + rule.thickness / 2;
+  // A dash array needs a stroke and a wave a path, and either keeps the rule one element.
+  const middle = y + rule.thickness / 2;
   return element('path', {
     d: rule.wavy
-      ? wave(x + rule.leftPt, middle, rule.widthPt, rule.thickness)
-      : `M${String(x + rule.leftPt)} ${String(middle)}h${String(rule.widthPt)}`,
+      ? wave(x, middle, rule.widthPt, rule.thickness)
+      : `M${String(x)} ${String(middle)}h${String(rule.widthPt)}`,
     fill: 'none',
     stroke: fill,
     ...(opacity === null ? {} : { 'stroke-opacity': opacity }),
@@ -87,6 +73,7 @@ function wave(x: number, y: number, width: number, thickness: number): string {
   return parts.join('');
 }
 
+/** What a piece looks like, wherever it goes. */
 function pieceAttrs(piece: TextPiece): Record<string, string | number | null> {
   const { fill, opacity } = paint(piece.color);
   return {
@@ -94,31 +81,18 @@ function pieceAttrs(piece: TextPiece): Record<string, string | number | null> {
     'font-size': piece.font.sz / 100,
     ...(piece.font.bold === true ? { 'font-weight': 'bold' } : {}),
     ...(piece.font.italic === true ? { 'font-style': 'italic' } : {}),
-    ...(piece.font.spc === undefined || piece.font.spc === 0
-      ? {}
-      : { 'letter-spacing': piece.font.spc / 100 }),
+    ...(piece.letterSpacingPt === 0 ? {} : { 'letter-spacing': piece.letterSpacingPt }),
+    ...(piece.wordSpacingPt === 0 ? {} : { 'word-spacing': piece.wordSpacingPt }),
     fill,
     ...(opacity === null ? {} : { 'fill-opacity': opacity }),
-    ...(piece.risePt === 0 ? {} : { dy: -piece.risePt }),
+    // SVG has no attribute for this one.
+    ...(piece.kerned ? {} : { style: 'font-kerning:none' }),
   };
 }
 
-/**
- * The nodes of one line: highlights under it, the text, then the rules over it.
- *
- * A shifted piece carries a `dy` and the piece after it carries the opposite
- * one, so a superscript moves itself and nothing that follows.
- */
-/**
- * One glyph stood upright inside a turned line.
- *
- * The line's own turn is undone about the glyph's pen, which is why this is a
- * `<text>` of its own rather than a `<tspan>`: a rotation is per element.
- */
+/** One glyph placed alone, the line's own turn undone about its pen: a turn is per element. */
 function uprightNode(line: TextLine, piece: TextPiece, glyph: UprightGlyph): SvgElement {
-  // A rise lifts the glyph along its own up, which the quarter turn maps to the
-  // line's own left, so it moves the pen rather than becoming a `dy`.
-  const x = line.leftPt + glyph.alongPt - piece.risePt;
+  const x = line.leftPt + glyph.alongPt;
   const y = line.topPt + glyph.acrossPt;
   return element(
     'text',
@@ -126,7 +100,6 @@ function uprightNode(line: TextLine, piece: TextPiece, glyph: UprightGlyph): Svg
       ...pieceAttrs(piece),
       x,
       y,
-      dy: null,
       transform: `rotate(-90 ${String(x)} ${String(y)})`,
       'xml:space': 'preserve',
     },
@@ -134,90 +107,86 @@ function uprightNode(line: TextLine, piece: TextPiece, glyph: UprightGlyph): Svg
   );
 }
 
-function lineNodes(line: TextLine): readonly SvgNode[] {
-  const out: SvgNode[] = [];
+/** A length too short for `num` to write, which only rounding makes. */
+const isNothing = (lengthPt: number): boolean => Math.abs(lengthPt) < 0.0005;
 
-  for (const piece of line.pieces) {
-    if (piece.highlight === null) continue;
-    const { fill, opacity } = paint(piece.highlight);
-    out.push(
-      element('rect', {
-        x: line.leftPt + piece.leftPt,
-        y: line.topPt,
-        width: piece.widthPt,
-        height: line.heightPt,
-        fill,
-        ...(opacity === null ? {} : { 'fill-opacity': opacity }),
-      }),
+/**
+ * Pieces that flow in one `<text>` on their line's baseline, from where the first of them starts.
+ *
+ * Each moves the pen only where it does not start where the last one ended, or sits higher.
+ */
+function flowNode(line: TextLine, pieces: readonly [TextPiece, ...TextPiece[]]): SvgElement {
+  const [{ leftPt }] = pieces;
+  let penPt = leftPt;
+  let risenPt = 0;
+  const spans = pieces.map((piece) => {
+    const dx = piece.leftPt - penPt;
+    const dy = risenPt - piece.risePt;
+    penPt = piece.leftPt + piece.widthPt;
+    risenPt = piece.risePt;
+    return element(
+      'tspan',
+      {
+        ...pieceAttrs(piece),
+        ...(isNothing(dx) ? {} : { dx }),
+        ...(isNothing(dy) ? {} : { dy }),
+        'xml:space': 'preserve',
+      },
+      [textNode(piece.text)],
     );
-  }
-
-  const spans: SvgNode[] = [];
-  let carried = 0;
-  line.pieces.forEach((piece, index) => {
-    if (piece.upright.length > 0) {
-      for (const glyph of piece.upright) out.push(uprightNode(line, piece, glyph));
-      return;
-    }
-    const attrs = pieceAttrs(piece);
-    const dy = -piece.risePt + carried;
-    carried = piece.risePt;
-    spans.push(
-      element(
-        'tspan',
-        { ...attrs, ...(dy === 0 ? { dy: null } : { dy }), 'xml:space': 'preserve' },
-        [textNode(piece.text)],
-      ),
-    );
-    if (index === line.pieces.length - 1 && carried !== 0) {
-      // Nothing follows to carry the shift back, and an unclosed `dy` would move
-      // the next line in a renderer that reused the element.
-      carried = 0;
-    }
   });
-
-  if (spans.length > 0) {
-    out.push(
-      element(
-        'text',
-        {
-          x: line.leftPt,
-          y: line.baselinePt,
-          ...(line.wordSpacingPt === 0 ? {} : { 'word-spacing': line.wordSpacingPt }),
-          'xml:space': 'preserve',
-        },
-        spans,
-      ),
-    );
-  }
-
-  // The bullet is its own element: it is placed, where the line's pieces flow.
-  if (line.bullet !== null) {
-    out.push(
-      element(
-        'text',
-        { x: line.leftPt + line.bullet.leftPt, y: line.baselinePt, 'xml:space': 'preserve' },
-        [element('tspan', pieceAttrs(line.bullet), [textNode(line.bullet.text)])],
-      ),
-    );
-  }
-
-  for (const piece of line.pieces) {
-    const { fill, opacity } = paint(piece.color);
-    for (const rule of piece.rules) {
-      out.push(
-        ruleNode(rule, line.leftPt + piece.leftPt, line.baselinePt - piece.risePt, fill, opacity),
-      );
-    }
-  }
-  return out;
+  return element(
+    'text',
+    { x: line.leftPt + leftPt, y: line.baselinePt, 'xml:space': 'preserve' },
+    spans,
+  );
 }
+
+/** What is painted behind a line's text, in the block's own points. */
+export function highlightNodes(line: TextLine): readonly SvgElement[] {
+  return line.highlights.map((band) => {
+    const { fill, opacity } = paint(band.color);
+    return element('rect', {
+      x: line.leftPt + band.leftPt,
+      y: line.baselinePt + band.topPt,
+      width: band.widthPt,
+      height: band.heightPt,
+      fill,
+      ...(opacity === null ? {} : { 'fill-opacity': opacity }),
+    });
+  });
+}
+
+/** The underlines and strikethroughs drawn over a line's text, in the block's own points. */
+export function ruleNodes(line: TextLine): readonly SvgElement[] {
+  return line.rules.map((rule) => ruleNode(rule, line));
+}
+
+/** The nodes of one line, in the order they are painted. */
+function lineNodes(line: TextLine): readonly SvgNode[] {
+  const text = [line.pieces, line.bullet].flatMap((pieces) => {
+    const [first, ...others] = pieces.filter(({ upright }) => upright.length === 0);
+    return [
+      ...pieces.flatMap((piece) => piece.upright.map((glyph) => uprightNode(line, piece, glyph))),
+      ...(first === undefined ? [] : [flowNode(line, [first, ...others])]),
+    ];
+  });
+  return [...highlightNodes(line), ...text, ...ruleNodes(line)];
+}
+
+/** What a piece says only where it is unusual, and would else take from the page it is inlined in. */
+const USUAL_TEXT = {
+  direction: 'ltr',
+  'font-style': 'normal',
+  'font-weight': 'normal',
+  'letter-spacing': 0,
+  'word-spacing': 0,
+} as const;
 
 /**
  * A block as one `<g>`, turned about the frame's centre and scaled to points.
  *
- * The group is a **sibling** of the shape's own, never a child: the shape's
- * transform carries the mirror a `flipH` asks for, and text is never mirrored.
+ * A sibling of the shape's own group, whose transform carries a mirror text never takes (T8).
  */
 export function textNodes(
   block: TextBlock,
@@ -234,7 +203,7 @@ export function textNodes(
   return [
     element(
       'g',
-      { ...attrs, transform: parts.join(' ') },
+      { ...attrs, ...USUAL_TEXT, transform: parts.join(' ') },
       block.lines.flatMap((line) => lineNodes(line)),
     ),
   ];

@@ -23,8 +23,6 @@ export type RenderErrorCode =
   | 'RENDER_NO_HOST'
   /** An `a:bodyPr` attribute that is not a length or an angle. */
   | 'RENDER_TEXT_FRAME'
-  /** A text direction this package lays out but does not yet draw. */
-  | 'RENDER_TEXT_UNSUPPORTED'
   /** An image whose header is not a PNG, JPEG, GIF or BMP. */
   | 'RENDER_IMAGE_FORMAT'
   /** A `devicePixelRatio` that is not a positive number, or one given with no width. */
@@ -35,7 +33,6 @@ export const RENDER_ERROR_CODES: readonly RenderErrorCode[] = [
   'RENDER_GROUP_DEPTH',
   'RENDER_NO_HOST',
   'RENDER_TEXT_FRAME',
-  'RENDER_TEXT_UNSUPPORTED',
   'RENDER_IMAGE_FORMAT',
   'RENDER_DEVICE_PIXEL_RATIO',
 ];

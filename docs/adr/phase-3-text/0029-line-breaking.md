@@ -130,6 +130,11 @@ The filter is also **gated**: it reaches only opportunities the East Asian rule 
 forbidding `b` at the start of a line and `a` at the end changes nothing about English text. The
 ungated reading, which is what ECMA supports, scores 2162/2179.
 
+> **Corrected in [0067](./0067-every-baseline-follows-from-the-face.md).** The gate is the language of
+> the mark's own run and not its script. T3 set all its Japanese as `ja-JP`, so both readings fit. Tag
+> one text two ways and they part, 40 of 40 against 24: a mark is held, and hangs, only in a run that is
+> Japanese or Chinese by `@lang` or `@altLang`.
+
 ### 4. The built-in sets are measured, not transcribed
 
 Each of 100 candidates was placed between two runs of ideographs — which break freely — and the two
@@ -247,6 +252,9 @@ whatever the caller's invariants happen to be today.
   centred or right-aligned line must ignore it. `LineBox.measuredEnd` carries that.
 - `packages/validate` should gain a rule for `p:kinsoku/@lang` in 1.2.
 
+> **Corrected in [0067](./0067-every-baseline-follows-from-the-face.md).** Alignment counts a hanging
+> mark, 18 of 18 against 9. Only a stretched line leaves it outside.
+
 ## Open questions
 
 1. **Is the kinsoku gate on script or on language?** `latin-custom` states `lang="ja-JP"` sets naming
@@ -269,3 +277,7 @@ whatever the caller's invariants happen to be today.
 
 Carried from 2.10, 2.11, 3.1 and 3.2: the last-line height term (3.6), the `a:blipFill` scope gap,
 and Gate 2's LibreOffice heatmap.
+
+> Questions 1 and 5 are answered in [0067](./0067-every-baseline-follows-from-the-face.md). The gate is
+> on language. And no line is balanced: every line of T15's bodies ends where the greedy rule ends it,
+> the last ones included.

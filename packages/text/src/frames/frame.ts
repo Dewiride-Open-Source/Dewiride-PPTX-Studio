@@ -413,18 +413,17 @@ export interface UprightPen {
 /**
  * The pen an upright glyph is drawn from, turned a quarter back out of the line.
  *
- * Across the line, the glyph's advance box is centred: 1.0997 and 1.0998 of the
- * em measured on MS Gothic and SimSun against 1.1 predicted, Yu Gothic 1.0613.
- * Along it, the baseline is the em box's ascent from the cell's leading edge,
- * which is one less the ideographic baseline. ADR 0039.
+ * Across the line its advance box is centred; along it, its baseline is one less the ideographic
+ * baseline from the cell's leading edge. ADR 0039.
  */
 export function uprightPen(cell: {
   readonly sizePt: number;
   readonly advancePt: number;
-  readonly lineHeightPt: number;
+  /** The middle of the line, from its leading edge. */
+  readonly centrePt: number;
   readonly ideographic: number;
 }): UprightPen {
-  const { sizePt, advancePt, lineHeightPt, ideographic } = cell;
+  const { sizePt, advancePt, centrePt, ideographic } = cell;
   if (!Number.isFinite(sizePt) || sizePt < 0 || !Number.isFinite(advancePt) || advancePt < 0) {
     throw new TextError(
       'TEXT_FRAME',
@@ -441,7 +440,7 @@ export function uprightPen(cell: {
   }
   return {
     alongPt: (1 - ideographic) * sizePt,
-    acrossPt: (lineHeightPt + advancePt) / 2,
+    acrossPt: centrePt + advancePt / 2,
   };
 }
 
@@ -482,10 +481,11 @@ export function stackedPen(cell: {
   readonly sizePt: number;
   readonly advancePt: number;
   readonly cellPt: number;
-  readonly columnPt: number;
+  /** The middle of the column, from its leading edge. */
+  readonly centrePt: number;
   readonly descent: number;
 }): UprightPen {
-  const { sizePt, advancePt, cellPt, columnPt, descent } = cell;
+  const { sizePt, advancePt, cellPt, centrePt, descent } = cell;
   if (!Number.isFinite(advancePt) || advancePt < 0 || !Number.isFinite(cellPt) || cellPt <= 0) {
     throw new TextError(
       'TEXT_FRAME',
@@ -495,6 +495,6 @@ export function stackedPen(cell: {
   }
   return {
     alongPt: cellPt - descent * sizePt,
-    acrossPt: (columnPt + advancePt) / 2,
+    acrossPt: centrePt + advancePt / 2,
   };
 }

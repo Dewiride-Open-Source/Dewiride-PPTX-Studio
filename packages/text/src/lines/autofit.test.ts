@@ -23,26 +23,22 @@
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../../../../corpus/ground-truth/autofit.json' with { type: 'json' };
+import spacedLines from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 
 import {
-  APPROXIMATE_FACE_METRICS,
   AUTOFIT_LADDER,
-  MEASURED_FACE_METRICS,
   SHAPE_AUTOFIT_SLACK,
   autofitAdvance,
   effectiveFontSize,
-  faceLineMetrics,
   fitAutofit,
-  hasFaceLineMetrics,
-  lastLineHeight,
   requiredShapeHeight,
   storedScale,
   textBodyHeight,
   type AutofitScale,
-  type FaceLineMetrics,
   type ParagraphBox,
 } from './autofit.js';
 import { TextError } from '../errors.js';
+import { lastLineHeight, naturalDescent, type FaceBox } from './baseline.js';
 import { NATURAL_LINE_FACTOR, type LineSpacing } from './line-model.js';
 
 /* ------------------------------------------------------------------ shapes */
@@ -106,7 +102,6 @@ const blocks = fixture.blocks as readonly FixtureBlock[];
 const ladder = fixture.ladder as readonly AutofitScale[];
 const spProbes = fixture.spAutoFit.probes as readonly FixtureSp[];
 const perFace = fixture.lineBox.perFace as Readonly<Record<string, number>>;
-const floorRatios = fixture.lineBox.floorRatio as Readonly<Record<string, number>>;
 
 const EMU_PER_POINT = 12700;
 
@@ -132,11 +127,11 @@ function measuredAdvance(block: FixtureBlock): number {
   return block.advancePt;
 }
 
-function metricsFor(face: string): FaceLineMetrics {
-  const metrics = MEASURED_FACE_METRICS[face];
-  if (metrics === undefined)
-    throw new Error(`the fixture measured ${face} and the package did not`);
-  return metrics;
+/** The face's box as the browser reports it, from the fixture: the suite's machine may lack the face. */
+function boxOf(face: string): FaceBox {
+  const box = spacedLines.faces.find((one) => one.face === face);
+  if (box === undefined) throw new Error(`line-spacing.json has no box for ${face}`);
+  return { ascent: box.ascent, descent: box.descent, ideographic: 0 };
 }
 
 /* --------------------------------------------------------------- the ladder */
@@ -185,68 +180,22 @@ describe('the ladder', () => {
 
 /* ------------------------------------------------------- the two constants */
 
-describe('the per-face line metrics', () => {
-  it('are the numbers T4 fitted, for every face it fitted them for', () => {
+describe("the last line's two numbers", () => {
+  it("are the descent the face's own box gives, a quarter of a line at most", () => {
     for (const [face, coefficient] of Object.entries(perFace)) {
-      expect(metricsFor(face).lastLineCoefficient, face).toBe(coefficient);
+      expect(Math.min(naturalDescent(1, boxOf(face)), 0.3), face).toBeCloseTo(coefficient, 4);
     }
-    for (const [face, ratio] of Object.entries(floorRatios)) {
-      expect(metricsFor(face).floorRatio, face).toBe(ratio);
-    }
-    expect(Object.keys(MEASURED_FACE_METRICS).sort()).toEqual(Object.keys(perFace).sort());
   });
 
-  it('put the floor at the 1.2 line box for five faces and not for Courier New', () => {
+  it('and where the whole advance stops, inside the bracket T4 put around each', () => {
     const bracket = fixture.lineBox.floorBracket as Readonly<
       Record<string, { lower: number; upper: number }>
     >;
+    expect(Object.keys(bracket).sort()).toEqual(Object.keys(perFace).sort());
     for (const [face, { lower, upper }] of Object.entries(bracket)) {
-      const ratio = metricsFor(face).floorRatio;
-      expect(ratio, face).toBeGreaterThanOrEqual(lower);
-      expect(ratio, face).toBeLessThan(upper);
-      if (face === 'Courier New') expect(ratio).toBeGreaterThan(NATURAL_LINE_FACTOR);
-      else expect(ratio).toBe(NATURAL_LINE_FACTOR);
+      expect(lastLineHeight(lower, 1, boxOf(face)), face).toBe(lower);
+      expect(lastLineHeight(upper, 1, boxOf(face)), face).toBeLessThan(upper);
     }
-  });
-
-  it('are not a browser metric: two faces share a descent and differ in the coefficient', () => {
-    const comparison = fixture.lineBox.browserComparison as readonly {
-      face: string;
-      descentRatio: number;
-      b: number;
-    }[];
-    const arial = comparison.find((r) => r.face === 'Arial');
-    const verdana = comparison.find((r) => r.face === 'Verdana');
-    if (arial === undefined || verdana === undefined) throw new Error('unreachable');
-    expect(Math.abs(arial.descentRatio - verdana.descentRatio)).toBeLessThan(0.003);
-    expect(Math.abs(arial.b - verdana.b)).toBeGreaterThan(0.01);
-  });
-
-  it('refuses a face nobody measured, rather than inventing one', () => {
-    expect(hasFaceLineMetrics('Arial')).toBe(true);
-    expect(hasFaceLineMetrics('Comic Sans MS')).toBe(false);
-    expect(() => faceLineMetrics('Comic Sans MS')).toThrow(TextError);
-    try {
-      faceLineMetrics('Comic Sans MS');
-      expect.unreachable();
-    } catch (error) {
-      expect(error).toBeInstanceOf(TextError);
-      expect((error as TextError).code).toBe('TEXT_FACE_METRICS');
-      expect((error as TextError).token).toBe('Comic Sans MS');
-    }
-  });
-
-  it('offers an approximation that has to be named to be used', () => {
-    // Inside the measured spread, so a caller that reaches for it is wrong by
-    // less than the difference between two real faces.
-    const coefficients = Object.values(perFace);
-    expect(APPROXIMATE_FACE_METRICS.lastLineCoefficient).toBeGreaterThanOrEqual(
-      Math.min(...coefficients),
-    );
-    expect(APPROXIMATE_FACE_METRICS.lastLineCoefficient).toBeLessThanOrEqual(
-      Math.max(...coefficients),
-    );
-    expect(APPROXIMATE_FACE_METRICS.floorRatio).toBe(NATURAL_LINE_FACTOR);
   });
 });
 
@@ -358,7 +307,7 @@ describe('the height of a text body', () => {
     return Array.from({ length: block.paragraphs }, () => ({
       lines: 1,
       sz: block.sz,
-      metrics: metricsFor(block.face),
+      box: boxOf(block.face),
       lnSpc: spacing(block.lnSpc),
       spcBef: spacing(block.spcBef),
       spcAft: spacing(block.spcAft),
@@ -391,30 +340,30 @@ describe('the height of a text body', () => {
   });
 
   it('takes the whole advance for the last line at single spacing', () => {
-    const metrics = metricsFor('Arial');
+    const box = boxOf('Arial');
     const eff = effectiveFontSize(1800);
     const advance = autofitAdvance(eff);
-    expect(lastLineHeight(advance, eff, metrics)).toBe(advance);
+    expect(lastLineHeight(advance, eff, box)).toBe(advance);
   });
 
   it('takes less than the advance once the spacing is looser than the floor', () => {
-    const metrics = metricsFor('Arial');
+    const box = boxOf('Arial');
     const eff = effectiveFontSize(1800);
     const advance = autofitAdvance(eff, 0, { kind: 'percent', value: 150000 });
-    const last = lastLineHeight(advance, eff, metrics);
+    const last = lastLineHeight(advance, eff, box);
     expect(last).toBeLessThan(advance);
-    expect(last).toBeCloseTo(0.75 * advance + metrics.lastLineCoefficient * eff, 6);
+    expect(last).toBeCloseTo(0.75 * advance + naturalDescent(eff, box), 6);
   });
 
   it('takes more than the advance once the spacing is tighter than the fitted line', () => {
-    const metrics = metricsFor('Arial');
+    const box = boxOf('Arial');
     const eff = effectiveFontSize(1800);
     const advance = autofitAdvance(eff, 0, { kind: 'percent', value: 60000 });
-    expect(lastLineHeight(advance, eff, metrics)).toBeGreaterThan(advance);
+    expect(lastLineHeight(advance, eff, box)).toBeGreaterThan(advance);
   });
 
   it('rejects a paragraph with no lines', () => {
-    const paragraph: ParagraphBox = { lines: 0, sz: 1800, metrics: metricsFor('Arial') };
+    const paragraph: ParagraphBox = { lines: 0, sz: 1800, box: boxOf('Arial') };
     expect(() => textBodyHeight([paragraph], AUTOFIT_LADDER[0] as AutofitScale)).toThrow(TextError);
   });
 
@@ -453,11 +402,11 @@ describe('paragraph spacing', () => {
   });
 
   it('scales a percentage with the font and leaves an exact length alone', () => {
-    const metrics = metricsFor('Arial');
+    const box = boxOf('Arial');
     const paragraph = (spcBef: LineSpacing): ParagraphBox => ({
       lines: 1,
       sz: 1800,
-      metrics,
+      box,
       spcBef,
     });
     const scale: AutofitScale = { fontScale: 50000, lnSpcReduction: 0 };
@@ -499,11 +448,11 @@ describe('the rung PowerPoint chose', () => {
     let probes = 0;
     const misses: string[] = [];
     for (const sweep of sweeps) {
-      const metrics = metricsFor(sweep.face);
+      const box = boxOf(sweep.face);
       const paragraphs: readonly ParagraphBox[] = Array.from({ length: sweep.lines }, () => ({
         lines: 1,
         sz: sweep.sz,
-        metrics,
+        box,
         lnSpc: spacing(sweep.lnSpc),
         spcBef: spacing(sweep.spcBef),
         spcAft: spacing(sweep.spcAft),
@@ -544,11 +493,11 @@ describe('the rung PowerPoint chose', () => {
     expect(inset.length).toBeGreaterThan(0);
     let wrongWithoutInsets = 0;
     for (const sweep of inset) {
-      const metrics = metricsFor(sweep.face);
+      const box = boxOf(sweep.face);
       const paragraphs: readonly ParagraphBox[] = Array.from({ length: sweep.lines }, () => ({
         lines: 1,
         sz: sweep.sz,
-        metrics,
+        box,
       }));
       for (const [index, boxPt] of sweep.boxPt.entries()) {
         const expectedIndex = sweep.rung[index];
@@ -581,7 +530,7 @@ describe('the rung PowerPoint chose', () => {
       const rung = ladder[probe.rung];
       if (rung === undefined) throw new Error('unreachable');
       const height = textBodyHeight(
-        [{ lines: probe.lines, sz: probe.sz, metrics: metricsFor(probe.face) }],
+        [{ lines: probe.lines, sz: probe.sz, box: boxOf(probe.face) }],
         rung,
       );
       expect(height, probe.id).toBeLessThanOrEqual(probe.heightPt + 1e-7);
@@ -589,11 +538,11 @@ describe('the rung PowerPoint chose', () => {
   });
 
   it('falls back to the last rung and says the text overflows', () => {
-    const metrics = metricsFor('Arial');
+    const box = boxOf('Arial');
     const paragraphs: readonly ParagraphBox[] = Array.from({ length: 40 }, () => ({
       lines: 1,
       sz: 1800,
-      metrics,
+      box,
     }));
     const result = fitAutofit({ bodyHeightPt: 10, layout: () => paragraphs });
     expect(result.scale).toEqual(AUTOFIT_LADDER[AUTOFIT_LADDER.length - 1]);
@@ -602,8 +551,8 @@ describe('the rung PowerPoint chose', () => {
   });
 
   it('reports the paragraphs and the height it settled on', () => {
-    const metrics = metricsFor('Arial');
-    const paragraphs: readonly ParagraphBox[] = [{ lines: 2, sz: 1800, metrics }];
+    const box = boxOf('Arial');
+    const paragraphs: readonly ParagraphBox[] = [{ lines: 2, sz: 1800, box }];
     const result = fitAutofit({ bodyHeightPt: 500, layout: () => paragraphs });
     expect(result.scale).toEqual({ fontScale: 100000, lnSpcReduction: 0 });
     expect(result.overflows).toBe(false);
@@ -679,11 +628,11 @@ describe('spAutoFit', () => {
       // measurement, not a height measurement; `requiredShapeHeight` answers
       // what the height should be, and the decision to apply it is a caller's.
       if (Math.abs(probe.emu / EMU_PER_POINT - probe.boxPt) < 1e-6) continue;
-      const metrics = metricsFor(probe.face);
+      const box = boxOf(probe.face);
       const paragraphs: readonly ParagraphBox[] = Array.from({ length: probe.lines }, () => ({
         lines: 1,
         sz: probe.sz,
-        metrics,
+        box,
       }));
       const height = requiredShapeHeight(paragraphs, {
         topPt: probe.tIns,
@@ -702,8 +651,8 @@ describe('spAutoFit', () => {
   });
 
   it('scales the insets too, which is why the factor cannot be a font metric', () => {
-    const metrics = metricsFor('Arial');
-    const paragraphs: readonly ParagraphBox[] = [{ lines: 1, sz: 1800, metrics }];
+    const box = boxOf('Arial');
+    const paragraphs: readonly ParagraphBox[] = [{ lines: 1, sz: 1800, box }];
     const bare = requiredShapeHeight(paragraphs, { topPt: 0, bottomPt: 0 });
     const inset = requiredShapeHeight(paragraphs, { topPt: 10, bottomPt: 10 });
     expect(inset - bare).toBeCloseTo(SHAPE_AUTOFIT_SLACK * 20, 6);
@@ -711,9 +660,7 @@ describe('spAutoFit', () => {
   });
 
   it('rejects an inset that is not a length', () => {
-    const paragraphs: readonly ParagraphBox[] = [
-      { lines: 1, sz: 1800, metrics: metricsFor('Arial') },
-    ];
+    const paragraphs: readonly ParagraphBox[] = [{ lines: 1, sz: 1800, box: boxOf('Arial') }];
     expect(() => requiredShapeHeight(paragraphs, { topPt: Number.NaN, bottomPt: 0 })).toThrow(
       TextError,
     );

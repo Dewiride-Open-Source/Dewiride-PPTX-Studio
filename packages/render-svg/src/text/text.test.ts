@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSheet, parseTheme, type Sheet } from '@pptx-studio/model';
-import { turnedInsets } from '@pptx-studio/text';
+import { parseSheet, parseTheme, type Sheet, type TextAlign } from '@pptx-studio/model';
+import { SOFT_HYPHEN, turnedInsets } from '@pptx-studio/text';
 import { parseXmlString } from '@pptx-studio/xml';
 
 import fixture from '../../../../corpus/ground-truth/text-rendering.json' with { type: 'json' };
@@ -10,7 +10,6 @@ import columns from '../../../../corpus/ground-truth/wordart-columns.json' with 
 import bullets from '../../../../corpus/ground-truth/bullets.json' with { type: 'json' };
 import zoom from '../../../../corpus/ground-truth/zoom.json' with { type: 'json' };
 import { layoutSheet, type Placed } from '../layout.js';
-import { RenderError } from '../errors.js';
 import { serializeSvg, type SvgElement, type SvgNode } from '../node.js';
 import { renderSlide } from '../slide.js';
 
@@ -18,17 +17,9 @@ import type { FaceBox, RunFont } from '@pptx-studio/text';
 
 import { createTextEngine, textBlockOf } from './draw.js';
 import { textNodes } from './emit.js';
-import {
-  SHIFT_SIZE_RATIO,
-  SMALL_CAPS_RATIO,
-  alignOffset,
-  capStretches,
-  layoutText,
-  stretches,
-  strutHeight,
-  textTurn,
-  type TextBlock,
-} from './layout.js';
+import { alignOffset, stretches } from './align.js';
+import { layoutText, textTurn, type TextBlock } from './layout.js';
+import { SHIFT_SIZE_RATIO, SMALL_CAPS_RATIO, capStretches } from './pieces.js';
 import {
   resolveText,
   type ResolvedFrame,
@@ -66,22 +57,13 @@ const uprightRows = fixture.powerpoint.uprightBox as readonly {
 
 const alignRows = fixture.powerpoint.align as readonly {
   probe: string;
-  algn: string;
+  algn: TextAlign;
   line: number;
   lastLine: boolean;
   offset: number;
   width: number;
   naturalWidth: number;
   anchorWidth: number;
-}[];
-
-const baselineRows = fixture.powerpoint.baseline.rows as readonly {
-  probe: string;
-  face: string;
-  size: number;
-  sizes: readonly number[];
-  lineHeight: number;
-  drop: number;
 }[];
 
 const capsRows = fixture.powerpoint.caps as readonly {
@@ -122,8 +104,8 @@ const FRAME: ResolvedFrame = {
   bodyRotation: 0,
   upright: false,
   vertOverflow: 'overflow',
-  fontScale: 1,
-  lineSpaceReduction: 0,
+  lnSpcReduction: 0,
+  spcFirstLastPara: false,
 };
 
 function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
@@ -136,7 +118,8 @@ function run(text: string, over: Partial<ResolvedRun> = {}): ResolvedRun {
     strike: undefined,
     caps: undefined,
     baseline: 0,
-    hardBreak: false,
+    lang: undefined,
+    altLang: undefined,
     ...over,
   };
 }
@@ -149,13 +132,14 @@ function paragraph(
     level: 0,
     align: 'l',
     marginLeft: 0,
+    marginRight: 0,
     indent: 0,
     // Thousandths of a percent, as `a:spcPct/@val` writes them.
     lineSpacing: { kind: 'percent', value: 100000 },
     spaceBefore: { kind: 'points', value: 0 },
     spaceAfter: { kind: 'points', value: 0 },
-    runs,
-    endRun: runs[0] ?? run(''),
+    tailoring: {},
+    segments: [{ runs, mark: runs.at(-1) ?? run('') }],
     bullet: null,
     ...over,
   };
@@ -325,7 +309,7 @@ describe('where a line starts', () => {
   });
 
   it('leaves every justifying alignment at the left edge', () => {
-    for (const algn of ['l', 'just', 'justLow', 'dist', 'thaiDist']) {
+    for (const algn of ['l', 'just', 'justLow', 'dist', 'thaiDist'] as const) {
       expect(alignOffset(algn, 600, 100)).toBe(0);
     }
   });
@@ -345,7 +329,7 @@ describe('which lines stretch', () => {
   });
 
   it('is every justifying alignment on a line that is not the last', () => {
-    for (const algn of ['just', 'justLow', 'dist', 'thaiDist']) {
+    for (const algn of ['just', 'justLow', 'dist', 'thaiDist'] as const) {
       expect(stretches(algn, false), algn).toBe(true);
     }
     expect(stretches('ctr', false)).toBe(false);
@@ -482,64 +466,115 @@ describe('layoutText', () => {
     expect(spaced.lines[0]?.leftPt).toBeCloseTo(bare.lines[0]?.leftPt ?? 0, 10);
   });
 
-  it('stretches a justified line with word-spacing and not with positions', () => {
-    const block = laid(body([paragraph([run('a b c')], { align: 'dist' })]));
-    const line = block.lines[0];
-    expect(line?.wordSpacingPt).toBeGreaterThan(0);
-    expect(line?.pieces[0]?.leftPt).toBe(0);
+  it('parts the words of a wrapped justified line, and leaves the last line as it is', () => {
+    const block = laid(body([paragraph([run('aaa bbb ccc ddd eee')], { align: 'just' })]));
+    // Fifteen characters of 32 points leave 120 of the 600 to three gaps, none to the closing space.
+    expect(block.lines.map(({ widthPt }) => widthPt)).toEqual([600, 96]);
+    expect(
+      block.lines.map(({ pieces }) =>
+        pieces.map((piece) => [
+          piece.text,
+          piece.leftPt,
+          piece.letterSpacingPt,
+          piece.wordSpacingPt,
+        ]),
+      ),
+    ).toEqual([
+      [
+        ['aaa bbb ccc ddd', 0, 0, 40],
+        [' ', 600, 0, 0],
+      ],
+      [['eee', 0, 0, 0]],
+    ]);
   });
 
-  it('leaves a justified line with no space alone', () => {
-    const block = laid(body([paragraph([run('abc')], { align: 'dist' })]));
-    expect(block.lines[0]?.wordSpacingPt).toBe(0);
+  it('parts every letter of a distributed line, the last one too', () => {
+    const [line] = laid(body([paragraph([run('a b c')], { align: 'dist' })])).lines;
+    // Four gaps share what five characters leave of the 600.
+    expect(line?.widthPt).toBe(600);
+    expect(line?.pieces.map((piece) => [piece.letterSpacingPt, piece.wordSpacingPt])).toEqual([
+      [110, 0],
+    ]);
   });
 
-  it('never gives a justified line a negative word spacing', () => {
-    // A line wider than its column has nothing to share out, and pulling the
-    // words together would be a stretch in the other direction.
-    const block = laid(
-      body([paragraph([run('a b', { font: { family: 'Arial', sz: 90000 } })], { align: 'dist' })]),
-    );
-    const line = block.lines[0];
-    const ink = (line?.pieces ?? []).reduce((sum, piece) => sum + piece.widthPt, 0);
-    expect(ink).toBeGreaterThan(600);
-    expect(line?.wordSpacingPt).toBe(0);
+  it('adds what a line shares out to the spacing a run already asks for', () => {
+    const spaced = run('a b c', { font: { family: 'Arial', sz: 3200, spc: 200 } });
+    const [line] = laid(body([paragraph([spaced], { align: 'dist' })])).lines;
+    expect(line?.pieces.map((piece) => piece.letterSpacingPt)).toEqual([2 + 110]);
   });
 
-  it('places a rule over the characters it covers and not the trailing space', () => {
-    const block = laid(body([paragraph([run('ab ', { underline: 'sng' })])]));
-    const rule = block.lines[0]?.pieces[0]?.rules[0];
-    expect(rule?.leftPt).toBe(0);
-    expect(rule?.widthPt).toBeCloseTo(2 * 32, 10);
-    expect(rule?.topPt).toBeCloseTo(0.1 * 32, 10);
+  it('starts a second run after the room the first was given', () => {
+    const [line] = laid(
+      body([paragraph([run('ab'), run('cd', { baseline: 30000 })], { align: 'dist' })]),
+    ).lines;
+    // 64 points, 42.67 of the raised two, and three gaps: the second run starts after two of them.
+    const sharePt = (600 - 64 - (64 * 2) / 3) / 3;
+    expect(line?.pieces.map((piece) => piece.leftPt)).toEqual([
+      0,
+      expect.closeTo(64 + 2 * sharePt, 9),
+    ]);
   });
 
-  it('places a rule per word for u="words"', () => {
-    const block = laid(body([paragraph([run('ab cd', { underline: 'words' })])]));
-    const rules = block.lines[0]?.pieces[0]?.rules ?? [];
-    expect(rules.length).toBe(2);
-    expect(rules[1]?.leftPt).toBeCloseTo(3 * 32, 10);
+  it('centres a distributed line with nothing to part, but not one that wraps', () => {
+    const starts = (text: string): readonly number[] =>
+      laid(body([paragraph([run(text)], { align: 'dist' })]), { widthPt: 40 }).lines.map(
+        ({ leftPt }) => leftPt,
+      );
+    expect(starts('ab')).toEqual([0, (40 - 32) / 2]);
+  });
+
+  it('never draws the letters of a line wider than its column together', () => {
+    // The hyphen a line ends in is drawn past the edge where a letter leaves it no room.
+    const text = `a${SOFT_HYPHEN}b`;
+    const [line] = laid(body([paragraph([run(text)], { align: 'dist' })]), { widthPt: 40 }).lines;
+    expect(line?.pieces.map((piece) => [piece.text, piece.letterSpacingPt])).toEqual([['a-', 0]]);
+    expect(line?.widthPt).toBe(64);
+  });
+
+  it('places a rule under the characters it covers and not the closing space', () => {
+    const [line] = laid(body([paragraph([run('ab ', { underline: 'sng' })])])).lines;
+    expect(line?.rules).toEqual([
+      expect.objectContaining({ leftPt: 0, widthPt: 2 * 32, topPt: expect.closeTo(0.1 * 32, 10) }),
+    ]);
+  });
+
+  it('draws one rule under two runs alike, and two where a colour parts them', () => {
+    const widths = (color: ResolvedRun['color']): readonly number[][] => {
+      const runs = [
+        run('ab ', { underline: 'sng' }),
+        run('cd', { underline: 'sng', color, font: { family: 'Arial', sz: 1600 } }),
+      ];
+      const [line] = laid(body([paragraph(runs)])).lines;
+      return (line?.rules ?? []).map((rule) => [rule.leftPt, rule.widthPt]);
+    };
+    expect(widths(null)).toEqual([[0, 3 * 32 + 2 * 16]]);
+    expect(widths({ r: 1, g: 0, b: 0, a: 1 })).toEqual([
+      [0, 3 * 32],
+      [3 * 32, 2 * 16],
+    ]);
+  });
+
+  it('draws u="words" under the spaces between words as well', () => {
+    const [line] = laid(body([paragraph([run('ab cd', { underline: 'words' })])])).lines;
+    expect(line?.rules.map((rule) => [rule.leftPt, rule.widthPt])).toEqual([[0, 5 * 32]]);
   });
 
   it('stops a strikethrough at the last glyph too, with no underline asked for', () => {
-    const block = laid(body([paragraph([run('ab  ', { strike: 'sngStrike' })])]));
-    const rules = block.lines[0]?.pieces[0]?.rules ?? [];
-    expect(rules.map((rule) => rule.widthPt)).toEqual([2 * 32]);
+    const [line] = laid(body([paragraph([run('ab  ', { strike: 'sngStrike' })])])).lines;
+    expect(line?.rules.map((rule) => rule.widthPt)).toEqual([2 * 32]);
   });
 
   it.each([
-    ['a no-break space', 'ab '],
+    ['a no-break space', 'ab\u00a0'],
     ['a tab', 'ab\t'],
-    ['an ideographic space', 'ab　'],
+    ['an ideographic space', 'ab\u3000'],
   ])('keeps the rule under %s, which is a glyph', (_label, text) => {
-    const rule = laid(body([paragraph([run(text, { underline: 'sng' })])])).lines[0]?.pieces[0]
-      ?.rules[0];
-    expect(rule?.widthPt).toBeCloseTo(3 * 32, 10);
+    const [line] = laid(body([paragraph([run(text, { underline: 'sng' })])])).lines;
+    expect(line?.rules.map((rule) => rule.widthPt)).toEqual([3 * 32]);
   });
 
   it('rules a long run of spaces before a glyph on one unwrapped line in linear time', () => {
-    // At 5 pt a character the whole run fits one line, so the rule's piece
-    // holds spaces with a glyph after them: the shape that is quadratic for / +$/.
+    // The shape that is quadratic for / +$/, and for a rule measured again at every space.
     const spaces = 1 << 17;
     const text = 'a' + ' '.repeat(spaces) + 'b';
     const small = { family: 'Arial', sz: 500 };
@@ -551,9 +586,19 @@ describe('layoutText', () => {
     );
     expect(performance.now() - started).toBeLessThan(2000);
     expect(block.lines.length).toBe(1);
-    const piece = block.lines[0]?.pieces[0];
-    expect(piece?.text).toBe(text);
-    expect(piece?.rules.map((rule) => rule.widthPt)).toEqual([(spaces + 2) * 5, (spaces + 2) * 5]);
+    expect(block.lines[0]?.pieces.map((piece) => piece.text)).toEqual([text]);
+    expect(block.lines[0]?.rules.map((rule) => rule.widthPt)).toEqual([
+      (spaces + 2) * 5,
+      (spaces + 2) * 5,
+    ]);
+  });
+
+  it('lights the spaces a line wraps at, but not those a paragraph ends in', () => {
+    const lit = run('aaa bbb ', { highlight: { r: 1, g: 1, b: 0, a: 1 } });
+    const block = laid(body([paragraph([lit])]), { widthPt: 150 });
+    expect(
+      block.lines.map(({ highlights }) => highlights.map((band) => [band.leftPt, band.widthPt])),
+    ).toEqual([[[0, 4 * 32]], [[0, 3 * 32]]]);
   });
 
   it('draws every ST_TextVerticalType there is', () => {
@@ -586,10 +631,17 @@ describe('layoutText', () => {
     expect(top.lines[0]?.topPt).toBe(0);
   });
 
-  it('applies the stored autofit scale rather than re-running the ladder', () => {
-    const block = laid(body([paragraph([run('xxxx')])], { fontScale: 0.5 }));
-    expect(block.lines[0]?.heightPt).toBeCloseTo(1.2 * 16, 6);
-    expect(block.lines[0]?.pieces[0]?.font.sz).toBeCloseTo(1600, 6);
+  it('takes the stored line reduction off a percentage and leaves exact points alone', () => {
+    const two = (lineSpacing: ResolvedParagraph['lineSpacing']): number => {
+      const lines = [
+        paragraph([run('a')], { lineSpacing }),
+        paragraph([run('b')], { lineSpacing }),
+      ];
+      const block = laid(body(lines, { lnSpcReduction: 20000 }));
+      return (block.lines[1]?.topPt ?? 0) - (block.lines[0]?.topPt ?? 0);
+    };
+    expect(two({ kind: 'percent', value: 150000 })).toBeCloseTo(1.3 * 1.2 * 32, 6);
+    expect(two({ kind: 'points', value: 3000 })).toBe(30);
   });
 });
 
@@ -638,12 +690,13 @@ describe('where the bullet and the first line go, re-derived from T5', () => {
       const line = block.lines[0]!;
       expect(line.leftPt, row.id).toBeCloseTo(row.textLeftPt, 2);
       // The bullet sits at max(0, marL + min(0, indent)), from the frame's own edge.
-      expect(line.leftPt + (line.bullet?.leftPt ?? Number.NaN), row.id).toBeCloseTo(
+      expect(line.bullet.map(({ text }) => text)).toEqual(['\u2022']);
+      const [bullet] = line.bullet;
+      expect(line.leftPt + (bullet?.leftPt ?? Number.NaN), row.id).toBeCloseTo(
         Math.max(0, row.marL + Math.min(0, row.indent)),
         2,
       );
-      expect(line.bullet?.text).toBe('\u2022');
-      expect(line.bullet?.widthPt).toBeCloseTo(row.bulletPt, 2);
+      expect(bullet?.widthPt).toBeCloseTo(row.bulletPt, 2);
     }
   });
 
@@ -661,28 +714,18 @@ describe('where the bullet and the first line go, re-derived from T5', () => {
       );
       expect(block.lines.length, row.id).toBeGreaterThan(1);
       expect(block.lines[1]!.leftPt, row.id).toBeCloseTo(row.secondLinePt, 2);
-      expect(block.lines[1]!.bullet).toBeNull();
+      expect(block.lines[1]!.bullet).toEqual([]);
     }
   });
 
   it('starts a bulletless first line at marL plus indent, which is not where a bulleted one starts', () => {
     const bare = laid(body([paragraph([run('x')], { marginLeft: 24, indent: -24 })]));
     expect(bare.lines[0]!.leftPt).toBe(0);
-    expect(bare.lines[0]!.bullet).toBeNull();
+    expect(bare.lines[0]!.bullet).toEqual([]);
     const dotted = laid(
       body([paragraph([run('x')], { marginLeft: 24, indent: -24, bullet: bulletOf(28.75) })]),
     );
     expect(dotted.lines[0]!.leftPt).toBeCloseTo(28.75, 2);
-  });
-
-  it('scales the bullet with the stored autofit like every run', () => {
-    const block = laid(
-      body([paragraph([run('x')], { marginLeft: 0, indent: 0, bullet: bulletOf(20) })], {
-        fontScale: 0.5,
-      }),
-    );
-    expect(block.lines[0]!.bullet?.font.sz).toBe(1000);
-    expect(block.lines[0]!.bullet?.widthPt).toBeCloseTo(10, 2);
   });
 });
 
@@ -737,32 +780,6 @@ describe('the bullet through the cascade', () => {
     expect(texts[0]).toBeCloseTo(7.2 + 27, 1);
     expect(texts[1]).toBeCloseTo(7.2, 1);
     expect(svg).toContain('>\u2022<');
-  });
-});
-
-describe('strutHeight', () => {
-  it("lands a browser's baseline where the layout put it", () => {
-    const face = { ascent: 0.9, descent: 0.25, ideographic: 0.12 };
-    const size = 40;
-    const drop = 1.2 * size * (face.ascent / (face.ascent + face.descent));
-    const strut = strutHeight(drop, face, size);
-    const browser = (strut - (face.ascent + face.descent) * size) / 2 + face.ascent * size;
-    expect(browser).toBeCloseTo(drop, 10);
-  });
-
-  it('never asks for a negative height', () => {
-    expect(strutHeight(0, { ascent: 0.9, descent: 0.2, ideographic: 0.12 }, 40)).toBe(0);
-  });
-
-  it('solves every baseline the fixture recorded', () => {
-    const boxes = fixture.browser.faces as Record<string, { ascent: number; descent: number }>;
-    for (const row of baselineRows) {
-      const box = boxes[row.face];
-      if (box === undefined) continue;
-      const strut = strutHeight(row.drop, { ...box, ideographic: 0 }, row.size);
-      const browser = (strut - (box.ascent + box.descent) * row.size) / 2 + box.ascent * row.size;
-      expect(browser, row.probe).toBeCloseTo(row.drop, 6);
-    }
   });
 });
 
@@ -918,7 +935,7 @@ describe('resolveText', () => {
     )[0];
     expect(placed).toBeDefined();
     const resolved = resolveText(placed as Placed);
-    const run = resolved?.paragraphs[0]?.runs[0];
+    const run = resolved?.paragraphs[0]?.segments[0]?.runs[0];
     expect(run?.text).toBe('Alpha');
     expect(run?.font).toMatchObject({ family: 'Georgia', sz: 2400, bold: true });
     expect(run?.underline).toBe('sng');
@@ -935,7 +952,8 @@ describe('resolveText', () => {
         '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Alpha</a:t></a:r></a:p></p:txBody>',
       ),
     )[0];
-    expect(resolveText(placed as Placed)?.paragraphs[0]?.runs[0]?.font.family).toBe('Verdana');
+    const run = resolveText(placed as Placed)?.paragraphs[0]?.segments[0]?.runs[0];
+    expect(run?.font.family).toBe('Verdana');
   });
 
   it('gives a shape with no text body nothing at all', () => {
@@ -956,16 +974,22 @@ describe('resolveText', () => {
     expect(frame?.wrap).toBe('none');
   });
 
-  it('carries the stored autofit scale rather than a percentage', () => {
+  it('applies the stored autofit scale to whole points, runs, marks and stated bullets alike', () => {
+    // 18 pt at 62.5% is 11.25 and 15 pt is 9.375: PowerPoint draws 11 and 9 (T4).
     const placed = layoutSheet(
       slideWithText(
         '<p:txBody><a:bodyPr><a:normAutofit fontScale="62500" lnSpcReduction="20000"/></a:bodyPr>' +
-          '<a:lstStyle/><a:p/></p:txBody>',
+          '<a:lstStyle/><a:p><a:pPr><a:buSzPts val="1500"/><a:buChar char="-"/></a:pPr><a:r>' +
+          '<a:rPr lang="en-US" sz="1800"/><a:t>a</a:t></a:r><a:endParaRPr lang="en-US" sz="1500"/>' +
+          '</a:p></p:txBody>',
       ),
     )[0];
-    const frame = resolveText(placed as Placed)?.frame;
-    expect(frame?.fontScale).toBeCloseTo(0.625, 6);
-    expect(frame?.lineSpaceReduction).toBeCloseTo(0.2, 6);
+    const resolved = resolveText(placed as Placed);
+    const paragraph = resolved?.paragraphs[0];
+    expect(resolved?.frame.lnSpcReduction).toBe(20000);
+    expect(paragraph?.segments[0]?.runs[0]?.font.sz).toBe(1100);
+    expect(paragraph?.segments[0]?.mark.font.sz).toBe(900);
+    expect(paragraph?.bullet).toMatchObject({ kind: 'text', sz: 900 });
   });
 });
 
@@ -1022,9 +1046,61 @@ describe('textNodes', () => {
     expect(svg).toContain('fill-opacity="0.5"');
   });
 
-  it('draws a rule as its own element', () => {
-    const svg = svgOf(laid(body([paragraph([run('ab', { underline: 'sng' })])])));
-    expect(svg).toContain('<rect');
+  it('paints a highlight behind its text and a rule over it, each where the layout has it', () => {
+    const yellow = { r: 1, g: 1, b: 0, a: 1 };
+    const block = laid(
+      body([paragraph([run('ab'), run('cd', { highlight: yellow, underline: 'sng' })])]),
+    );
+    const line = block.lines[0]!;
+    const [band, rule] = [line.highlights[0]!, line.rules[0]!];
+    const group = textNodes(block, FRAME_EMU)[0] as SvgElement;
+    const drawn = group.children.map((node) => (node.kind === 'element' ? node : null));
+    expect(drawn.map((node) => node?.tag)).toEqual(['rect', 'text', 'rect']);
+    expect(drawn[0]?.attrs).toEqual({
+      x: 2 * 32,
+      y: line.baselinePt + band.topPt,
+      width: 2 * 32,
+      height: band.heightPt,
+      fill: '#FFFF00',
+    });
+    expect(drawn[2]?.attrs).toMatchObject({
+      x: 2 * 32,
+      y: line.baselinePt + rule.topPt,
+      width: 2 * 32,
+      height: rule.thickness,
+    });
+  });
+
+  it('starts a sideways run after the upright glyphs before it', () => {
+    const block = vertical('日本Ab', { vertical: 'eaVert' }, 72);
+    const [upright, sideways] = block.lines[0]?.pieces ?? [];
+    expect(upright?.upright).toHaveLength(2);
+    const texts = textElements(textNodes(block, FRAME_EMU)[0] as SvgNode);
+    const flowing = texts.filter(({ attrs }) => attrs['transform'] === undefined);
+    expect(flowing.map(({ attrs }) => attrs['x'])).toEqual([
+      (block.lines[0]?.leftPt ?? NaN) + 2 * 18,
+    ]);
+    expect(sideways?.leftPt).toBe(2 * 18);
+  });
+
+  it('writes what a line shares out as the spacing the browser adds', () => {
+    const spacingOf = (align: ResolvedParagraph['align']): readonly unknown[] => {
+      const block = laid(body([paragraph([run('aaa bbb ccc ddd eee')], { align })]));
+      const [line] = textElements(textNodes(block, FRAME_EMU)[0] as SvgNode);
+      const attrs = (line?.children ?? []).flatMap((node) =>
+        node.kind === 'element' ? [node.attrs] : [],
+      );
+      return attrs.map((one) => [one['letter-spacing'], one['word-spacing']]);
+    };
+    expect(spacingOf('l')).toEqual([[undefined, undefined]]);
+    expect(spacingOf('just')).toEqual([
+      [undefined, 40],
+      [undefined, undefined],
+    ]);
+    expect(spacingOf('dist')).toEqual([
+      [expect.closeTo(120 / 14, 9), undefined],
+      [undefined, undefined],
+    ]);
   });
 
   it('draws a patterned rule as a dashed stroke', () => {
@@ -1554,30 +1630,63 @@ describe('upright East Asian glyphs', () => {
     for (const glyph of [...CJK]) expect(markup).toContain(`>${glyph}</text>`);
   });
 
-  it('refuses an underline nobody measured under upright text', () => {
-    expect(() => vertical(CJK, { vertical: 'eaVert' }, 54)).not.toThrow();
-    expect(() =>
-      layoutText(
+  it("sets a marker as it sets the text: its numeral stood up, its full stop on the numeral's side", () => {
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+    const numbered = (vertical: ResolvedFrame['vertical']): TextBlock =>
+      laid(
         body(
           [
-            paragraph([
-              run(CJK, { font: { family: 'Yu Gothic', sz: PROBE_SIZE }, underline: 'sng' }),
-            ]),
+            paragraph([run(CJK, { font: { family: 'Yu Gothic', sz: 2000 } })], {
+              marginLeft: 72,
+              indent: -72,
+              bullet: { kind: 'text', text: '一.', typeface: 'Yu Gothic', sz: 1000, color: black },
+            }),
           ],
-          { vertical: 'eaVert', insets: { left: 0, top: 0, right: 0, bottom: 0 }, wrap: 'none' },
+          { vertical, insets: { left: 0, top: 0, right: 0, bottom: 0 } },
         ),
-        {
-          widthPt: 200,
-          heightPt: 200,
-          rot: 0,
-          flipH: false,
-          flipV: false,
-          measurer: probeMeasurer(54, CJK),
-          faceBox: flatFaceBox,
-          rulesFor: () => flatRules,
-        },
-      ),
-    ).toThrow(RenderError);
+      );
+    const block = numbered('eaVert');
+    const markers = block.lines[0]?.bullet ?? [];
+    // The line is 24 pt across: each centres on 12, the full stop by three tenths of its own size.
+    expect(markers.map(({ text, leftPt, risePt }) => [text, leftPt, risePt])).toEqual([
+      ['一', -72, expect.closeTo(0, 10)],
+      ['.', -62, expect.closeTo(-3, 10)],
+    ]);
+    expect(markers.map(({ upright }) => upright)).toEqual([
+      [{ text: '一', alongPt: -72 + 8.75, acrossPt: expect.closeTo(12 + 5, 10) }],
+      [],
+    ]);
+
+    const markup = serializeSvg(
+      textNodes(block, { x: 0, y: 0, cx: 7620000, cy: 3048000 })[0] as SvgElement,
+    );
+    expect(markup).toMatch(/<text [^>]*rotate\(-90 [^>]*>一<\/text>/);
+    expect(markup).toMatch(/<text [^>]*><tspan [^>]*dy="3"[^>]*>\.<\/tspan><\/text>/);
+
+    expect(numbered('vert').lines[0]?.bullet.map(({ text }) => text)).toEqual(['一.']);
+  });
+
+  it('strikes a stacked column glyph by glyph, and any other text along its line', () => {
+    const rulesOn = (vertical: ResolvedFrame['vertical'], over: Partial<ResolvedRun>): number =>
+      laid(body([paragraph([run(CJK, over)])], { vertical })).lines.flatMap(({ rules }) => rules)
+        .length;
+    for (const vertical of ['horz', 'eaVert', 'wordArtVert'] as const) {
+      expect(rulesOn(vertical, { underline: 'sng' }), vertical).toBe(1);
+      expect(rulesOn(vertical, { underline: 'none', strike: 'noStrike' }), vertical).toBe(0);
+    }
+    expect(rulesOn('eaVert', { strike: 'sngStrike' })).toBe(1);
+    expect(rulesOn('wordArtVert', { strike: 'sngStrike' })).toBe([...CJK].length);
+    expect(rulesOn('wordArtVert', { strike: 'dblStrike' })).toBe(2 * [...CJK].length);
+  });
+
+  it("asks for a typeface's rules only where a run draws one", () => {
+    const rulesFor = (): never => {
+      throw new Error('no rules are known for this typeface');
+    };
+    for (const vertical of ['horz', 'eaVert', 'wordArtVert'] as const) {
+      const plain = paragraph([run(CJK, { underline: 'none', strike: 'noStrike' })]);
+      expect(() => laid(body([plain], { vertical }), { rulesFor }), vertical).not.toThrow();
+    }
   });
 });
 
@@ -1731,11 +1840,7 @@ function drawnColumns(block: TextBlock): { glyph: string; xPt: number; yPt: numb
     line.pieces.flatMap((piece) =>
       piece.upright.map((glyph) => ({
         glyph: glyph.text,
-        ...screenPoint(
-          block,
-          line.leftPt + glyph.alongPt - piece.risePt,
-          line.topPt + glyph.acrossPt,
-        ),
+        ...screenPoint(block, line.leftPt + glyph.alongPt, line.topPt + glyph.acrossPt),
       })),
     ),
   );

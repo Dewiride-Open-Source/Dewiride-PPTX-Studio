@@ -120,6 +120,9 @@ unit — 0.12pt — and the rivals are the interesting part:
   from the other end. It fails on Courier New alone, whose 0.300 is 3.4's own floor kicking in
   rather than the face's share of 0.318.
 
+> **Narrowed in [0067](./0067-every-baseline-follows-from-the-face.md).** T8 probed single spacing, where this and the rule for every
+> spacing are the same number. Over 360 spacings the share of the advance fits 45.
+
 The face box has to be read at a size where the browser has stopped quantising. Chromium rounds
 `fontBoundingBoxAscent` to whole pixels, so at 100px Arial's descent share reads 0.2250 where it is
 0.2277 — half a point out at 54pt. `FACE_BOX_PX` is 1000.
@@ -387,3 +390,11 @@ two apart because every one of them ran on Latin text.
 11. **The HTML layer's baseline is within one CSS pixel and not exact**, because Chromium rounds a
     font's ascent before laying a line out. Whether a `transform` on each line could close it without
     a per-line DOM measurement is untried.
+
+> Questions 4 and 11 are answered in [0067](./0067-every-baseline-follows-from-the-face.md).
+>
+> - **4.** It is the face's own number after all. The 150/2048 above is the thickness of Arial's
+>   underline; its strikethrough's is 102/2048, 0.050 em.
+> - **11.** An empty box taller than any glyph on the line holds the baseline where the layout put it, to
+>   0.001 of a pixel and with nothing measured. It was not within one pixel before: small text sat up to
+>   3 px too low.

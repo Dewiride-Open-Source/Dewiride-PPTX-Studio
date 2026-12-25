@@ -1,9 +1,8 @@
 /**
- * Enough of the EMF container to read the text PowerPoint drew, with its face,
- * size and colour.
+ * Enough of the EMF container to read what PowerPoint drew: its text with a face, size and
+ * colour, and its filled and stroked polygons with a pen and a colour, all in drawing order.
  *
- * The records that carry a face, an origin, a transform or an advance;
- * everything else is skipped by `nSize`. ADRs 0031 and 0034.
+ * Everything else is skipped by `nSize`. ADRs 0031, 0034 and 0067.
  */
 
 /** The record types this reader understands. Everything else is skipped. */
@@ -15,10 +14,23 @@ const EMR_SETTEXTCOLOR = 24;
 const EMR_SETWORLDTRANSFORM = 35;
 const EMR_MODIFYWORLDTRANSFORM = 36;
 const EMR_SELECTOBJECT = 37;
+const EMR_CREATEPEN = 38;
+const EMR_CREATEBRUSHINDIRECT = 39;
 const EMR_DELETEOBJECT = 40;
 const EMR_EXTCREATEFONTINDIRECTW = 82;
 const EMR_EXTTEXTOUTA = 83;
 const EMR_EXTTEXTOUTW = 84;
+const EMR_POLYGON16 = 86;
+const EMR_POLYLINE16 = 87;
+const EMR_POLYPOLYLINE16 = 90;
+const EMR_POLYPOLYGON16 = 91;
+const EMR_EXTCREATEPEN = 95;
+
+/** The stock objects that select no pen and no brush. */
+const NULL_BRUSH = 0x80000005;
+const NULL_PEN = 0x80000008;
+
+const PEN_CAPS = { 0x000: 'round', 0x100: 'square', 0x200: 'flat' } as const;
 
 /** `LOGFONTW`, as much of it as says which face at which size. */
 export interface EmfFont {
@@ -96,11 +108,46 @@ export interface EmfText {
   readonly options: number;
 }
 
+/** One polygon an `EMR_POLYGON16` or `EMR_POLYPOLYGON16` filled, in page units. */
+export interface EmfFill {
+  readonly kind: 'fill';
+  /** `RRGGBB`. */
+  readonly color: string;
+  readonly points: readonly (readonly [number, number])[];
+  readonly index: number;
+}
+
+/** One polyline or outline drawn with a pen, in page units. */
+export interface EmfStroke {
+  readonly kind: 'stroke';
+  readonly color: string;
+  readonly width: number;
+  readonly cap: 'flat' | 'square' | 'round';
+  readonly points: readonly (readonly [number, number])[];
+  readonly index: number;
+}
+
+export type EmfMark = EmfFill | EmfStroke;
+
 export interface EmfReading {
   /** `rclFrame` from the header, in 0.01mm units. */
   readonly frame: readonly [number, number, number, number];
   readonly records: number;
   readonly texts: readonly EmfText[];
+  readonly marks: readonly EmfMark[];
+}
+
+interface EmfPen {
+  readonly color: string;
+  readonly width: number;
+  readonly cap: EmfStroke['cap'];
+}
+
+/** A `COLORREF`, `0x00bbggrr`, as `RRGGBB`. */
+function colorOf(bgr: number): string {
+  return [bgr & 0xff, (bgr >> 8) & 0xff, (bgr >> 16) & 0xff]
+    .map((channel) => channel.toString(16).padStart(2, '0').toUpperCase())
+    .join('');
 }
 
 class EmfError extends Error {
@@ -123,10 +170,10 @@ function utf16(bytes: Uint8Array, view: DataView, at: number, max: number): stri
 }
 
 /**
- * Read every text record in an EMF, in draw order.
+ * Read every text, polygon and polyline record in an EMF, in draw order.
  *
- * The object table is tracked because `EMR_EXTTEXTOUTW` names no font: the face is
- * the last one a `EMR_SELECTOBJECT` chose. Stock handles select nothing.
+ * The object table is tracked because no drawing record names its font, pen or brush: each
+ * is the last one a `EMR_SELECTOBJECT` chose.
  */
 export function readEmf(bytes: Uint8Array): EmfReading {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -142,14 +189,25 @@ export function readEmf(bytes: Uint8Array): EmfReading {
   ];
 
   const fonts = new Map<number, EmfFont>();
+  const pens = new Map<number, EmfPen>();
+  const brushes = new Map<number, string>();
   let current: EmfFont | null = null;
+  let pen: EmfPen | null = null;
+  let brush: string | null = null;
   let colorBgr: number | null = null;
   let world: EmfTransform = IDENTITY_TRANSFORM;
   let textAlign = 0;
   const texts: EmfText[] = [];
+  const marks: EmfMark[] = [];
   // Without the DC stack the world transform accumulates across drawing calls,
   // and every text record after the first reports an origin twice too far.
-  const saved: { world: EmfTransform; font: EmfFont | null; colorBgr: number | null }[] = [];
+  const saved: {
+    world: EmfTransform;
+    font: EmfFont | null;
+    colorBgr: number | null;
+    pen: EmfPen | null;
+    brush: string | null;
+  }[] = [];
 
   const xform = (at: number): EmfTransform => [
     view.getFloat32(at, true),
@@ -159,6 +217,25 @@ export function readEmf(bytes: Uint8Array): EmfReading {
     view.getFloat32(at + 16, true),
     view.getFloat32(at + 20, true),
   ];
+
+  const pointsAt = (at: number, count: number): (readonly [number, number])[] =>
+    Array.from({ length: count }, (_, i) =>
+      applyTransform(world, view.getInt16(at + 4 * i, true), view.getInt16(at + 4 * i + 2, true)),
+    );
+  const penOf = (style: number, width: number, bgr: number): EmfPen => {
+    const cap = PEN_CAPS[(style & 0xf00) as keyof typeof PEN_CAPS];
+    if (cap === undefined) throw new EmfError(`pen style ${style.toString(16)} has no known cap`);
+    return { color: colorOf(bgr), width, cap };
+  };
+  /** The area with the brush, for a closed figure, then its outline with the pen. */
+  const draw = (points: readonly (readonly [number, number])[], closed: boolean): void => {
+    if (closed && brush !== null)
+      marks.push({ kind: 'fill', color: brush, points, index: records });
+    if (pen !== null) {
+      const scale = Math.hypot(world[0], world[1]);
+      marks.push({ kind: 'stroke', ...pen, width: pen.width * scale, points, index: records });
+    }
+  };
 
   let offset = 0;
   let records = 0;
@@ -195,12 +272,49 @@ export function readEmf(bytes: Uint8Array): EmfReading {
       const handle = view.getUint32(offset + 8, true);
       const font = fonts.get(handle);
       if (font !== undefined) current = font;
+      if (handle === NULL_PEN) pen = null;
+      else pen = pens.get(handle) ?? pen;
+      if (handle === NULL_BRUSH) brush = null;
+      else brush = brushes.get(handle) ?? brush;
+    } else if (type === EMR_CREATEPEN) {
+      pens.set(
+        view.getUint32(offset + 8, true),
+        penOf(
+          view.getUint32(offset + 12, true),
+          view.getInt32(offset + 16, true),
+          view.getUint32(offset + 24, true),
+        ),
+      );
+    } else if (type === EMR_EXTCREATEPEN) {
+      pens.set(
+        view.getUint32(offset + 8, true),
+        penOf(
+          view.getUint32(offset + 28, true),
+          view.getUint32(offset + 32, true),
+          view.getUint32(offset + 40, true),
+        ),
+      );
+    } else if (type === EMR_CREATEBRUSHINDIRECT) {
+      brushes.set(view.getUint32(offset + 8, true), colorOf(view.getUint32(offset + 16, true)));
+    } else if (type === EMR_POLYGON16 || type === EMR_POLYLINE16) {
+      draw(pointsAt(offset + 28, view.getUint32(offset + 24, true)), type === EMR_POLYGON16);
+    } else if (type === EMR_POLYPOLYGON16 || type === EMR_POLYPOLYLINE16) {
+      const figures = view.getUint32(offset + 24, true);
+      let at = offset + 32 + 4 * figures;
+      for (let figure = 0; figure < figures; figure++) {
+        const count = view.getUint32(offset + 32 + 4 * figure, true);
+        draw(pointsAt(at, count), type === EMR_POLYPOLYGON16);
+        at += 4 * count;
+      }
     } else if (type === EMR_DELETEOBJECT) {
-      fonts.delete(view.getUint32(offset + 8, true));
+      const handle = view.getUint32(offset + 8, true);
+      fonts.delete(handle);
+      pens.delete(handle);
+      brushes.delete(handle);
     } else if (type === EMR_SETTEXTCOLOR) {
       colorBgr = view.getUint32(offset + 8, true) & 0xffffff;
     } else if (type === EMR_SAVEDC) {
-      saved.push({ world, font: current, colorBgr });
+      saved.push({ world, font: current, colorBgr, pen, brush });
     } else if (type === EMR_RESTOREDC) {
       // `iRelative` is negative and counts back from the top of the stack.
       const relative = view.getInt32(offset + 8, true);
@@ -211,6 +325,8 @@ export function readEmf(bytes: Uint8Array): EmfReading {
         world = state.world;
         current = state.font;
         colorBgr = state.colorBgr;
+        pen = state.pen;
+        brush = state.brush;
       }
     } else if (type === EMR_SETTEXTALIGN) {
       textAlign = view.getUint32(offset + 8, true);
@@ -278,5 +394,5 @@ export function readEmf(bytes: Uint8Array): EmfReading {
     if (type === 14) break; // EMR_EOF
   }
 
-  return { frame, records, texts };
+  return { frame, records, texts, marks };
 }

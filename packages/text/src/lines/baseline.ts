@@ -1,16 +1,20 @@
 /**
- * Where the baseline sits inside a line box.
+ * Where a line's baseline sits, and how tall the last line of a block is.
  *
- * 3.2 measured the box at 1.2 x the font size and stopped there; a renderer
- * cannot draw a glyph without knowing where in that box the pen goes. T8
- * measured it: the box is divided between ascent and descent in the typeface's
- * own proportion, 32 of 32 across eight faces and four sizes.
- * `corpus/ground-truth/text-rendering.json`, ADR 0034.
+ * Both follow from the typeface's own box, at every spacing and in every face measured.
+ * `corpus/ground-truth/line-spacing.json`, ADR 0067.
  */
 
 import { TextError } from '../errors.js';
 
+import { NATURAL_LINE_FACTOR } from './line-model.js';
 import { createMeasuringContext, cssFamily, type MeasuringContext } from '../runs/measure.js';
+
+/** How a natural line divides above and below its baseline; only the proportion matters. */
+export interface BaselineSplit {
+  readonly ascent: number;
+  readonly descent: number;
+}
 
 /**
  * A typeface's own box, as fractions of the em.
@@ -19,9 +23,7 @@ import { createMeasuringContext, cssFamily, type MeasuringContext } from '../run
  * Verdana's is 1.215 - so this is not a subdivision of the em and the box it
  * divides is the line box.
  */
-export interface FaceBox {
-  readonly ascent: number;
-  readonly descent: number;
+export interface FaceBox extends BaselineSplit {
   /**
    * The ideographic baseline below the alphabetic one, as a fraction of the em.
    *
@@ -31,36 +33,84 @@ export interface FaceBox {
   readonly ideographic: number;
 }
 
-/**
- * The fraction of the line box that sits above the baseline.
- *
- * The rival every browser implements is CSS half-leading, which centres the
- * font box in the line box and puts the baseline an ascent below the top of it.
- * That scores 9 of 32 against this reading's 32, and is wrong by 1.4pt at 54pt
- * on Courier New - a fifth of a line.
- */
-export function baselineShare(box: FaceBox): number {
-  const total = box.ascent + box.descent;
-  if (!Number.isFinite(total) || total <= 0 || box.ascent < 0 || box.descent < 0) {
+/** How much of a line falls above its baseline once it is spaced past its natural height. */
+const ABOVE = 0.75;
+
+function checkLength(value: number, what: string): void {
+  if (!Number.isFinite(value) || value < 0) {
     throw new TextError(
       'TEXT_FACE_METRICS',
-      `a face box of ${String(box.ascent)} over ${String(box.descent)} is not a box`,
+      `${what} of ${String(value)}pt is not a length`,
+      String(value),
+    );
+  }
+}
+
+/** The share of a box that is below its baseline. */
+function shareBelow({ ascent, descent }: BaselineSplit): number {
+  const total = ascent + descent;
+  if (!Number.isFinite(total) || total <= 0 || ascent < 0 || descent < 0) {
+    throw new TextError(
+      'TEXT_FACE_METRICS',
+      `a face box of ${String(ascent)} over ${String(descent)} is not a box`,
       String(total),
     );
   }
-  return box.ascent / total;
+  return descent / total;
 }
 
-/** How far below the top of the line box the baseline sits, in points. */
-export function baselineDrop(lineHeightPt: number, box: FaceBox): number {
-  if (!Number.isFinite(lineHeightPt) || lineHeightPt < 0) {
-    throw new TextError(
-      'TEXT_FACE_METRICS',
-      `a line box of ${String(lineHeightPt)}pt is not a height`,
-      String(lineHeightPt),
-    );
+/** A line's descent in points, where a box divides the natural line of 1.2 em (T8). */
+export function naturalDescent(sizePt: number, box: BaselineSplit): number {
+  checkLength(sizePt, 'a font size');
+  return NATURAL_LINE_FACTOR * sizePt * shareBelow(box);
+}
+
+/** The split of a line of upright or stacked glyphs, which are centred on it whatever the face. */
+export const CENTRED_SPLIT: BaselineSplit = { ascent: 0.5, descent: 0.5 };
+
+/** How far below the middle of a turned line a face's baseline lies, where its box is centred. */
+export function centredDrop(sizePt: number, { ascent, descent }: BaselineSplit): number {
+  checkLength(sizePt, 'a font size');
+  return ((ascent - descent) / 2) * sizePt;
+}
+
+/**
+ * The split of a line of several faces: the tallest part above the baseline over the deepest below,
+ * each part's natural line first divided by its own face, at the size it is drawn.
+ */
+export function sharedSplit(
+  parts: readonly { readonly box: BaselineSplit; readonly sizePt: number }[],
+): BaselineSplit {
+  let ascent = 0;
+  let descent = 0;
+  for (const { box, sizePt } of parts) {
+    checkLength(sizePt, 'a font size');
+    const below = shareBelow(box);
+    ascent = Math.max(ascent, (1 - below) * sizePt);
+    descent = Math.max(descent, below * sizePt);
   }
-  return lineHeightPt * baselineShare(box);
+  return { ascent, descent };
+}
+
+/**
+ * The height of a block's last line, in points.
+ *
+ * Three quarters of the advance and the descent, which counts for a quarter of a natural line at
+ * most; up to four descents, or single spacing if that is more, the advance is kept whole.
+ */
+export function lastLineHeight(advancePt: number, sizePt: number, box: BaselineSplit): number {
+  checkLength(advancePt, 'a line');
+  const descent = naturalDescent(sizePt, box);
+  const natural = NATURAL_LINE_FACTOR * sizePt;
+  const trimmed = ABOVE * advancePt + Math.min(descent, (1 - ABOVE) * natural);
+  const whole = Math.max(natural, descent / (1 - ABOVE));
+  // Single spacing lands exactly on the boundary, so binary rounding must not choose the side.
+  return advancePt <= whole + 1e-9 ? Math.max(advancePt, trimmed) : trimmed;
+}
+
+/** How far below the top of its line a baseline sits, in points: every line, not only the last. */
+export function baselineDrop(advancePt: number, sizePt: number, box: BaselineSplit): number {
+  return lastLineHeight(advancePt, sizePt, box) - naturalDescent(sizePt, box);
 }
 
 /**
@@ -115,7 +165,7 @@ export function createFaceBoxProbe(context?: MeasuringContext): FaceBoxProbe {
         descent: metrics.fontBoundingBoxDescent / FACE_BOX_PX,
         ideographic: ideographicOffset(ctx),
       };
-      baselineShare(box);
+      naturalDescent(1, box);
       cache.set(family, box);
       return box;
     },

@@ -1,14 +1,17 @@
 /**
- * The rules `a:rPr/@u` and `@strike` draw, and where they go.
+ * The rules `a:rPr/@u` and `@strike` draw, the band a highlight fills, and where all three go.
  *
- * A renderer cannot delegate this to CSS. T8 measured Chromium's own
- * `text-decoration` against PowerPoint's and it agrees with none of eight faces
- * on either offset or thickness - the browser draws every face at 0.05em below
- * the baseline and 0.1em thick - and CSS has no way to place a strikethrough at
- * all. So both rules are drawn as geometry. ADR 0034.
+ * CSS draws none of them there: `text-decoration` agrees with PowerPoint on no measured face, on
+ * offset or thickness (T8, ADR 0034), and an element's background is its font's own box (ADR 0067).
  */
 
 import { TextError } from '../errors.js';
+import {
+  CENTRED_SPLIT,
+  centredDrop,
+  naturalDescent,
+  type BaselineSplit,
+} from '../lines/baseline.js';
 
 import { MEASURED_FACE_RULES, type FaceRules, type RuleMetrics } from './face-rules.gen.js';
 
@@ -41,9 +44,9 @@ export type Strike = 'noStrike' | 'sngStrike' | 'dblStrike';
 /** How a rule is painted along its length. */
 export type RulePattern = 'solid' | 'dotted' | 'dashed' | 'longDashed' | 'dotDash' | 'dotDotDash';
 
-/** One drawn rule, in points relative to the baseline. */
+/** One drawn rule, in points below a baseline: its line's under a run, its run's own through one. */
 export interface DrawnRule {
-  /** The rule's top edge below the baseline; a strikethrough's is negative. */
+  /** The rule's top edge; a strikethrough's is negative. */
   readonly top: number;
   readonly thickness: number;
   readonly pattern: RulePattern;
@@ -52,12 +55,8 @@ export interface DrawnRule {
 }
 
 /**
- * What to use for a typeface nobody measured.
- *
- * Arial's, exported under a name that says what it is so that reaching for it
- * is a decision at the call site rather than a default this module applies
- * behind the caller's back. The eight measured faces span 0.084 to 0.235 em, so
- * being wrong here is visible on a monospace face and invisible on most others.
+ * What to use for a typeface nobody measured: Arial's, taken by name so that a guess is the
+ * caller's own.
  */
 export const APPROXIMATE_FACE_RULES: FaceRules = {
   underline: { offset: 0.103, thickness: 0.075 },
@@ -120,23 +119,69 @@ function checkSize(sizePt: number): number {
   return sizePt;
 }
 
+/** One run under a rule its neighbours share. */
+export interface RuledRun {
+  readonly rules: FaceRules;
+  /** The size its own rule follows: the one it asks for, or is drawn at where it is shifted. */
+  readonly sizePt: number;
+  /** Its baseline above its line's. */
+  readonly risePt: number;
+  /** How far its own natural line goes on below that baseline, which its rule stays within (T15). */
+  readonly belowPt: number;
+  /** How much of its line it covers, which is what it counts for. */
+  readonly widthPt: number;
+  /** Whether it counts for nothing beside a run that is not: a superscript, unless stacked. */
+  readonly shifted: boolean;
+}
+
+/** Where a plain rule lies: its top edge below the line's baseline, and its thickness. */
+type RulePlace = Pick<DrawnRule, 'top' | 'thickness'>;
+
+/** What a run's own underline would be, were it alone. */
+function ownPlace({ rules: { underline }, sizePt, risePt, belowPt }: RuledRun): RulePlace {
+  const thickness = underline.thickness * checkSize(sizePt);
+  return { top: Math.min(underline.offset * sizePt, belowPt - thickness) - risePt, thickness };
+}
+
+/** The rule of the run whose baseline lies deepest, the first of several. */
+function deepestPlace(runs: readonly RuledRun[]): RulePlace | undefined {
+  const depth = Math.min(...runs.map(({ risePt }) => risePt));
+  const deepest = runs.find(({ risePt }) => risePt === depth);
+  return deepest === undefined ? undefined : ownPlace(deepest);
+}
+
+/** The mean of the runs' own rules, by the width each covers; none where they cover nothing. */
+function meanPlace(runs: readonly RuledRun[]): RulePlace | undefined {
+  const total = runs.reduce((sum, { widthPt }) => sum + widthPt, 0);
+  if (!(total > 0)) return undefined;
+  let top = 0;
+  let thickness = 0;
+  for (const run of runs) {
+    const own = ownPlace(run);
+    top += (own.top * run.widthPt) / total;
+    thickness += (own.thickness * run.widthPt) / total;
+  }
+  return { top, thickness };
+}
+
 /**
- * The rules an `@u` value draws, in points relative to the baseline.
+ * The rules an `@u` value draws under neighbouring runs, in points below their line's baseline.
  *
- * Three derived shapes, each holding at 18, 40 and 66 points: a heavy rule is
- * half again as thick and starts one plain thickness higher, and a double rule
- * is two half-thickness rails at the same two edges.
+ * One place at the mean of their own by width, or where glyphs are centred on their line, and under
+ * superscripts alone, that of the deepest baseline (T15). Heavy and double ones are cut from it (T8).
  */
 export function underlineRules(
   underline: Underline | undefined,
-  sizePt: number,
-  rules: FaceRules,
+  runs: readonly RuledRun[],
+  centred = false,
 ): readonly DrawnRule[] {
   const kind = underline ?? 'none';
   if (kind === 'none') return [];
-  checkSize(sizePt);
-  const top = rules.underline.offset * sizePt;
-  const thickness = rules.underline.thickness * sizePt;
+  const level = runs.filter(({ shifted }) => !shifted);
+  const counted = level.length === 0 ? runs : level;
+  const place = centred || level.length === 0 ? deepestPlace(counted) : meanPlace(counted);
+  if (place === undefined) return [];
+  const { top, thickness } = place;
   const pattern = PATTERNS[kind] ?? 'solid';
   const wavy = WAVY.has(kind);
 
@@ -152,11 +197,52 @@ export function underlineRules(
   return [{ top, thickness, pattern, wavy }];
 }
 
+/** How far a line's highlights reach from the baseline of the run they are on. */
+export interface HighlightReach {
+  readonly abovePt: number;
+  readonly belowPt: number;
+}
+
 /**
- * The rules a `@strike` value draws.
+ * The band every highlight on a line fills, which is as tall for one run as for another (T15).
  *
- * `dblStrike` is two rails of the plain thickness, one thickness either side of
- * where the single one goes - exact at all three measured sizes.
+ * It holds the box of each face on the line and of the mark that closes it, every one hung from its
+ * natural descent, or in a turned line, where glyphs are centred, from half its natural line.
+ */
+export function highlightReach(
+  parts: readonly { readonly box: BaselineSplit; readonly sizePt: number }[],
+  turned = false,
+): HighlightReach {
+  let abovePt = 0;
+  let belowPt = 0;
+  for (const { box, sizePt } of parts) {
+    const below = turned
+      ? naturalDescent(sizePt, CENTRED_SPLIT) - centredDrop(sizePt, box)
+      : naturalDescent(sizePt, box);
+    belowPt = Math.max(belowPt, below);
+    abovePt = Math.max(abovePt, (box.ascent + box.descent) * sizePt - below);
+  }
+  return { abovePt, belowPt };
+}
+
+/**
+ * The band of a stacked column, which is centred on it: as wide as the cells of its glyphs reach
+ * together where every glyph is drawn from one left side (T15).
+ */
+export function columnHighlightReach(
+  glyphs: readonly { readonly cellPt: number; readonly widthPt: number }[],
+): HighlightReach {
+  const most = (sides: readonly number[]): number => Math.max(0, ...sides);
+  const rightPt = most(glyphs.map(({ cellPt, widthPt }) => (cellPt + widthPt) / 2));
+  const leftPt = most(glyphs.map(({ cellPt, widthPt }) => (cellPt - widthPt) / 2));
+  const halfPt = (rightPt + leftPt) / 2;
+  return { abovePt: halfPt, belowPt: halfPt };
+}
+
+/**
+ * The rules a `@strike` value draws through one run, in points below that run's own baseline.
+ *
+ * `dblStrike` is two rails of the plain thickness, one thickness either side of the single one (T8).
  */
 export function strikeRules(
   strike: Strike | undefined,
@@ -182,36 +268,4 @@ export function strikeRules(
     );
   }
   return [{ top, thickness, pattern: 'solid', wavy: false }];
-}
-
-/**
- * The text a rule is drawn under, which is not always the run's text.
- *
- * Measured on three probes: the rule stops at the last glyph, so the spaces a
- * line ends with are not underlined. `u="words"` skips every space, not only
- * the trailing ones, which is why this returns a list of stretches.
- */
-export function decoratedStretches(
-  text: string,
-  underline: Underline | undefined,
-): readonly (readonly [number, number])[] {
-  if (underline === undefined || underline === 'none') return [];
-  if (underline === 'words') {
-    const out: [number, number][] = [];
-    let start: number | null = null;
-    for (let i = 0; i < text.length; i += 1) {
-      const isSpace = text[i] === ' ';
-      if (!isSpace && start === null) start = i;
-      if (isSpace && start !== null) {
-        out.push([start, i]);
-        start = null;
-      }
-    }
-    if (start !== null) out.push([start, text.length]);
-    return out;
-  }
-  // U+0020 only: a tab or a no-break space is a glyph the rule is drawn under. ADR 0058.
-  let end = text.length;
-  while (end > 0 && text.charCodeAt(end - 1) === 0x20) end -= 1;
-  return end === 0 ? [] : [[0, end]];
 }

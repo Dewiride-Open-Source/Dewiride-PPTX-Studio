@@ -165,31 +165,47 @@ returns the placed tree on its own, for a caller that wants to hit-test or draw 
 
 ## What it does not do yet
 
-- **`a:blipFill`** paints nothing; `p:graphicFrame` draws nothing. Phases 4 and 9.
+- **`p:graphicFrame`** draws nothing: a table, a chart and a diagram are parsed and preserved.
 - **A compound stroke** draws as a single rail. The five forms are rails at signed offsets from the
   geometry and SVG cannot offset a path; `compoundRails` in `paint` has the measured table for when a
   renderer can use one.
 - **A `path="rect"` or `path="shape"` gradient** is emitted as an ellipse rather than as concentric
   rectangles. SVG has no primitive for a Chebyshev ramp, and an ellipse inscribed in the shape is
   much closer than a circle. Named as an open question rather than as a solved one.
+- **Every character is drawn in its run's `a:latin` typeface**, whatever its script: `a:ea`, `a:cs`
+  and `a:sym` are not read.
+- **Columns after the first**, the ellipsis of `vertOverflow="ellipsis"`, and tab stops are not drawn.
 
 ## Text
 
 Real `<text>` and `<tspan>`, never `foreignObject` — which taints a canvas and is dropped inside an
 `<img>` by Safari. One `<text>` per line and one `<tspan>` per run, and no `x` on the tspans: a
 line is shaped as one string and a run boundary splits only the drawing call, so a tspan carrying
-its own position would lose the kern that crosses it.
+its own position would lose the kern that crosses it. A `dx` or `dy` moves the pen only where a piece
+does not start where the last one ended, or is raised. A glyph that stands upright in a turned line, or
+in a stacked column, is a `<text>` of its own.
 
 The text of a shape is a **sibling** of its geometry, not a child. `flipH` mirrors the outline and
 leaves the glyphs alone, so text cannot sit inside the group that carries the mirror; `flipV` turns
 the whole block half a revolution about the frame centre. Measured 20 of 20 in experiment T8, where
 counter-flipping both axes — which is what the plan assumed — fits 10.
 
-The baseline sits at the typeface's own ascent-to-descent share of the 1.2 line box, which is not
-the CSS half-leading model every browser implements: that fits 9 of 36 and is out by a fifth of a
-line on Courier New. Underlines and strikethroughs are drawn as geometry rather than asked for with
+Every baseline is placed from the typeface's own box, at any line spacing, which is not the CSS
+half-leading model every browser implements: that fits 4 of 360 probes. A line ends at `a:br`, an
+empty paragraph takes the height of its mark, and the space above the first paragraph and below the
+last is dropped unless `@spcFirstLastPara` keeps it. A justified or distributed line is stretched with
+`letter-spacing` and `word-spacing` over the gaps PowerPoint widens, which depend on the language its
+text is tagged with. `layoutText` sets a body, turns it and anchors it, and 516 bodies PowerPoint drew
+are held to it, string by string.
+
+`corpus/ground-truth/line-spacing.json`, and
+[ADR 0067](../../docs/adr/phase-3-text/0067-every-baseline-follows-from-the-face.md).
+
+Underlines, strikethroughs and highlights are drawn as geometry rather than asked for with
 `text-decoration`, because Chromium's own decoration agrees with PowerPoint on none of eight faces
-and CSS cannot place a strikethrough at all.
+and CSS cannot place a strikethrough at all. Underlined neighbours share one place, and a highlight is
+as deep as every face on its line. `highlightNodes` and `ruleNodes` hand over a line's own, which is
+what the HTML layer paints with.
 
 `corpus/ground-truth/text-rendering.json`, and
 [ADR 0034](../../docs/adr/phase-3-text/0034-text-in-both-renderers.md).

@@ -1,11 +1,7 @@
 /**
- * A shape's `p:txBody` into everything a layout pass needs, and nothing else.
+ * A text body into everything a layout pass needs: every property of every run, answered.
  *
- * The cascade of 3.1 answers one property at a time; drawing a slide asks for
- * every property of every run, so this walks it once and hands over concrete
- * values. Nothing here measures and nothing here positions - that is
- * `layout.ts`, and keeping the two apart is what lets a test drive the layout
- * from a literal instead of from a package.
+ * Nothing here measures or positions; `lines.ts` and `layout.ts` do.
  */
 
 import {
@@ -45,7 +41,10 @@ import {
 import { resolveColor, type ColorContext, type Fill, type Rgba } from '@pptx-studio/paint';
 import {
   drawableBullet,
+  effectiveFontSize,
   numberParagraphs,
+  storedScale,
+  type BreakTailoring,
   type DrawableBullet,
   type LineSpacing,
   type ResolvedBullet,
@@ -61,6 +60,7 @@ const EMU_PER_POINT = 12700;
 /** One piece of a paragraph, with every property already answered. */
 export interface ResolvedRun {
   readonly text: string;
+  /** Its size is the one drawn, after `a:normAutofit/@fontScale`. */
   readonly font: RunFont;
   /** `null` where nothing in the cascade named a colour. */
   readonly color: Rgba | null;
@@ -70,22 +70,33 @@ export interface ResolvedRun {
   readonly caps: Caps | undefined;
   /** `a:rPr/@baseline`, thousandths of a percent. */
   readonly baseline: number;
-  /** A hard `a:br` ends the line after this run. */
-  readonly hardBreak: boolean;
+  /** `@lang` and `@altLang`, each inherited on its own (T15). */
+  readonly lang: string | undefined;
+  readonly altLang: string | undefined;
+}
+
+/** What stands between two `a:br`, or between one and an end of the paragraph. */
+export interface ResolvedSegment {
+  /** The runs that hold a character. */
+  readonly runs: readonly ResolvedRun[];
+  /** The break or paragraph mark that ends it, which sizes its line where there is no run. */
+  readonly mark: ResolvedRun;
 }
 
 export interface ResolvedParagraph {
   readonly level: number;
   readonly align: TextAlign;
-  /** `@marL` and `@indent`, in points. */
+  /** `@marL`, `@marR` and `@indent`, in points. */
   readonly marginLeft: number;
+  readonly marginRight: number;
   readonly indent: number;
   readonly lineSpacing: LineSpacing;
   readonly spaceBefore: LineSpacing;
   readonly spaceAfter: LineSpacing;
-  readonly runs: readonly ResolvedRun[];
-  /** The properties of the paragraph mark, which set an empty line's height. */
-  readonly endRun: ResolvedRun;
+  /** What the cascade says of where a line may end. */
+  readonly tailoring: BreakTailoring;
+  /** At least one: an empty paragraph is one segment with no run. */
+  readonly segments: readonly ResolvedSegment[];
   /** What is drawn in front of the first line, or null where the cascade names no bullet. */
   readonly bullet: DrawableBullet<Rgba> | null;
 }
@@ -104,14 +115,25 @@ export interface ResolvedFrame {
   readonly bodyRotation: number;
   readonly upright: boolean;
   readonly vertOverflow: 'overflow' | 'ellipsis' | 'clip';
-  /** `a:normAutofit/@fontScale` as a multiplier, already quantised. */
-  readonly fontScale: number;
-  readonly lineSpaceReduction: number;
+  /** `a:normAutofit/@lnSpcReduction`, in thousandths of a percent. */
+  readonly lnSpcReduction: number;
+  /** Whether the first paragraph's space before and the last one's after are part of the block. */
+  readonly spcFirstLastPara: boolean;
 }
 
 export interface ResolvedText {
   readonly frame: ResolvedFrame;
   readonly paragraphs: readonly ResolvedParagraph[];
+}
+
+/** A body to resolve: whose cascade it reads, and the frame it is set in. */
+interface TextSource {
+  readonly body: TextBody;
+  readonly context: TextContext;
+  readonly colors: ColorContext;
+  readonly frame: ResolvedFrame;
+  /** `a:normAutofit/@fontScale`, in thousandths of a percent. */
+  readonly fontScale: number;
 }
 
 /** Single spacing, in the thousandths of a percent `LineSpacing` holds. */
@@ -137,19 +159,12 @@ function colorOf(fill: Fill | undefined, context: ColorContext): Rgba | null {
   return fill?.type === 'solid' ? resolveColor(fill.color, context) : null;
 }
 
-/**
- * The typeface a run asks for, theme reference followed.
- *
- * Only the Latin slot: splitting a run by script is `splitScriptRuns`, and it
- * happens at layout time where the characters are.
- */
+/** A run as the cascade leaves it, every character of it in its `a:latin` typeface. */
 function runOf(
-  context: TextContext,
+  { context, colors, fontScale }: TextSource,
   paragraph: Paragraph,
   content: TextContent | undefined,
-  colors: ColorContext,
   text: string,
-  hardBreak: boolean,
 ): ResolvedRun {
   const ask = <T>(pick: Parameters<typeof resolveRun<T>>[3]): T | undefined =>
     resolveRun(context, paragraph, content, pick)?.value;
@@ -158,7 +173,7 @@ function runOf(
     text,
     font: {
       family: resolveLatinTypeface(context, paragraph, content).value,
-      sz,
+      sz: effectiveFontSize(sz, fontScale) * 100,
       bold: ask((props) => props.b),
       italic: ask((props) => props.i),
       spc: ask((props) => props.spc),
@@ -176,24 +191,31 @@ function runOf(
     strike: ask((props) => props.strike),
     caps: ask((props) => props.cap),
     baseline: ask((props) => props.baseline) ?? 0,
-    hardBreak,
+    lang: ask((props) => props.lang),
+    altLang: ask((props) => props.altLang),
   };
 }
 
 /** What the paragraph's own text draws in when nothing names a colour. */
 const INK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
 
+/** Whether a content item puts anything in the text; PowerPoint drops a run with no character. */
+const counts = (content: TextContent): boolean => content.kind === 'br' || content.text !== '';
+
+/** Whether a paragraph holds a character or a break; without one it has no bullet and no number. */
+const holdsAnything = (paragraph: Paragraph): boolean => paragraph.content.some(counts);
+
 /** The bullet the cascade names for a paragraph, before numbering; null where nobody said. */
 function bulletSpecOf(
-  context: TextContext,
+  { context, colors, fontScale }: TextSource,
   paragraph: Paragraph,
-  colors: ColorContext,
 ): ResolvedBullet<Rgba> | null {
   const kind = resolveBulletKind(context, paragraph)?.value;
-  if (kind === undefined) return null;
+  if (kind === undefined || !holdsAnything(paragraph)) return null;
   const font = resolveBulletFont(context, paragraph)?.value;
   const color = resolveBulletColor(context, paragraph)?.value;
   const autoNum = resolveBulletAutoNum(context, paragraph)?.value;
+  const size = resolveBulletSize(context, paragraph)?.value;
   return {
     kind,
     char: resolveBulletChar(context, paragraph)?.value,
@@ -201,52 +223,58 @@ function bulletSpecOf(
     startAt: autoNum?.startAt,
     blip: resolveBulletBlip(context, paragraph)?.value,
     font: font?.kind === 'typeface' ? { kind: 'typeface', value: font.value.typeface } : font,
-    size: resolveBulletSize(context, paragraph)?.value,
+    size:
+      size?.kind === 'points'
+        ? { kind: 'points', value: effectiveFontSize(size.value, fontScale) * 100 }
+        : size,
     color:
       color?.kind === 'color' ? { kind: 'color', value: resolveColor(color.value, colors) } : color,
   };
 }
 
 /**
- * The paragraphs of a body, split at every `a:br`.
- *
- * An `a:br` is a hard line break and not a paragraph break - no new bullet, no
- * `spcBef` - so it stays inside the paragraph and the layout ends the line on it.
+ * What a paragraph's mark is written with: its `a:endParaRPr`, else its last character or break,
+ * else whatever the mark before it was (T15).
  */
-function paragraphOf(
-  context: TextContext,
+function markOf(paragraph: Paragraph, before: TextContent | undefined): TextContent | undefined {
+  if (paragraph.endParaRPr !== undefined) {
+    return { kind: 'run', props: paragraph.endParaRPr, text: '', node: paragraph.node };
+  }
+  return paragraph.content.filter(counts).at(-1) ?? before;
+}
+
+/** A paragraph's characters, divided at its breaks. */
+function segmentsOf(
+  source: TextSource,
   paragraph: Paragraph,
-  colors: ColorContext,
+  mark: TextContent | undefined,
+): readonly ResolvedSegment[] {
+  const out: ResolvedSegment[] = [];
+  let runs: ResolvedRun[] = [];
+  for (const content of paragraph.content.filter(counts)) {
+    if (content.kind === 'br') {
+      out.push({ runs, mark: runOf(source, paragraph, content, '') });
+      runs = [];
+    } else runs.push(runOf(source, paragraph, content, content.text));
+  }
+  return [...out, { runs, mark: runOf(source, paragraph, mark, '') }];
+}
+
+function paragraphOf(
+  source: TextSource,
+  paragraph: Paragraph,
+  mark: TextContent | undefined,
   bullet: ResolvedBullet<Rgba> | null,
   number: number | null,
 ): ResolvedParagraph {
+  const { context } = source;
   const ask = <T>(pick: Parameters<typeof resolveParagraph<T>>[2]): T | undefined =>
     resolveParagraph(context, paragraph, pick)?.value;
 
-  const runs: ResolvedRun[] = [];
-  for (const content of paragraph.content) {
-    if (content.kind === 'br') {
-      const last = runs.at(-1);
-      if (last === undefined) runs.push(runOf(context, paragraph, content, colors, '', true));
-      else runs[runs.length - 1] = { ...last, hardBreak: true };
-      continue;
-    }
-    runs.push(runOf(context, paragraph, content, colors, content.text, false));
-  }
-
-  const endContent =
-    paragraph.endParaRPr === undefined
-      ? undefined
-      : ({
-          kind: 'run',
-          props: paragraph.endParaRPr,
-          text: '',
-          node: paragraph.node,
-        } as TextContent);
-
-  const endRun = runOf(context, paragraph, endContent, colors, '', false);
-  // The bullet takes the first run's face, size and colour: measured, not the paragraph's.
-  const first = runs[0] ?? endRun;
+  const segments = segmentsOf(source, paragraph, mark);
+  // The bullet takes the first character's face, size and colour, a break's included (T5, T15).
+  const opening = segments[0] as ResolvedSegment;
+  const first = opening.runs[0] ?? opening.mark;
   const drawn =
     bullet === null
       ? null
@@ -260,6 +288,7 @@ function paragraphOf(
     level: paragraph.level,
     align: ask((props) => props.algn) ?? 'l',
     marginLeft: resolveMarginLeft(context, paragraph).value / EMU_PER_POINT,
+    marginRight: (ask((props) => props.marR) ?? 0) / EMU_PER_POINT,
     indent: resolveIndent(context, paragraph).value / EMU_PER_POINT,
     lineSpacing: spacingOf(
       ask((props) => props.lnSpc),
@@ -273,92 +302,88 @@ function paragraphOf(
       ask((props) => props.spcAft),
       NO_SPACING,
     ),
-    runs,
-    endRun,
+    tailoring: {
+      latinLnBrk: ask((props) => props.latinLnBrk),
+      hangingPunct: ask((props) => props.hangingPunct),
+    },
+    segments,
     bullet: drawn === null || drawn.kind === 'none' ? null : drawn,
   };
 }
 
-/** `a:normAutofit`'s two stored scales, as multipliers. */
-function autofitScales(body: TextBody | undefined): {
-  fontScale: number;
-  lineSpaceReduction: number;
-} {
-  const autofit = body?.bodyPr?.autofit;
-  if (autofit?.kind !== 'normal') return { fontScale: 1, lineSpaceReduction: 0 };
-  return {
-    fontScale: (autofit.fontScale ?? 100000) / 100000,
-    lineSpaceReduction: (autofit.lnSpcReduction ?? 0) / 100000,
-  };
-}
-
-/**
- * Everything a shape's text needs, or `null` where it has none.
- *
- * A body with no paragraphs is `null` too: an empty `p:txBody` draws nothing,
- * and returning it as an empty layout would put a bullet on a blank line.
- */
+/** A shape's own text, or `null` where its body has no paragraph to draw. */
 export function resolveText(placed: Placed, defaultTextStyle?: ListStyle): ResolvedText | null {
-  const body = placed.shape.text;
+  const { shape, sheet, colorContext: colors } = placed;
+  const body = shape.text;
   if (body === undefined || body.paragraphs.length === 0) return null;
 
-  const context: TextContext = {
-    sheet: placed.sheet,
-    shape: placed.shape,
-    defaultTextStyle,
-  };
-  const colors: ColorContext = placed.colorContext;
-
-  const insets = resolveInsets(placed.shape, placed.sheet);
-  const vertical = resolveVertical(placed.shape, placed.sheet)?.value ?? 'horz';
-  const bodyPr = resolveBody(placed.shape, placed.sheet, (props) => props.rot)?.value;
-  const upright = resolveBody(placed.shape, placed.sheet, (props) => props.upright)?.value ?? false;
-  const overflow =
-    resolveBody(placed.shape, placed.sheet, (props) => props.vertOverflow)?.value ?? 'overflow';
-  const spcCol = resolveBody(placed.shape, placed.sheet, (props) => props.spcCol)?.value ?? 0;
-  const rtlCol = resolveBody(placed.shape, placed.sheet, (props) => props.rtlCol)?.value ?? false;
-
+  const ask = <T>(pick: Parameters<typeof resolveBody<T>>[2]): T | undefined =>
+    resolveBody(shape, sheet, pick)?.value;
+  const rot = ask((props) => props.rot);
+  const autofit = body.bodyPr?.autofit;
+  const stored = storedScale(
+    ...(autofit?.kind === 'normal' ? [autofit.fontScale, autofit.lnSpcReduction] : []),
+  );
   const frame: ResolvedFrame = {
-    anchor: resolveAnchor(placed.shape, placed.sheet)?.value ?? 't',
-    anchorCtr: resolveAnchorCtr(placed.shape, placed.sheet)?.value ?? false,
-    vertical,
-    wrap: resolveWrap(placed.shape, placed.sheet)?.value ?? 'square',
-    insets: insets,
-    columns: resolveColumns(placed.shape, placed.sheet)?.value ?? 1,
-    columnSpacing: spcCol / EMU_PER_POINT,
-    rtlColumns: rtlCol,
-    bodyRotation: (bodyPr ?? 0) / 60000,
-    upright,
-    vertOverflow: overflow,
-    ...autofitScales(body),
+    anchor: resolveAnchor(shape, sheet)?.value ?? 't',
+    anchorCtr: resolveAnchorCtr(shape, sheet)?.value ?? false,
+    vertical: resolveVertical(shape, sheet)?.value ?? 'horz',
+    wrap: resolveWrap(shape, sheet)?.value ?? 'square',
+    insets: resolveInsets(shape, sheet),
+    columns: resolveColumns(shape, sheet)?.value ?? 1,
+    columnSpacing: (ask((props) => props.spcCol) ?? 0) / EMU_PER_POINT,
+    rtlColumns: ask((props) => props.rtlCol) ?? false,
+    bodyRotation: (rot ?? 0) / 60000,
+    upright: ask((props) => props.upright) ?? false,
+    vertOverflow: ask((props) => props.vertOverflow) ?? 'overflow',
+    lnSpcReduction: stored.lnSpcReduction,
+    spcFirstLastPara: ask((props) => props.spcFirstLastPara) ?? false,
   };
-
   if (!Number.isFinite(frame.bodyRotation)) {
     throw new RenderError(
       'RENDER_TEXT_FRAME',
-      `a:bodyPr/@rot ${String(bodyPr)} is not an angle`,
-      String(bodyPr),
+      `a:bodyPr/@rot ${String(rot)} is not an angle`,
+      String(rot),
     );
   }
 
-  // Numbering is a property of a paragraph's place among its neighbours, so every
+  const context: TextContext = { sheet, shape, defaultTextStyle };
+  return resolveSource({ body, context, colors, frame, fontScale: stored.fontScale });
+}
+
+/** Any body's text, once its frame is known. */
+function resolveSource(source: TextSource): ResolvedText {
+  const { body, frame } = source;
+  const bullets = body.paragraphs.map((paragraph) => bulletSpecOf(source, paragraph));
+  // Numbering is a property of a paragraph's place among those that hold something, so every
   // bullet is resolved before any paragraph is.
-  const bullets = body.paragraphs.map((paragraph) => bulletSpecOf(context, paragraph, colors));
-  const numbers = numberParagraphs(
-    body.paragraphs.map((paragraph, index) => {
-      const bullet = bullets[index] ?? null;
-      return {
-        level: paragraph.level,
+  const counted = body.paragraphs.flatMap((paragraph, index) =>
+    holdsAnything(paragraph)
+      ? [{ index, level: paragraph.level, bullet: bullets[index] ?? null }]
+      : [],
+  );
+  const numbers = new Map(
+    numberParagraphs(
+      counted.map(({ level, bullet }) => ({
+        level,
         scheme: bullet?.kind === 'autonum' ? (bullet.scheme ?? null) : null,
         startAt: bullet?.startAt ?? 1,
-      };
-    }),
+      })),
+    ).map((number, i) => [counted[i]?.index, number]),
   );
 
+  let mark: TextContent | undefined;
   return {
     frame,
-    paragraphs: body.paragraphs.map((paragraph, index) =>
-      paragraphOf(context, paragraph, colors, bullets[index] ?? null, numbers[index] ?? null),
-    ),
+    paragraphs: body.paragraphs.map((paragraph, index) => {
+      mark = markOf(paragraph, mark);
+      return paragraphOf(
+        source,
+        paragraph,
+        mark,
+        bullets[index] ?? null,
+        numbers.get(index) ?? null,
+      );
+    }),
   };
 }

@@ -138,17 +138,10 @@ export function lineTop(index: number, advance: number): number {
 }
 
 /**
- * The height of a block of `lineCount` lines, in points.
+ * The height of a block of `lineCount` lines, in points: every one an advance but the last (T4).
  *
- * `(n - 1) * advance + lastLineHeight`, scored 463/463. Every line box except
- * the last measures exactly the advance; the last one does not.
- *
- * `lastLineHeight(advance, effectiveSize, metrics)` in `autofit.ts` computes the
- * term. It stays a parameter because this module is arithmetic over what a file
- * states and knows nothing about typefaces, and that term does.
- *
- * `a:bodyPr/@spcFirstLastPara` replaces it with a full advance - 60 of 60 in T6,
- * across five line spacings.
+ * `lastLineHeight` in `baseline.ts` computes the last from its typeface, which this module knows
+ * nothing of. Under `a:bodyPr/@spcFirstLastPara` it is a whole advance (T6, 60/60).
  */
 export function blockHeight(
   lineCount: number,

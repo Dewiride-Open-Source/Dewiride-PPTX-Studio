@@ -7,6 +7,8 @@
  * any implementation, including a wrong one.
  */
 
+import { inflateSync } from 'node:zlib';
+
 import { describe, expect, it } from 'vitest';
 
 import { FidelityError } from '../errors.ts';
@@ -332,13 +334,39 @@ describe('the committed grid set', () => {
     grid: gridOf(raster(WHITE)),
   });
 
-  it('counts its bytes exactly, which the shard budget rests on', () => {
-    const one = entry(1);
-    expect(encodeGridSet([one]).length).toBe(6 + gridSetBytes(one.key, one.grid));
-    const three = [entry(1), entry(2), entry(3)];
-    expect(encodeGridSet(three).length).toBe(
-      6 + three.reduce((n, e) => n + gridSetBytes(e.key, e.grid), 0),
-    );
+  it('counts its unpacked bytes exactly, which the shard budget rests on', () => {
+    for (const grids of [[entry(1)], [entry(1), entry(2), entry(3)]]) {
+      expect(inflateSync(encodeGridSet(grids).subarray(6)).length).toBe(
+        grids.reduce((n, e) => n + gridSetBytes(e.key, e.grid), 0),
+      );
+    }
+  });
+
+  it('stays under the per-file cap even where nothing packs', () => {
+    let seed = 1;
+    const noise = (count: number): number[] =>
+      Array.from({ length: count }, () => {
+        seed = (seed * 48271) % 2147483647;
+        return seed >> 23;
+      });
+    const width = 700;
+    const height = 460;
+    const chroma = { chromaWidth: width / 2, chromaHeight: height / 2 };
+    const planes = { cb: noise((width * height) / 4), cr: noise((width * height) / 4) };
+    const grid: Grid = {
+      width,
+      height,
+      cell: 8,
+      luma: noise(width * height),
+      ...chroma,
+      ...planes,
+    };
+    const bytes = gridSetBytes('noise', grid);
+    expect(bytes).toBeGreaterThan(GRID_SET_BYTES * 0.98);
+    expect(bytes).toBeLessThan(GRID_SET_BYTES);
+    const packed = encodeGridSet([{ key: 'noise', grid }]);
+    expect(packed.length).toBeGreaterThan(bytes);
+    expect(packed.length).toBeLessThan(512 * 1024);
   });
 
   it('shards by bytes, in order, and every shard fits the budget', () => {
@@ -387,5 +415,27 @@ describe('the committed grid set', () => {
     const back = decodeGridSet(encodeGridSet(grids), 'test');
     expect([...back.keys()]).toEqual(['deck-01', 'deck-02']);
     expect(back.get('deck-01')).toEqual(grids[0]!.grid);
+  });
+
+  it('refuses a set that is cut short, miscounted or of another version', () => {
+    const packed = encodeGridSet([entry(1), entry(2)]);
+    const patched = (at: number, value: number): Uint8Array => {
+      const copy = packed.slice();
+      copy[at] = value;
+      return copy;
+    };
+    const cases: readonly (readonly [Uint8Array, RegExp])[] = [
+      [packed.subarray(0, packed.length - 1), /does not unpack/],
+      [patched(packed.length - 1, packed[packed.length - 1]! ^ 1), /does not unpack/],
+      [patched(5, 3), /holds 2 grids, not 3/],
+      [patched(5, 1), /trailing bytes/],
+      [patched(4, 1), /is not version 2/],
+      [patched(0, 0), /does not start with PXFS/],
+      [packed.subarray(0, 5), /does not start with PXFS/],
+    ];
+    for (const [bytes, message] of cases) {
+      expect(() => decodeGridSet(bytes, 'test')).toThrow(FidelityError);
+      expect(() => decodeGridSet(bytes, 'test')).toThrow(message);
+    }
   });
 });

@@ -28,12 +28,12 @@ The suite runs in real Chromium rather than jsdom, which is the repository's sta
 earns it here: the test calls `getTotalLength()` on the mounted path, which an HTML element cannot
 answer.
 
-## Zoom is a transform, never a re-layout
+## Zoom is a mount at that width, never a re-layout
 
-The mounted `<svg>` carries a `viewBox` in EMU and is sized in CSS pixels, so scaling it is one
-attribute and no arithmetic — `resize()` writes `width` and `height` and nothing else moves. The
-plan's rule is the reason: font metrics are not linear in point size, so a renderer that re-lays out
-per zoom level changes its line breaks as the user zooms.
+The mounted `<svg>` carries a `viewBox` in EMU and is sized in CSS pixels. Text is laid out once, at
+one point size, so its line breaks are the same at every zoom: font metrics are not linear in point
+size, and a renderer that laid out again per zoom level would change them. Strokes are rounded to the
+device pixels of the mounted width, as PowerPoint rounds them, so a zoom is another `mountSlide`.
 
 ## Using it
 
@@ -42,7 +42,7 @@ import { mountSlide } from '@pptx-studio/render-dom';
 
 const mounted = mountSlide(host, slide, { cx: 12192000, cy: 6858000 }, { width: 960, height: 540 });
 mounted.element(shape.cNvPrId); // the element drawing one shape, for hit-testing
-mounted.resize(1280, 720);
+mounted.placed; // where every shape went, as layoutSlide returns it
 mounted.unmount();
 ```
 
@@ -51,19 +51,26 @@ one — and because a test that has to stub a global is a test that can pass for
 
 ## What it does not do yet
 
-Text (3.8), the overlay canvas and adjust-handle chrome (2.11), selection and gestures (Phase 5),
-and slide virtualization (12.1). The host is emptied on mount; anything a caller wants beside the
-slide is a sibling of the host, not a child of it.
+Selection and gestures (Phase 5), typing (Phase 6) and slide virtualization (12.1). The host is
+emptied on mount; anything a caller wants beside the slide is a sibling of the host, not a child of
+it.
 
 ## The text layer
 
 `mountTextLayer` builds an HTML layer over the slide from the identical `TextBlock`
-`@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the same
-rule rectangles. Real text nodes, so selection, an IME and a screen reader all work on them.
+`@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the very nodes
+the SVG draws its rules and highlights with. Real text nodes, so selection, an IME and a screen reader
+all work on them.
 
-There is one set of line boxes and both renderers read it, which is what stops them drifting. The
-one place the HTML layer is not exact is the baseline: a browser puts an inline baseline a
-half-leading plus an ascent below the line box, from font metrics it has rounded to whole pixels,
-so the `line-height` that reconciles the two lands within one CSS pixel and no closer. The SVG
-emitter, where a baseline is a coordinate, is exact — which is the right way round, since that is
-what thumbnails and export go through.
+There is one set of line boxes and both renderers read it, which is what stops them drifting. A
+browser would put an inline baseline a half-leading plus an ascent below the line box, from font
+metrics it has rounded to whole pixels, so no `line-height` is exact. Each line starts instead with
+an empty box, taller than any glyph beside it, that holds the baseline down, and everything beside it
+has `line-height: 0`. That puts every baseline within 0.001 of a pixel of the layout's, measured over
+1,920 mixtures of face, size and spacing.
+
+Every block, line and upright glyph is placed by a `transform`. A browser paints text that `left` and
+`top` place on the nearest whole pixel, and a `transform` it leaves alone.
+
+The page's own text styles stop at the layer. It takes its colour and its visibility from the page and
+nothing else.

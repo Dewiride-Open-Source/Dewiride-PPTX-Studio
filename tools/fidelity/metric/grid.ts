@@ -8,6 +8,8 @@
  * specification we can hold anyone to. ADR 0035.
  */
 
+import { deflateSync, inflateSync } from 'node:zlib';
+
 import { FidelityError } from '../errors.ts';
 
 import type { Grid } from './reduce.ts';
@@ -45,10 +47,14 @@ export function encodeGrid(grid: Grid): Uint8Array {
 /** `PXFS`: one deck's slides in one file, so the manifest has one entry per deck. */
 const SET_MAGIC = 0x50584653;
 
+/** Magic, version, count; the frames follow as one zlib stream (ADR 0067). */
+const SET_VERSION = 2;
+const SET_HEADER_BYTES = 6;
+
 /** A set counts its slides in one byte. */
 export const MAX_SET_SLIDES = 255;
 
-/** The bytes one set may reach, under the corpus's 512 KiB per-file cap with room for its frames. */
+/** The bytes one set may hold before it is packed, under the corpus's 512 KiB per-file cap. */
 export const GRID_SET_BYTES = 480 * 1024;
 
 /** The bytes one grid adds to a set: its frame, its name and its planes. */
@@ -76,10 +82,10 @@ export function shardGridSets(
 ): { key: string; grid: Grid }[][] {
   const shards: { key: string; grid: Grid }[][] = [];
   let current: { key: string; grid: Grid }[] = [];
-  let bytes = 6;
+  let bytes = SET_HEADER_BYTES;
   for (const entry of grids) {
     const size = gridSetBytes(entry.key, entry.grid);
-    if (size + 6 > budgetBytes) {
+    if (size + SET_HEADER_BYTES > budgetBytes) {
       throw new FidelityError(
         'FID_GRID_MALFORMED',
         `${entry.key} alone is ${String(size)} bytes, over the ${String(budgetBytes)} a set may hold`,
@@ -89,7 +95,7 @@ export function shardGridSets(
     if (current.length > 0 && (bytes + size > budgetBytes || current.length === MAX_SET_SLIDES)) {
       shards.push(current);
       current = [];
-      bytes = 6;
+      bytes = SET_HEADER_BYTES;
     }
     current.push(entry);
     bytes += size;
@@ -115,12 +121,6 @@ export function encodeGridSet(grids: readonly { key: string; grid: Grid }[]): Ui
     );
   }
   const parts: Uint8Array[] = [];
-  const header = new Uint8Array(6);
-  new DataView(header.buffer).setUint32(0, SET_MAGIC, false);
-  header[4] = VERSION;
-  header[5] = grids.length;
-  parts.push(header);
-
   for (const { key, grid } of grids) {
     const name = new TextEncoder().encode(key);
     if (name.length > 255) throw new FidelityError('FID_GRID_MALFORMED', `${key} is too long`, key);
@@ -132,43 +132,62 @@ export function encodeGridSet(grids: readonly { key: string; grid: Grid }[]): Ui
     parts.push(frame, body);
   }
 
-  const total = parts.reduce((n, part) => n + part.length, 0);
-  const out = new Uint8Array(total);
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
+  const header = new Uint8Array(SET_HEADER_BYTES);
+  new DataView(header.buffer).setUint32(0, SET_MAGIC, false);
+  header[4] = SET_VERSION;
+  header[5] = grids.length;
+  return new Uint8Array(Buffer.concat([header, deflateSync(Buffer.concat(parts), { level: 9 })]));
+}
+
+/** The frames of a set, unpacked. */
+function framesOf(packed: Uint8Array, subject: string): Uint8Array {
+  try {
+    return new Uint8Array(inflateSync(packed));
+  } catch (cause) {
+    throw new FidelityError(
+      'FID_GRID_MALFORMED',
+      `${subject} does not unpack: ${cause instanceof Error ? cause.message : String(cause)}`,
+      subject,
+    );
   }
-  return out;
 }
 
 export function decodeGridSet(bytes: Uint8Array, subject: string): ReadonlyMap<string, Grid> {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (bytes.length < 6 || view.getUint32(0, false) !== SET_MAGIC) {
+  const magic = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < SET_HEADER_BYTES || magic.getUint32(0, false) !== SET_MAGIC) {
     throw new FidelityError('FID_GRID_MALFORMED', `${subject} does not start with PXFS`, subject);
   }
-  if ((bytes[4] ?? 0) !== VERSION) {
+  if (bytes[4] !== SET_VERSION) {
     throw new FidelityError(
       'FID_GRID_MALFORMED',
-      `${subject} is not version ${String(VERSION)}`,
+      `${subject} is not version ${String(SET_VERSION)}`,
       subject,
     );
   }
   const count = bytes[5] ?? 0;
+  const frames = framesOf(bytes.subarray(SET_HEADER_BYTES), subject);
+  const view = new DataView(frames.buffer);
   const out = new Map<string, Grid>();
-  let at = 6;
+  let at = 0;
   for (let i = 0; i < count; i++) {
-    const nameLength = bytes[at] ?? 0;
-    const key = new TextDecoder().decode(bytes.subarray(at + 1, at + 1 + nameLength));
+    const nameLength = frames[at] ?? 0;
+    if (at + 5 + nameLength > frames.length) {
+      throw new FidelityError(
+        'FID_GRID_MALFORMED',
+        `${subject} holds ${String(i)} grids, not ${String(count)}`,
+        subject,
+      );
+    }
+    const key = new TextDecoder().decode(frames.subarray(at + 1, at + 1 + nameLength));
     const length = view.getUint32(at + 1 + nameLength, true);
     const from = at + 5 + nameLength;
-    out.set(key, decodeGrid(bytes.subarray(from, from + length), `${subject}:${key}`));
+    out.set(key, decodeGrid(frames.subarray(from, from + length), `${subject}:${key}`));
     at = from + length;
   }
-  if (at !== bytes.length) {
+  if (at !== frames.length) {
     throw new FidelityError(
       'FID_GRID_MALFORMED',
-      `${subject} has ${String(bytes.length - at)} trailing bytes`,
+      `${subject} has ${String(frames.length - at)} trailing bytes`,
       subject,
     );
   }
