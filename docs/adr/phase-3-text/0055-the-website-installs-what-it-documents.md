@@ -99,6 +99,9 @@ release were on the table:
 | a schedule                                   | a site hours behind by the clock rather than minutes behind by the event                                                                                                                                                                                    |
 | **`workflow_run` on `Release`, `completed`** | fires on the release's completion whatever token it used; asks the release for nothing; the deploy gates on `conclusion == 'success'` so a release that did not finish deploys nothing                                                                      |
 
+**Since [0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) a run that finds a changeset waiting for its release builds nothing,
+and the walk is also in the candidate gate and in the release.**
+
 `website.yml` also runs on a push to `main` that touches `website/**` (a docs change deploys
 without a release), on a pull request that touches it (build and walk, no upload), and on
 dispatch. `tools/release/gate.test.ts` holds the shape: the site's job names are never in the

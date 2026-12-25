@@ -32,6 +32,8 @@ jobs:
     outputs:
       commit: ${{ steps.packed.outputs.commit }}
       digest: ${{ steps.packed.outputs.digest }}
+    env:
+      BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - name: Confirm
         if: inputs.confirm != 'publish' || github.ref_name != 'main'
@@ -152,6 +154,16 @@ jobs:
       # The last thing between the code and a registry that cannot be undone.
       - name: Consume the exact tarballs that are about to be published
         run: node tools/release/candidate/candidate.ts "$RUNNER_TEMP/release" --packed
+
+      - name: Install Chromium
+        working-directory: ${{ runner.temp }}/release/consumer
+        run: npx playwright install --with-deps chromium
+
+      - name: Walk the export in a browser, served the way Pages serves it
+        working-directory: ${{ runner.temp }}/release/consumer
+        run: |
+          grep -q "\"$BASE_PATH/_next/" out/index.html
+          npm run check-export
 
   publish:
     name: publish

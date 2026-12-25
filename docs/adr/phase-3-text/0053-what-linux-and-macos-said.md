@@ -140,6 +140,7 @@ working as designed, and the reason `split-2560` puts `hhea` on the half as well
 2. **T14's gates are not made platform-aware.** On macOS `advance-quantum` fails on the quantum
    itself and `width` on the four classes above; the job is dispatch-only and gates nothing, and a
    green macOS run would need the four rules, not a looser gate.
+   **[0069](../phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md) removed the job until those rules exist.**
 3. **The ideographic test asks one size.** It had asserted a size-independent fraction against
    both baseline sizes, which `split-2560` shows cannot hold.
 

@@ -135,3 +135,5 @@ that, and nothing short of a separately built, reproducible artifact would.
 
   The canary does not wait. It is a daily monitor, and a version npm is not serving yet is a true
   answer about the registry, not a defect.
+  **[0069](0069-no-run-is-red-by-design.md) reverses this: the canary waits as `website.yml` does, and fails only when
+  the wait runs out.**

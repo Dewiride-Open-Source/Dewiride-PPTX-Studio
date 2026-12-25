@@ -30,7 +30,7 @@ beside the release candidate gate and the daily canary.
 | `content/docs/`  | the documentation, in MDX                                                                     |
 | `snippets/`      | the docs' code, type-checked by `npm run typecheck` against the installed packages            |
 | `prerender/`     | what the build renders ahead of time: the CLI over the sample decks, and the API reference    |
-| `deploy/`        | what a deploy proves before it uploads: the export served under the base path, in Chromium    |
+| `deploy/`        | what the gate and a deploy both prove: the export served under the base path, in Chromium     |
 | `public/decks/`  | byte-identical copies of corpus decks, with `manifest.json` and `pnpm corpus` holding them    |
 
 ## A static export
@@ -43,7 +43,8 @@ into `src/reference/generated/`. Both are generated, never committed.
 
 `node deploy/check-export.mjs` serves `out/` the way Pages will and walks it in Chromium: the
 Worker, a fetched deck, a mounted slide, the pre-rendered CLI output, the search index and the
-first-load script budgets all have to hold under the base path before anything is uploaded.
+first-load script budgets all have to hold under the base path before anything is uploaded. The
+release gate runs the same walk on this commit's tarballs, so it holds before a merge as well.
 
 **A machine with no fonts substitutes everything.** `renderDeck` leaves `systemFonts` at its default
 of true, so it indexes the build machine's real faces; a runner that ships none draws every typeface

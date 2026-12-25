@@ -1,15 +1,6 @@
-# The public site, built from what npm serves and deployed to GitHub Pages.
-#
-# A third consumer of `@pptx-studio/*`, beside the candidate gate and the
-# canary. It installs the ranges the last release wrote into
-# `website/package.json`, so the site documents what npm serves and is at most
-# one release behind the tree. A change to the site that needs an API npm does
-# not serve yet is red here until the release, and that red is the point.
-#
-# It runs after a release rather than being run by one. `release.yml` pushes
-# the version commit with GITHUB_TOKEN, and a push made with that token starts
-# no workflow, so a `push` trigger never sees it. `workflow_run` does, and asks
-# for nothing the release does not already have. ADR 0055.
+# The public site, built from what npm serves and deployed to GitHub Pages. While a changeset
+# waits for a release the site waits with it, and `workflow_run` builds it once the release has
+# run: a push made with GITHUB_TOKEN starts no workflow. ADR 0055, 0069.
 name: website
 
 on:
@@ -44,12 +35,41 @@ env:
   BASE_PATH: /${{ github.event.repository.name }}
 
 jobs:
+  due:
+    name: is a release due?
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.changesets.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .changeset
+
+      # The site moves with the API in one pull request, so until its changeset is released
+      # main's site may need what npm does not serve yet.
+      - name: Count the changesets no release has taken
+        id: changesets
+        run: |
+          test -d .changeset
+          waiting=$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l)
+          if [ "$waiting" -gt 0 ]; then
+            echo 'release=due' >> "$GITHUB_OUTPUT"
+            echo "$waiting changeset(s) wait for a release. The site is built and deployed when it has run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'release=none' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: the website, built from what npm serves
-    # A release that did not finish has nothing new to serve.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: due
+    # A release that did not finish has nothing new to serve, and one that is due has not yet.
+    if: >-
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+      && (needs.due.outputs.release == 'none' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,9 +147,7 @@ jobs:
         working-directory: website
         run: npm run smoke
 
-      # BASE_PATH is the one thing that differs from the build the candidate gate
-      # and the canary make: they build unprefixed, this builds under the name
-      # Pages serves the repository at, and the index has to say so.
+      # Built under the path Pages serves the repository at, and the index has to say so.
       - name: Build
         working-directory: website
         run: |

@@ -1,8 +1,8 @@
 import { createMDX } from 'fumadocs-mdx/next';
 import type { NextConfig } from 'next';
 
-// '' locally, in the candidate gate and in the canary; the deploy sets the
-// path GitHub Pages serves the repository under and checks it against Pages.
+// '' locally and in the canary; the candidate gate and the deploy set the path GitHub Pages
+// serves the repository under, and the deploy checks it against Pages.
 const basePath = process.env['BASE_PATH'] ?? '';
 if (basePath !== '' && !/^\/[^/]+$/.test(basePath)) {
   throw new Error(`BASE_PATH must be '' or '/<segment>', got '${basePath}'`);
