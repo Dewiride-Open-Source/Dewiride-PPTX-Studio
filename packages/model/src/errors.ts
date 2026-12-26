@@ -35,6 +35,8 @@ export type ModelErrorCode =
   | 'MODEL_PLACEHOLDER_IDX'
   /** An `a:off`/`a:ext`/`@rot` attribute that is not an integer. */
   | 'MODEL_XFRM_NUMBER'
+  /** A flag spelled some way other than `1`, `true`, `0` or `false`. */
+  | 'MODEL_FLAG'
   /** A style-matrix reference whose `@idx` does not parse. */
   | 'MODEL_STYLE_IDX'
   /** An `a:fontRef/@idx` outside `major`, `minor` and `none`. */
@@ -49,6 +51,8 @@ export type ModelErrorCode =
   | 'MODEL_FOREIGN_SHEET'
   /** `a:prstGeom` with no `@prst`, or an `a:custGeom` command missing a point. */
   | 'MODEL_GEOMETRY'
+  /** A dash or a gap of an `a:custDash` that is missing or under nought. */
+  | 'MODEL_LINE_DASH'
   /** A text attribute whose value is not of the type its schema names. */
   | 'MODEL_TEXT_ATTR'
   /** An `a:fld` with no `@id`, which is a required `ST_Guid`. */
@@ -110,6 +114,7 @@ export const MODEL_ERROR_CODES = [
   'MODEL_CLRMAP_SLOT',
   'MODEL_PLACEHOLDER_IDX',
   'MODEL_XFRM_NUMBER',
+  'MODEL_FLAG',
   'MODEL_GEOMETRY',
   'MODEL_STYLE_IDX',
   'MODEL_FONT_COLLECTION',
@@ -117,6 +122,7 @@ export const MODEL_ERROR_CODES = [
   'MODEL_STYLE_LIST_EMPTY',
   'MODEL_SHEET_CYCLE',
   'MODEL_FOREIGN_SHEET',
+  'MODEL_LINE_DASH',
   'MODEL_TEXT_ATTR',
   'MODEL_TEXT_FIELD',
   'MODEL_TEXT_LEVEL',

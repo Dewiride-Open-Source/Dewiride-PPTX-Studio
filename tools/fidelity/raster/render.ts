@@ -125,8 +125,12 @@ interface PptxApi {
   };
   readonly rsvg: {
     mediaFromStore: (store: unknown) => unknown;
-    renderSlide: (sheet: unknown, size: unknown, options: unknown) => string;
-    layoutSlide: (sheet: unknown) => readonly PlacedProbe[];
+    slideNode: (
+      sheet: unknown,
+      size: unknown,
+      options: unknown,
+    ) => { readonly node: unknown; readonly placed: readonly PlacedProbe[] };
+    serializeSvg: (node: unknown) => string;
     flatten: (placed: readonly PlacedProbe[]) => readonly PlacedProbe[];
   };
 }
@@ -179,7 +183,7 @@ export async function drawSlide(input: {
 
   const sheet = document_.slides[input.index];
   if (sheet === undefined) throw new Error(`no slide ${String(input.index)}`);
-  const markup = api.rsvg.renderSlide(sheet, size, {
+  const drawn = api.rsvg.slideNode(sheet, size, {
     width: input.width,
     height: drawHeight,
     idPrefix: `s${String(input.index)}`,
@@ -190,7 +194,7 @@ export async function drawSlide(input: {
   // Scaled here and turned into a box in `boxOf`, which is testable: this
   // body is stringified into the page and can hold no arithmetic worth a test.
   const scale = input.width / size.cx;
-  const shapes = api.rsvg.flatten(api.rsvg.layoutSlide(sheet)).map((placed) => ({
+  const shapes = api.rsvg.flatten(drawn.placed).map((placed) => ({
     id: placed.shape.cNvPrId,
     name: placed.shape.name,
     x: placed.frame.x * scale,
@@ -200,6 +204,7 @@ export async function drawSlide(input: {
     rot: placed.frame.rot,
   }));
 
+  const markup = api.rsvg.serializeSvg(drawn.node);
   return { markup, drawHeight, partName: sheet.partName, shapes };
 }
 

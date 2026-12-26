@@ -150,12 +150,62 @@ master's; on a layout it hides the master's:
 Placeholders are not part of it: a master placeholder and a layout placeholder that no slide shape
 matched were invisible in all four cases.
 
+## A table's borders are strokes of its grid
+
+A row is as tall as its tallest cell's text and margins and never shorter than `a:tr/@h`. A column
+is no narrower than its cells' side margins and 2 pt. The size, the turn and the mirrors written on the
+table's frame change nothing.
+
+A border is not the edge of a cell. Neighbouring edges whose pens are written alike are one stroke
+along a line of the grid, and where two widths meet in it the wider one runs on. The fills are painted
+first, then the inner borders, the upright ones under the level ones, then the sides, the top and the
+bottom, then the diagonals, then every border with a gradient or a pattern, and the text last.
+
+Measured on 560 tables: `corpus/ground-truth/table-layout.json`, `table-borders/` and
+`table-pixels/`, and
+[ADR 0070](../../docs/adr/phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md).
+
+## A line stops inside its head
+
+PowerPoint cuts a line inside its arrowhead, counts its dashes from the cut, and points the head away
+from where the line leaves the head's reach. An SVG marker does none of the three, so a head is a path
+of its own here.
+
+An inset pen, `algn="in"`, paints the right half of a pen twice as wide: right by the way the line
+runs, which is inside an outline that goes round to the right and outside any other. It is drawn as
+a filled band.
+
+At a width you name, an open line is drawn in its shape's box on that picture's whole pixels, and one
+a pixel wide has as much ink as PowerPoint gives it. A path that lies on those pixels carries
+`data-device`, and a head `data-head`; pens and their dashes are as wide as that picture's pixels
+make them. So draw a slide again for another width, and do not scale it.
+
+A picture's border lies outside the picture: its pen goes along the outline of what the picture and
+its own lines cover, so a hole is lined on its inside too.
+
+Measured on 569 lines and 392 pictures: `corpus/ground-truth/line-ends/`, `picture-borders.json`, and
+[ADR 0071](../../docs/adr/phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md).
+
+## An effect is worked out of all that is painted
+
+A shadow, a glow, a blur or a soft edge is of everything a shape paints: the half of its line outside
+its box, its heads, a table's borders. Every fill of a shape is painted first, then its inner shadow, then
+every line. The other effects follow one after another, each of what the last one left.
+
+An SVG filter moves an edge by a square, further at a corner than along a side. A glow's and a soft
+edge's edge moves as far in every direction, so it is made of four steps: what is painted made whole, a
+small square so that no thin line is lost, a blur, and a cut.
+
+Measured on 241 drawings: `corpus/ground-truth/effects.json`, and
+[ADR 0072](../../docs/adr/phase-2-geometry-and-paint/0072-an-effect-is-worked-out-of-all-that-is-painted.md).
+
 ## Using it
 
 ```ts
-import { renderSlide, layoutSlide } from '@pptx-studio/render-svg';
+import { createTextEngine, layoutSlide, renderSlide } from '@pptx-studio/render-svg';
 
 const svg = renderSlide(slide, { cx: 12192000, cy: 6858000 }, { width: 960, height: 540 });
+const placed = layoutSlide(slide, createTextEngine());
 ```
 
 User units are EMU, which is what `p:sldSz` says and what every number the model and `paint` hand
@@ -163,12 +213,20 @@ over is already in — a stroke width, a pattern tile's six points, a blur radiu
 returns the placed tree on its own, for a caller that wants to hit-test or draw it some other way;
 `@pptx-studio/render-dom` mounts the identical node tree as live elements.
 
+`layoutSlide` takes the text engine because a table's rows are as tall as its text. With `null` they
+keep the height the file gives them. `tableCellAt` finds the cell under a point of a placed table.
+
 ## What it does not do yet
 
-- **`p:graphicFrame`** draws nothing: a table, a chart and a diagram are parsed and preserved.
-- **A compound stroke** draws as a single rail. The five forms are rails at signed offsets from the
-  geometry and SVG cannot offset a path; `compoundRails` in `paint` has the measured table for when a
-  renderer can use one.
+- **A chart, a diagram** and any other `p:graphicFrame` but a table draw nothing: they are parsed and
+  preserved.
+- **A compound stroke on a shape** draws as a single rail. A table's border draws every rail.
+- **A cell's bevel**, `a:cell3D`, is parsed and not drawn.
+- **A shadow that is scaled or skewed** is drawn as large as its shape, and one with
+  `rotWithShape="0"` turns with it. `a:reflection` and `a:fillOverlay` are not drawn.
+- **The shade of a path**, `a:path/@fill`, is not drawn: the sides of a cube are as light as its front.
+- **A closed outline, a fill and a picture** are laid out in their box as written, where PowerPoint puts
+  the box on whole pixels first, as this does for an open line.
 - **A `path="rect"` or `path="shape"` gradient** is emitted as an ellipse rather than as concentric
   rectangles. SVG has no primitive for a Chebyshev ramp, and an ellipse inscribed in the shape is
   much closer than a circle. Named as an open question rather than as a solved one.

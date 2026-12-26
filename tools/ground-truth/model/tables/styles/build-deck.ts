@@ -91,8 +91,8 @@ function assertControls(probes: readonly Probe[]): void {
   for (const probe of probes) {
     for (const slide of probe.slides) {
       for (const observation of Object.values(slide.predict)) {
-        if (!observation.startsWith('control:')) continue;
-        const name = observation.slice('control:'.length);
+        const name = /^(?:control|banded):([^/]+)/.exec(observation)?.[1];
+        if (name === undefined) continue;
         const theme = controls.get(name);
         if (theme === undefined)
           throw new Error(`${probe.id} predicts ${name}, which is no control`);
@@ -154,7 +154,7 @@ const inputs = {
       theme: probe.theme,
       control: probe.control === true,
       hostile: probe.hostile === true,
-      sweep: probe.slides.length > 1,
+      sweep: probe.sweep === true,
       part: probe.part,
       slides: probe.slides,
     })),

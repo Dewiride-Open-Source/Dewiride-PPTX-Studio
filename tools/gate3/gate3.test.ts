@@ -6,8 +6,17 @@
  * request that is same-path on another origin, a verdict with one count off zero. ADR 0054.
  */
 
+import { renderSlide } from '@pptx-studio/render-svg';
 import { describe, expect, it } from 'vitest';
 
+import effects from '../../corpus/ground-truth/effects.json' with { type: 'json' };
+import curved from '../../corpus/ground-truth/line-ends/curved.json' with { type: 'json' };
+import figures from '../../corpus/ground-truth/line-ends/figures.json' with { type: 'json' };
+import inset from '../../corpus/ground-truth/line-ends/inset.json' with { type: 'json' };
+import pictures from '../../corpus/ground-truth/line-ends/pixels.json' with { type: 'json' };
+import thin from '../../corpus/ground-truth/line-ends/thin.json' with { type: 'json' };
+import { slideOf } from '../../packages/render-svg/src/testing/sheet.ts';
+import { quadrantPng } from '../corpus/tiers/a-generated/assets/png.ts';
 import { FidelityError } from '../fidelity/errors.ts';
 
 import {
@@ -18,6 +27,7 @@ import {
   gateHolds,
   integerClip,
   invarianceOf,
+  maskGrid,
   maskRootSize,
   maskZoom,
   renameIdPrefix,
@@ -34,11 +44,35 @@ const DECK = '/corpus/decks/a46-hundred-slides.pptx';
 
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12192000 6858000" width="960" height="540">' +
-  '<defs><clipPath id="slide3-1"><path d="M0 0H10V10H0Z"/></clipPath>' +
-  '<marker id="slide3-2" markerUnits="userSpaceOnUse" markerWidth="127000" markerHeight="127000" ' +
-  'refX="127000" refY="63500" orient="auto"><path d="M0,0 L127000,63500 L0,127000 Z" fill="#000"/></marker></defs>' +
-  '<g data-shape="2"><path d="M0 0L100 0" stroke-width="12700" stroke-dasharray="50800 25400" marker-end="url(#slide3-2)"/>' +
+  '<defs><clipPath id="slide3-1"><path d="M0 0H10V10H0Z"/></clipPath></defs>' +
+  '<g data-shape="2"><path d="M0 0L100 0" stroke-width="12700" stroke-dasharray="50800 25400"/>' +
+  '<path data-head="filled" d="M127000 0L0 63500L0 -63500Z" fill="#000" stroke="none"/>' +
   '<rect width="200" height="100" fill="url(#slide3-1)"/></g></svg>';
+
+const SLIDE = { cx: 12192000, cy: 6858000 };
+const IMAGE = { bytes: quadrantPng(), contentType: 'image/png' };
+
+/** A measured drawing on a slide of a width, and of a height a display may round to a whole pixel. */
+const drawn = (xml: string, width: number, height = (width * 9) / 16): string =>
+  renderSlide(slideOf(xml), SLIDE, {
+    idPrefix: 'z',
+    width,
+    height,
+    text: false,
+    media: () => IMAGE,
+  });
+
+/** The drawings that are not the one at 100 % at some zoom, and at which. */
+const changing = (drawings: readonly { id: string; xml: string }[]): readonly string[] =>
+  drawings.flatMap(({ id, xml }) => {
+    const zooms = invarianceOf(
+      [...STAGE_ZOOMS, STRIP_ZOOM].map((zoom) => ({
+        zoom,
+        masked: maskZoom(drawn(xml, widthAt(zoom))),
+      })),
+    );
+    return zooms.length === 0 ? [] : [`${id} at ${zooms.join(', ')}`];
+  });
 
 describe('the zooms and their widths', () => {
   it('draws 100 % first, so every other zoom has something to be compared with', () => {
@@ -66,7 +100,7 @@ describe('the zooms and their widths', () => {
 });
 
 describe('the zoom mask', () => {
-  it('drops the root size and blanks the two attributes the stroke rule owns', () => {
+  it('drops the root size and blanks the attributes the stroke rule owns', () => {
     const masked = maskZoom(SVG);
     expect(masked).not.toContain('width="960"');
     expect(masked).not.toContain('height="540"');
@@ -86,21 +120,114 @@ describe('the zoom mask', () => {
     expect(maskZoom(moved)).not.toBe(maskZoom(SVG));
   });
 
-  it('lets a line end grow with the pen, and nothing else about it change', () => {
+  it('lets a head grow with the pen, and nothing else about it change', () => {
     // The same head at a pen a quarter wider: every number scales, no command moves.
-    const wider = SVG.replace(/127000/g, '158750').replace(/63500/g, '79375');
+    const wider = SVG.replace('127000', '158750').replace(/63500/g, '79375');
     expect(maskZoom(wider)).toBe(maskZoom(SVG));
-    // A path outside a marker is not the pen's to change, and nor is the head's outline.
+    // Another path is not the pen's to change, and nor are the head's outline, kind and paint.
     expect(maskZoom(SVG.replace('M0 0H10V10H0Z', 'M0 0H11V10H0Z'))).not.toBe(maskZoom(SVG));
-    expect(maskZoom(SVG.replace('L0,127000 Z', 'L0,127000 L31750,63500 Z'))).not.toBe(
-      maskZoom(SVG),
-    );
-    // Nor is the end's orientation, its paint, or which end it is on.
-    expect(maskZoom(SVG.replace('orient="auto"', 'orient="auto-start-reverse"'))).not.toBe(
-      maskZoom(SVG),
-    );
+    expect(maskZoom(SVG.replace('-63500Z', '-63500L31750 0Z'))).not.toBe(maskZoom(SVG));
+    expect(maskZoom(SVG.replace('data-head="filled"', 'data-head="open"'))).not.toBe(maskZoom(SVG));
     expect(maskZoom(SVG.replace('fill="#000"', 'fill="#111"'))).not.toBe(maskZoom(SVG));
-    expect(maskZoom(SVG.replace('marker-end=', 'marker-start='))).not.toBe(maskZoom(SVG));
+  });
+
+  it('lets a node drawn for the device lie elsewhere, and only one that says it is', () => {
+    const marked = SVG.replace('d="M0 0L100 0"', 'd="M0 0L100 0" data-device=""').replace(
+      '<rect width',
+      '<rect data-device="" x="1" y="2" width',
+    );
+    const elsewhere = marked
+      .replace('M0 0L100 0', 'M6350 6350L6450 6350')
+      .replace('x="1" y="2" width="200" height="100"', 'x="3" y="4" width="201" height="99"');
+    expect(maskZoom(elsewhere)).toBe(maskZoom(marked));
+    expect(maskZoom(elsewhere.replace(/ data-device=""/g, ''))).not.toBe(
+      maskZoom(marked.replace(/ data-device=""/g, '')),
+    );
+    // What it is painted with is every zoom's.
+    expect(maskZoom(marked.replace('url(#slide3-1)', 'url(#slide3-9)'))).not.toBe(maskZoom(marked));
+  });
+
+  it('lets a line have fewer dashes, and none under its heads, and nothing else be gone', () => {
+    const line = (more: string): string =>
+      `<path d="M0 0L10 0" fill="none" data-device="" stroke-width="3" stroke="#000"${more}/>`;
+    const head = '<path d="M0 0L9 9Z" data-head="filled" fill="#000"/>';
+    const slide = (nodes: string): string => maskGrid(SVG.replace('<rect', `${nodes}<rect`));
+    const between = ' stroke-dasharray="4 3" stroke-dashoffset="7"';
+    expect(slide(line('') + line(between))).toBe(slide(line('')));
+    expect(slide(line('') + line(between) + head)).toBe(slide(head));
+    expect(slide(line('') + head + head)).toBe(slide(head + head));
+    // Two lines are not one, nor a line of another colour, nor one with no head to be under.
+    expect(slide(line('') + line(''))).not.toBe(slide(line('')));
+    expect(slide(line('') + line(between).replace('#000', '#111'))).not.toBe(slide(line('')));
+    expect(slide(line(''))).not.toBe(slide(''));
+    expect(slide(head + line(''))).not.toBe(slide(head));
+    expect(slide(line('') + head)).not.toBe(slide(line('')));
+  });
+
+  it('lets a line be an outline where it is one pixel wide, of its own ink, and no other node be', () => {
+    const pen = (width: string, ink: string): string =>
+      `data-device="" stroke-linecap="butt" stroke-width="${width}" stroke="${ink}`;
+    const outline = (more: string, device = pen('0', '#000')): string =>
+      `<path d="M0 -1L9 -1L9 1L0 1Z" fill="#000"${more} ${device}"${more.replace('fill', 'stroke')}/>`;
+    const stroke = (more = ''): string =>
+      `<path d="M0 0L9 0" fill="none" ${pen('3', '#000')}"${more.replace('fill', 'stroke')}/>`;
+    const slide = (node: string): string => maskZoom(SVG.replace('<rect', `${node}<rect`));
+    const clear = ' fill-opacity="0.5"';
+    expect(slide(outline(''))).toBe(slide(stroke()));
+    expect(slide(outline(clear))).toBe(slide(stroke(clear)));
+    // Neither another ink than its pen's, nor a pen that has a width, nor a node for every scale.
+    const black = (node: string): number => slide(node).split('fill="#000"').length;
+    expect(black(outline(''))).toBe(black(''));
+    for (const other of [
+      outline('', pen('0', '#111')),
+      outline('', pen('3', '#000')),
+      outline('', pen('0', '#000').replace('data-device="" ', '')),
+      outline(clear).replace('stroke-opacity="0.5"', 'stroke-opacity="0.4"'),
+    ]) {
+      expect(black(other), other).toBe(black('') + 1);
+    }
+    // A strip's lines are as wide as the stage's, so what lies between them is no zoom.
+    expect(maskGrid(SVG.replace('<rect', `${outline('')}<rect`))).not.toBe(
+      maskGrid(SVG.replace('<rect', `${stroke()}<rect`)),
+    );
+  });
+
+  it('finds every measured line to be one line at every zoom', () => {
+    const lines = [
+      ...[...figures.probes, ...pictures.pictures, ...thin.pictures],
+      ...[...inset.pictures, ...curved.pictures],
+    ];
+    expect(lines.length).toBeGreaterThan(400);
+    expect(changing(lines)).toEqual([]);
+  });
+
+  it('finds every measured effect to be one drawing at every zoom, and on rows of another height', () => {
+    expect(effects.probes.length).toBeGreaterThan(200);
+    expect(changing(effects.probes)).toEqual([]);
+    const [at135, at136] = [135, 136].map((height) =>
+      effects.probes.map(({ xml }) => maskRootSize(drawn(xml, 240, height))),
+    );
+    expect(at136?.map(maskGrid)).toEqual(at135?.map(maskGrid));
+    // The room of a filter over lines on the device's pixels is where those are.
+    const places = (svgs: readonly string[] | undefined): readonly unknown[] =>
+      (svgs ?? []).map((svg) => svg.match(/<filter [^>]*>/g));
+    expect(places(at136)).not.toEqual(places(at135));
+  });
+
+  it("lets a filter's room and a blur's window be as large as the pens in them, and no more", () => {
+    const room = (width: string): string => `x="-1" y="-1" width="${width}" height="9"`;
+    const filtered = (width: string, steps: string): string =>
+      SVG.replace('<g ', `<defs><filter id="slide3-2" ${room(width)}>${steps}</filter></defs><g `);
+    const blur = '<feGaussianBlur in="SourceGraphic" result="e1" stdDeviation="2"/>';
+    const cut = (width: string): string => `${blur}<feFlood result="e2" ${room(width)}/>`;
+    const one = filtered('10', cut('10'));
+    for (const mask of [maskGrid, maskZoom]) {
+      expect(mask(filtered('12', cut('12')))).toBe(mask(one));
+      // Neither how much is blurred, nor whether it is cut, nor what a filter is laid on is the pen's.
+      expect(mask(one.replace('stdDeviation="2"', 'stdDeviation="3"'))).not.toBe(mask(one));
+      expect(mask(one.replace(` ${room('10')}/>`, '/>'))).not.toBe(mask(one));
+      expect(mask(one.replace('<rect width="200"', '<rect width="201"'))).not.toBe(mask(one));
+    }
   });
 
   it('lets a crisp path move half a device pixel with its pen, and nothing else move at all', () => {
@@ -160,6 +287,7 @@ describe('the zoom mask', () => {
 
   it('refuses anything that is not an <svg> root', () => {
     expect(() => maskZoom('<div/>')).toThrow(FidelityError);
+    expect(() => maskGrid('<div/>')).toThrow(FidelityError);
     expect(() => maskRootSize('<div/>')).toThrow(FidelityError);
   });
 });
@@ -174,12 +302,33 @@ describe('the display ratio', () => {
     const bare = maskRootSize(SVG);
     expect(bare).not.toContain('width="960"');
     expect(bare).toContain('stroke-width="12700"');
-    expect(bare).toContain('markerWidth="127000"');
+    expect(bare).toContain('M127000 0L0 63500L0 -63500Z');
     expect(bare).toContain('<rect width="200" height="100"');
     const atTwo = SVG.replace('width="960" height="540"', 'width="1920" height="1080"');
     expect(maskRootSize(atTwo)).toBe(bare);
     const wrongPixels = SVG.replace('stroke-width="12700"', 'stroke-width="6350"');
     expect(maskRootSize(wrongPixels)).not.toBe(bare);
+  });
+
+  it('masks where lines lie for a thumbnail, whose rows are of another height, and still no pen', () => {
+    // A line that runs into a head may be gone under it, so this one ends before something else.
+    const placed = SVG.replace('d="M0 0L100 0"', 'd="M0 0L100 0" data-device=""').replace(
+      '<path data-head',
+      '<rect width="1"/><path data-head',
+    );
+    const lower = placed
+      .replace('M0 0L100 0', 'M0 47L100 47')
+      .replace('M127000 0L0 63500L0 -63500Z', 'M127000 47L0 63547L0 -63453Z');
+    expect(maskRootSize(lower)).not.toBe(maskRootSize(placed));
+    expect(maskGrid(lower)).toBe(maskGrid(placed));
+    expect(maskGrid(maskRootSize(lower))).toBe(maskGrid(placed));
+    expect(maskGrid(lower.replace(' data-device=""', ''))).not.toBe(
+      maskGrid(placed.replace(' data-device=""', '')),
+    );
+    expect(maskGrid(placed.replace('stroke-width="12700"', 'stroke-width="6350"'))).not.toBe(
+      maskGrid(placed),
+    );
+    expect(maskGrid(placed.replace('50800 25400', '50800 25401'))).not.toBe(maskGrid(placed));
   });
 });
 

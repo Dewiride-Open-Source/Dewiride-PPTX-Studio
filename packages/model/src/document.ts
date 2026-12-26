@@ -35,13 +35,20 @@ import { parseXml, type XElement } from '@pptx-studio/xml';
 
 import { ModelError } from './errors.js';
 import { parseSheet, parseTheme } from './parse/sheet.js';
+import { parseTableStyleList } from './parse/table.js';
 import { parseDefaultTextStyle } from './parse/text.js';
+import type { TableStyle, TableStyles } from './table.js';
 import type { ListStyle } from './text.js';
-import type { Sheet, Theme } from './types.js';
+import type { Shape, Sheet, Theme } from './types.js';
 
 /** One thing wrong with the package that did not stop the load. */
 export interface DocumentProblem {
-  readonly code: 'MODEL_NO_PARENT' | 'MODEL_NO_THEME' | 'MODEL_PART_MISSING' | 'MODEL_PART_KIND';
+  readonly code:
+    | 'MODEL_NO_PARENT'
+    | 'MODEL_NO_THEME'
+    | 'MODEL_PART_MISSING'
+    | 'MODEL_PART_KIND'
+    | 'MODEL_TABLE_STYLES';
   readonly partName: string;
   readonly message: string;
 }
@@ -50,11 +57,13 @@ const REL_SLIDE = REL_TYPE.slide;
 const REL_LAYOUT = REL_TYPE.slideLayout;
 const REL_MASTER = REL_TYPE.slideMaster;
 const REL_THEME = REL_TYPE.theme;
+const REL_TABLE_STYLES = REL_TYPE.tableStyles;
 
 interface Loading {
   readonly problems: DocumentProblem[];
   readonly sheets: Map<string, Sheet>;
   readonly themes: Map<string, Theme>;
+  readonly tableStyles: Map<string, TableStyle>;
   readonly loading: Set<string>;
   readonly store: PartStore;
 }
@@ -167,9 +176,41 @@ function loadSheet(state: Loading, partName: string): Sheet | null {
   }
 
   state.loading.delete(partName);
-  const sheet: Sheet = { ...parsed, parent, theme };
+  const sheet: Sheet = { ...parsed, parent, theme, tableStyles: state.tableStyles };
   state.sheets.set(partName, sheet);
   return sheet;
+}
+
+/** The presentation's own list of table styles. One PowerPoint repairs is empty afterwards (C8). */
+function listedTableStyles(state: Loading, partName: string): readonly TableStyle[] {
+  const rels = state.store.relationships(partName);
+  const rel = rels.firstOfType(REL_TABLE_STYLES);
+  if (rel === undefined) return [];
+  const target = rels.resolve(rel);
+  if (!state.store.has(target)) {
+    state.problems.push({
+      code: 'MODEL_PART_MISSING',
+      partName: target,
+      message: `${partName} names a table-style part that is not in the package`,
+    });
+    return [];
+  }
+  const root = rootOf(state.store, target);
+  try {
+    return parseTableStyleList(root, target);
+  } catch (error) {
+    if (!(error instanceof ModelError)) throw error;
+    state.problems.push({ code: 'MODEL_TABLE_STYLES', partName: target, message: error.message });
+    return [];
+  }
+}
+
+/** The inline `a:tableStyle` of every table among the shapes, in their order. */
+function inlineTableStyles(shapes: readonly Shape[]): readonly TableStyle[] {
+  return shapes.flatMap(({ table, children }) => {
+    const ref = table?.props?.style;
+    return [...(ref?.kind === 'inline' ? [ref.style] : []), ...inlineTableStyles(children)];
+  });
 }
 
 /**
@@ -201,6 +242,8 @@ export interface Document {
    * to any sheet, and `undefined` means the package declared none.
    */
   readonly defaultTextStyle: ListStyle | undefined;
+  /** The table styles the file defines: its list's, then the inline ones its slides add. */
+  readonly tableStyles: TableStyles;
   /** Slide size in EMU, from `p:sldSz`. */
   readonly slideSize: { readonly cx: number; readonly cy: number };
   sheet(partName: string): Sheet | undefined;
@@ -229,6 +272,7 @@ export function loadDocument(store: PartStore): Document {
     problems: [],
     sheets: new Map(),
     themes: new Map(),
+    tableStyles: new Map(),
     loading: new Set(),
     store,
   };
@@ -279,6 +323,15 @@ export function loadDocument(store: PartStore): Document {
     }
   }
 
+  const defined = [
+    ...listedTableStyles(state, presentationPartName),
+    ...[...slides, ...layouts, ...masters].flatMap(({ shapes }) => inlineTableStyles(shapes)),
+  ];
+  for (const style of defined) {
+    const id = style.id.toUpperCase();
+    if (!state.tableStyles.has(id)) state.tableStyles.set(id, style);
+  }
+
   const size = presentation.children.find(
     (child) => child.type === 'element' && child.qname === 'p:sldSz',
   );
@@ -298,6 +351,7 @@ export function loadDocument(store: PartStore): Document {
     themes: [...state.themes.values()],
     problems: state.problems,
     defaultTextStyle: parseDefaultTextStyle(presentation, presentationPartName),
+    tableStyles: state.tableStyles,
     slideSize: { cx: dimension('cx'), cy: dimension('cy') },
     sheet(partName: string): Sheet | undefined {
       return sheets.get(partName);

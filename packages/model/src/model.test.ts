@@ -173,9 +173,24 @@ function chain(
   masterOptions: SheetXmlOptions = {},
   scheme: Readonly<Record<string, string>> = SCHEME,
 ): { slide: Sheet; layout: Sheet; master: Sheet } {
-  const master: Sheet = { ...parse('master', masterOptions), parent: null, theme: theme(scheme) };
-  const layout: Sheet = { ...parse('layout', layoutOptions), parent: master, theme: null };
-  const slide: Sheet = { ...parse('slide', slideOptions), parent: layout, theme: null };
+  const master: Sheet = {
+    ...parse('master', masterOptions),
+    parent: null,
+    theme: theme(scheme),
+    tableStyles: new Map(),
+  };
+  const layout: Sheet = {
+    ...parse('layout', layoutOptions),
+    parent: master,
+    theme: null,
+    tableStyles: new Map(),
+  };
+  const slide: Sheet = {
+    ...parse('slide', slideOptions),
+    parent: layout,
+    theme: null,
+    tableStyles: new Map(),
+  };
   return { slide, layout, master };
 }
 
@@ -222,8 +237,13 @@ describe('the first hop: slide to layout', () => {
       const slide = parse('slide', {
         shapes: [phXml({ type: probe.slide.type, idx: probe.slide.idx, name: 'probe' })],
       });
-      const layoutSheet: Sheet = { ...layout, parent: null, theme: null };
-      const slideSheet: Sheet = { ...slide, parent: layoutSheet, theme: null };
+      const layoutSheet: Sheet = { ...layout, parent: null, theme: null, tableStyles: new Map() };
+      const slideSheet: Sheet = {
+        ...slide,
+        parent: layoutSheet,
+        theme: null,
+        tableStyles: new Map(),
+      };
 
       expect(boxOf(slideSheet, onlyShape(slideSheet))).toBe(probe.landed);
     },
@@ -262,8 +282,13 @@ describe('the second hop: layout to master', () => {
       const layout = parse('layout', {
         shapes: [phXml({ type: probe.layout.type, idx: probe.layout.idx, name: 'layoutPh' })],
       });
-      const masterSheet: Sheet = { ...master, parent: null, theme: null };
-      const layoutSheet: Sheet = { ...layout, parent: masterSheet, theme: null };
+      const masterSheet: Sheet = { ...master, parent: null, theme: null, tableStyles: new Map() };
+      const layoutSheet: Sheet = {
+        ...layout,
+        parent: masterSheet,
+        theme: null,
+        tableStyles: new Map(),
+      };
       expect(boxOf(layoutSheet, onlyShape(layoutSheet))).toBe(probe.landed);
     },
   );
@@ -288,8 +313,13 @@ describe('the second hop: layout to master', () => {
       ],
     });
     const layout = parse('layout', { shapes: [phXml({ type: 'body', idx: 5 })] });
-    const masterSheet: Sheet = { ...master, parent: null, theme: null };
-    const layoutSheet: Sheet = { ...layout, parent: masterSheet, theme: null };
+    const masterSheet: Sheet = { ...master, parent: null, theme: null, tableStyles: new Map() };
+    const layoutSheet: Sheet = {
+      ...layout,
+      parent: masterSheet,
+      theme: null,
+      tableStyles: new Map(),
+    };
     expect(boxOf(layoutSheet, onlyShape(layoutSheet))).toBe('M1');
   });
 
@@ -305,9 +335,19 @@ describe('the second hop: layout to master', () => {
     });
     const layout = parse('layout', { shapes: [phXml({ type: 'ctrTitle' })] });
     const slide = parse('slide', { shapes: [phXml({ idx: 0 })] });
-    const masterSheet: Sheet = { ...master, parent: null, theme: null };
-    const layoutSheet: Sheet = { ...layout, parent: masterSheet, theme: null };
-    const slideSheet: Sheet = { ...slide, parent: layoutSheet, theme: null };
+    const masterSheet: Sheet = { ...master, parent: null, theme: null, tableStyles: new Map() };
+    const layoutSheet: Sheet = {
+      ...layout,
+      parent: masterSheet,
+      theme: null,
+      tableStyles: new Map(),
+    };
+    const slideSheet: Sheet = {
+      ...slide,
+      parent: layoutSheet,
+      theme: null,
+      tableStyles: new Map(),
+    };
     expect(boxOf(slideSheet, onlyShape(slideSheet))).toBe('M0');
     expect(inheritanceChain(onlyShape(slideSheet), slideSheet).map((l) => l.origin)).toEqual([
       'shape',
@@ -353,7 +393,7 @@ describe('placeholder defaults', () => {
     expect(ph.size).toBe('half');
     expect(ph.orient).toBe('vert');
     // A slide placeholder with neither attribute still matches it, on idx.
-    const layoutSheet: Sheet = { ...sheet, parent: null, theme: null };
+    const layoutSheet: Sheet = { ...sheet, parent: null, theme: null, tableStyles: new Map() };
     const slide = parse('slide', { shapes: [phXml({ type: 'dt', idx: 10 })] });
     expect(matchInLayout(slide.shapes[0]!.placeholder!, layoutSheet)?.name).toBe('dt');
   });
@@ -382,16 +422,31 @@ describe('orphans', () => {
     expect(fixture.findings.orphanRect).toEqual({ x: 0, y: 0, w: 0, h: 0 });
     const layout = parse('layout', { shapes: [phXml({ type: 'body', idx: 1, box: 'A1' })] });
     const slide = parse('slide', { shapes: [phXml({ type: 'title', idx: 9 })] });
-    const layoutSheet: Sheet = { ...layout, parent: null, theme: null };
-    const slideSheet: Sheet = { ...slide, parent: layoutSheet, theme: null };
+    const layoutSheet: Sheet = { ...layout, parent: null, theme: null, tableStyles: new Map() };
+    const slideSheet: Sheet = {
+      ...slide,
+      parent: layoutSheet,
+      theme: null,
+      tableStyles: new Map(),
+    };
     expect(resolveXfrm(onlyShape(slideSheet), slideSheet)).toBeUndefined();
     expect(matchInLayout(onlyShape(slideSheet).placeholder!, layoutSheet)).toBeNull();
   });
 
   it('a layout with no placeholders orphans everything', () => {
-    const layoutSheet: Sheet = { ...parse('layout'), parent: null, theme: null };
+    const layoutSheet: Sheet = {
+      ...parse('layout'),
+      parent: null,
+      theme: null,
+      tableStyles: new Map(),
+    };
     const slide = parse('slide', { shapes: [phXml({ type: 'title' })] });
-    const slideSheet: Sheet = { ...slide, parent: layoutSheet, theme: null };
+    const slideSheet: Sheet = {
+      ...slide,
+      parent: layoutSheet,
+      theme: null,
+      tableStyles: new Map(),
+    };
     expect(inheritanceChain(onlyShape(slideSheet), slideSheet)).toHaveLength(1);
   });
 });
@@ -684,6 +739,11 @@ describe('the background', () => {
     );
     expect(resolveBackground(slide)?.fill).toEqual({ type: 'none' });
   });
+
+  it('paints nothing where a p:bgPr has no fill, which the schema requires', () => {
+    const { slide } = chain({ bg: '<p:bg><p:bgPr><a:effectLst/></p:bgPr></p:bg>' }, {});
+    expect(resolveBackground(slide)?.fill).toEqual({ type: 'none' });
+  });
 });
 
 describe('the colour map', () => {
@@ -960,7 +1020,7 @@ describe('the master placeholder vocabulary', () => {
 
   it('finds nothing on a master that carries only what it may not', () => {
     const master = parse('master', { shapes: [phXml({ type: 'title', box: 'M0' })] });
-    const masterSheet: Sheet = { ...master, parent: null, theme: null };
+    const masterSheet: Sheet = { ...master, parent: null, theme: null, tableStyles: new Map() };
     const layout = parse('layout', { shapes: [phXml({ type: 'body', idx: 1 })] });
     expect(matchInMaster(layout.shapes[0]!.placeholder!, masterSheet)).toBeNull();
   });
@@ -1067,6 +1127,46 @@ describe('parsing', () => {
     const effects = sheet.shapes[0]!.effects;
     expect(effects?.map((e) => e.kind)).toEqual(['outerShdw', 'glow']);
     expect(effects?.[0]).toMatchObject({ blurRad: 50800, dist: 38100, dir: 2700000, algn: 'b' });
+  });
+
+  describe('a:custDash', () => {
+    const dashOf = (stops: string): unknown => {
+      const line = `<a:ln><a:custDash>${stops}</a:custDash></a:ln>`;
+      const shape = `<p:sp><p:nvSpPr><p:cNvPr id="9" name="d"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${line}</p:spPr></p:sp>`;
+      return parse('slide', { shapes: [shape] }).shapes[0]?.line?.dash;
+    };
+
+    it('is in pens, and may hold nothing', () => {
+      expect(dashOf('<a:ds d="300000" sp="100000"/><a:ds d="50%" sp="0"/>')).toEqual({
+        kind: 'custom',
+        stops: [
+          { d: 3, sp: 1 },
+          { d: 0.5, sp: 0 },
+        ],
+      });
+      expect(dashOf('')).toEqual({ kind: 'custom', stops: [] });
+    });
+
+    it.each([
+      ['<a:ds sp="100000"/>', 'd', 'missing'],
+      ['<a:ds d="100000"/>', 'sp', 'missing'],
+      ['<a:ds d="-1" sp="100000"/>', 'd', '"-1"'],
+      ['<a:ds d="100000" sp="-300000"/>', 'sp', '"-300000"'],
+    ])('refuses %s, as PowerPoint refuses the file', (stop, name, said) => {
+      let thrown: unknown;
+      try {
+        dashOf(stop);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(ModelError);
+      expect(thrown).toMatchObject({
+        code: 'MODEL_LINE_DASH',
+        partName: '/ppt/slide.xml',
+        detail: name,
+        message: `a:ds/@${name} is ${said}, which is no length`,
+      });
+    });
   });
 
   it('resolves a theme colour that is a sysClr with a lastClr', () => {

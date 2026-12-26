@@ -78,6 +78,10 @@ export interface Frame extends Box {
   readonly flipV: boolean;
 }
 
+/** Whether a shape is turned by other than quarters, as finely as a file can say it. */
+export const isAslant = ({ rot }: Pick<Frame, 'rot'>): boolean =>
+  Math.round(rot * ANGLE_UNITS_PER_DEGREE) % (90 * ANGLE_UNITS_PER_DEGREE) !== 0;
+
 export const IDENTITY_FRAME: Frame = {
   x: 0,
   y: 0,
@@ -297,6 +301,20 @@ export function frameTransform(frame: Frame): string {
     parts.push(`translate(${trim(-frame.cx / 2)} ${trim(-frame.cy / 2)})`);
   }
   return parts.join(' ');
+}
+
+/** The SVG `transform` that undoes `frameTransform`: the slide's own space, from inside a shape. */
+export function inverseFrameTransform(frame: Frame): string {
+  const mirrored = frame.flipH || frame.flipV;
+  if (frame.rot === 0 && !mirrored) {
+    return frame.x === 0 && frame.y === 0 ? '' : `translate(${trim(-frame.x)} ${trim(-frame.y)})`;
+  }
+  return [
+    `translate(${trim(frame.cx / 2)} ${trim(frame.cy / 2)})`,
+    ...(mirrored ? [`scale(${frame.flipH ? '-1' : '1'} ${frame.flipV ? '-1' : '1'})`] : []),
+    ...(frame.rot === 0 ? [] : [`rotate(${trim(-frame.rot)})`]),
+    `translate(${trim(-frame.x - frame.cx / 2)} ${trim(-frame.y - frame.cy / 2)})`,
+  ].join(' ');
 }
 
 /* -------------------------------------------------------------------------- */

@@ -127,7 +127,7 @@ export interface ResolvedText {
 }
 
 /** A body to resolve: whose cascade it reads, and the frame it is set in. */
-interface TextSource {
+export interface TextSource {
   readonly body: TextBody;
   readonly context: TextContext;
   readonly colors: ColorContext;
@@ -352,7 +352,7 @@ export function resolveText(placed: Placed, defaultTextStyle?: ListStyle): Resol
 }
 
 /** Any body's text, once its frame is known. */
-function resolveSource(source: TextSource): ResolvedText {
+export function resolveSource(source: TextSource): ResolvedText {
   const { body, frame } = source;
   const bullets = body.paragraphs.map((paragraph) => bulletSpecOf(source, paragraph));
   // Numbering is a property of a paragraph's place among those that hold something, so every

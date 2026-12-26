@@ -40,29 +40,31 @@ export {
   type SvgText,
 } from './node.js';
 
-export {
-  Defs,
-  withEffects,
-  fillAttributes,
-  strokeAttributes,
-  type Attrs,
-  type StrokePaint,
-} from './paint.js';
+export { Defs, fillAttributes, strokeAttributes, type Attrs, type StrokePaint } from './paint.js';
 
 export { shapeNodes } from './shape.js';
+
+export { tableCellAt, type PlacedCell, type PlacedTable } from './table/layout.js';
 
 export {
   approximateRules,
   createTextEngine,
   shapeTextNodes,
-  textBlockOf,
+  textBlocksOf,
+  type PlacedText,
   type TextEngine,
   type TextOptions,
 } from './text/draw.js';
 
 export { highlightNodes, ruleNodes, textNodes } from './text/emit.js';
 
-export { layoutText, textTurn, type LayoutTextOptions, type TextBlock } from './text/layout.js';
+export {
+  layoutText,
+  textTurn,
+  type LayoutTextOptions,
+  type TextBlock,
+  type TextExtent,
+} from './text/layout.js';
 
 export type { TextHighlight, TextRule } from './text/decoration.js';
 export type { TextLine } from './text/lines.js';
@@ -99,6 +101,7 @@ export {
   framePoint,
   frameTransform,
   inverseFramePoint,
+  inverseFrameTransform,
   placeChild,
   swapsExtents,
   turnVector,

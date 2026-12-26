@@ -1,5 +1,5 @@
 {
-  "recorded": 43,
+  "recorded": 44,
   "total": 111,
   "gatesClosed": 4,
   "gates": 13,
@@ -383,7 +383,7 @@
     {
       "number": 4,
       "title": "Tables and SmartArt",
-      "done": 3,
+      "done": 4,
       "total": 6,
       "gate": {
         "title": "Banded tables with merges edit cell by cell; SmartArt renders with real content",
@@ -404,7 +404,7 @@
           "title": "The 74 built-in table styles, re-derived from PowerPoint",
           "state": "done",
           "adr": "phase-4-tables-and-smartart/0063-a-table-draws-the-built-in-its-guid-names.md",
-          "result": "PowerPoint's object model applies a table style by GUID and cannot list them, so C8 drove PowerPoint's own Table Styles gallery through UI Automation and read each style back over COM: 74 items, 74 GUIDs, in the Office.js enum's order, every name agreeing three ways. Each was then serialised by PowerPoint one way across 81 sources in two processes and three themes (377/377, against 303 for a theme-baked reading), and the 74 are shipped as PowerPoint writes them - 173 KB of source, 7.5 KB gzipped - with the owner's approval, NOTICE and LEGAL.md recording that LibreOffice was never opened. 84 packages, drawn at a pixel per point and compared region for region with controls, settled which style a table is drawn with: the built-in its GUID names, in any case, whatever ppt/tableStyles.xml says (230/230 over every style in two themes; a redefined built-in 7/7 against 0/7 for the package's definition), an inline a:tableStyle by its @styleId (4/4), and anything else - a custom style defined in the part, an unknown id, no id, @def - a 1-pt black grid with no fill in every theme (3/3 against dk1 and tx1, and against No Style, Table Grid, which it only resembles in the default theme). PowerPoint never adds a missing built-in's definition on save, drops an id nothing defines, keeps custom definitions it never draws, finds the part by its relationship, and repairs a GUID without braces or padded. @pptx-studio/model gains BUILTIN_TABLE_STYLES, tableStyleOf, builtinTableStyle and parseTableStyle; validate gains V032, warning on a table that names no built-in, and V033, refusing the eight forms PowerPoint repairs, and the firewall refuses every one of the eleven repaired packages. b04-table's Medium Style 2 - Accent 1, written in 4.1's session, is C8's byte for byte. 23/23 mutants killed, one after the assertion it exposed was added.",
+          "result": "PowerPoint's object model applies a table style by GUID and cannot list them, so C8 drove PowerPoint's own Table Styles gallery through UI Automation and read each style back over COM: 74 items, 74 GUIDs, in the Office.js enum's order, every name agreeing three ways. Each was then serialised by PowerPoint one way across 81 sources in two processes and three themes (377/377, against 303 for a theme-baked reading), and the 74 are shipped as PowerPoint writes them - 173 KB of source, 7.5 KB gzipped - with the owner's approval, NOTICE and LEGAL.md recording that LibreOffice was never opened. 84 packages, drawn at a pixel per point and compared region for region with controls, settled what a table draws whose style its file does not define: the built-in its GUID names, in any case (230/230 over every style in two themes), and for an unknown id or none a 1-pt black grid with no fill in every theme (3/3 against dk1 and tx1, and against No Style, Table Grid, which it only resembles in the default theme). What it said of a style the file does define was wrong, because the command that took the pictures leaves those styles out, and 4.4 corrected it (ADR 0073). PowerPoint never adds a missing built-in's definition on save, drops an id nothing defines, keeps custom definitions, finds the part by its relationship, and repairs a GUID without braces or padded. @pptx-studio/model gains BUILTIN_TABLE_STYLES, tableStyleOf, builtinTableStyle and parseTableStyle; validate gains V032, warning on a table whose style nothing defines, and V033, refusing the eight forms PowerPoint repairs, and the firewall refuses every one of the eleven repaired packages. b04-table's Medium Style 2 - Accent 1, written in 4.1's session, is C8's byte for byte. 23/23 mutants killed, one after the assertion it exposed was added.",
           "note": null
         },
         {
@@ -418,10 +418,10 @@
         {
           "id": "4.4",
           "title": "Table render and cell editing",
-          "state": "todo",
-          "adr": null,
-          "result": null,
-          "note": "ADR 0067 is its first half: a row is as tall as the text in it, so the text engine now sets lines at any spacing in any face, and the corpus cap 4.3 ran into is answered by packing the fidelity grids. The tables themselves are still to come. Open from 4.3 (ADR 0064): a vertical 4-pt double line covers its sixth pixel 0.375 where a horizontal one covers 0.5, which the rasteriser has to answer."
+          "state": "done",
+          "adr": "phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md",
+          "result": "Tables are drawn and their cells edited. The first half (ADR 0067) sets lines at any spacing in any face, which is what the height of a row follows from, and answers the corpus cap 4.3 ran into. The second put 64 questions about tables to PowerPoint in 560 tables and 137 edits of one cell (ADR 0070), 29 about lines in 569 and seven about the borders of 392 pictures (ADR 0071), and 13 about effects in 241 drawings (ADR 0072): one reading of each question fits every probe, and each of the 284 rivals misses at least one. A row grows to its tallest cell's text and margins and a column to its margins, and the frame's size, turn and mirrors change nothing. A border is one stroke along a line of the grid for as long as its pen is written alike, and the wider one runs on where two widths meet. The export weighs a pixel by eight samples across and four down (12/12), which answers what 4.3 left open: a rail's edge covers three samples of eight one way and two of four the other. A line stops inside its arrowhead, an open one is drawn in its shape's box on whole pixels, and an inset pen is the right half of a pen twice as wide, along the chords PowerPoint cuts a curve into. An effect is worked out of all that is painted, and one effect of what the one before it left. A table draws the style its file defines under its GUID, a redefined built-in too, and one of PowerPoint's 74 where the file defines none (ADR 0073): 4.2 had it the other way round. The renderers had twenty-six things wrong with lines and thirteen with effects. The site's editor fills a cell, colours its text and types in it, and PowerPoint saves all 137 cells it changed as it saves its own edits of them (137/137). Of the corpus's 254 scored slides 23 came closer to PowerPoint, none went further and 15 changed at the same score: b04-table 7654 to 9923 basis points and a20-tables 9140, 9640 and 9109 to 9992, 9975 and 9989.",
+          "note": null
         },
         {
           "id": "4.5",
@@ -697,7 +697,7 @@
           "state": "todo",
           "adr": null,
           "result": null,
-          "note": null
+          "note": "From 4.4 (ADR 0073): ask PowerPoint anew which embedded fonts it loads, before anything else. ADR 0007 found that it draws no uncompressed one. But Slide.Export leaves embedded fonts out of its picture, and Presentation.Export draws the uncompressed ones of a31-embedded-fonts."
         },
         {
           "id": "8.3",
@@ -737,7 +737,7 @@
           "state": "todo",
           "adr": null,
           "result": null,
-          "note": null
+          "note": "From 4.4 (ADR 0073): ADR 0007 has it that an export needs a MicroType Express encoder. Whether it does waits on what 8.2 measures first."
         },
         {
           "id": "8.8",
@@ -1076,6 +1076,31 @@
       "title": "Every character is drawn in its run's `a:latin` typeface",
       "detail": "3.5 measured which of `a:latin`, `a:ea`, `a:cs` and `a:sym` each character takes, and `splitScriptRuns` in `packages/text` says so, but neither renderer calls it. East Asian, complex-script and symbol text is measured and drawn in the Latin typeface, and falls back to whatever the browser has for it.",
       "raisedIn": ["ADR 0031", "ADR 0067"]
+    },
+    {
+      "title": "Closed outlines, fills and pictures are not in their box on whole pixels",
+      "detail": "PowerPoint puts a shape's box on the export's whole pixels and draws what is in it there: 96 of 96 lines, and all 192 of F3's readings of a fill's and a picture's edges. The renderer does it for an open line, an inset pen and a round-capped dashed outline. Doing it for every shape changes nearly every recorded picture, and Gate 3 has to compare the zooms another way then. A rounded rectangle follows the rule in only 48 of 72 readings, and nothing measured says why.",
+      "raisedIn": ["ADR 0054", "ADR 0071"]
+    },
+    {
+      "title": "A shape's compound, gradient and pattern lines are not a table's",
+      "detail": "A shape's compound line is drawn as one rail, though C11 and C13 measured the rails. Its gradient is laid over the shape's box, where PowerPoint takes a looser one round what is painted, so a level line with a ramp across it shows one colour. And nobody has asked whether its gradient or pattern line is as wide as it is written, as a table's is.",
+      "raisedIn": ["ADR 0023", "ADR 0071"]
+    },
+    {
+      "title": "A table's rows and columns cannot be changed",
+      "detail": "The editor changes what a cell holds and how it is coloured. Nothing adds, removes or resizes a row or a column, or merges and splits cells, and no sub-phase says it will.",
+      "raisedIn": ["ADR 0070"]
+    },
+    {
+      "title": "The shade of a path is not drawn",
+      "detail": "`a:path/@fill` darkens or lightens one path of a shape: the top and the side of a cube, the lid of a can, the eyes of a smiley, bevels, scrolls, ribbons and action buttons, 34 paths of the presets. PowerPoint mixes a solid fill with black or white in sRGB, by 40 % for `darken` and `lighten` and by 20 % for `darkenLess` and `lightenLess`. That was read off one scratch deck: gradients, pictures and patterns are not asked.",
+      "raisedIn": ["ADR 0072"]
+    },
+    {
+      "title": "Shadows that are scaled, skewed or do not turn with their shape, reflections and fill overlays",
+      "detail": "A shadow with `@sx`, `@sy`, `@kx` or `@ky` is drawn as large as its shape: SVG has no filter that scales, so it has to be a figure of its own. PowerPoint's own `Offset: Center` is one. `rotWithShape=\"0\"` is not read, and the third effect style of the Office theme has it. `a:reflection` is measured in C4 and `a:fillOverlay` is not, and neither is drawn.",
+      "raisedIn": ["ADR 0023", "ADR 0072"]
     }
   ]
 }

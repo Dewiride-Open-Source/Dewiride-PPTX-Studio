@@ -21,7 +21,7 @@ import { ZOOM_CHOICES, zoomOf, type ZoomChoice } from './zoom';
 const HOW = `import { PartStore } from '@pptx-studio/opc';
 import { loadDocument } from '@pptx-studio/model';
 import { createTextEngine, mediaFromStore } from '@pptx-studio/render-svg';
-import { mountSlide, mountOverlay, mountTextLayer } from '@pptx-studio/render-dom';
+import { layerBlocksOf, mountSlide, mountOverlay, mountTextLayer } from '@pptx-studio/render-dom';
 
 const store = PartStore.open(bytes);
 const doc = loadDocument(store);
@@ -34,6 +34,7 @@ const mounted = mountSlide(host, doc.slides[0], doc.slideSize, {
   text,
 });
 mountOverlay(mounted.root, mounted.placed[0], { unit: doc.slideSize.cx / 960 });
+const blocks = layerBlocksOf(mounted.placed, text);   // a table's text a cell at a time
 mountTextLayer(textHost, blocks, { widthPt: 960, heightPt: 540 }, { scale: 1 });
 
 // Zoom: unmount and mount again at the new width. The line breaks do not move.

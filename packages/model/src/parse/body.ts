@@ -19,6 +19,7 @@ import type {
   VertOverflow,
   VerticalText,
 } from '../text.js';
+import { flagOf } from './flag.js';
 
 const ANCHORS: readonly TextAnchor[] = ['t', 'ctr', 'b', 'just', 'dist'];
 const VERTICALS: readonly VerticalText[] = [
@@ -41,14 +42,6 @@ function attrError(element: XElement, name: string, raw: string, why: string, pa
     part,
     name,
   );
-}
-
-function boolOf(element: XElement, name: string, part: string): boolean | undefined {
-  const raw = attributeValue(element, name);
-  if (raw === undefined) return undefined;
-  if (raw === '1' || raw === 'true') return true;
-  if (raw === '0' || raw === 'false') return false;
-  return attrError(element, name, raw, 'a ST_OnOff', part);
 }
 
 function intOf(element: XElement, name: string, part: string): number | undefined {
@@ -105,7 +98,7 @@ function percentOf(element: XElement, name: string, part: string): number | unde
 export function parseBodyProps(element: XElement, partName: string): BodyProps {
   return {
     anchor: enumOf(element, 'anchor', ANCHORS, partName),
-    anchorCtr: boolOf(element, 'anchorCtr', partName),
+    anchorCtr: flagOf(element, 'anchorCtr', partName),
     lIns: intOf(element, 'lIns', partName),
     tIns: intOf(element, 'tIns', partName),
     rIns: intOf(element, 'rIns', partName),
@@ -115,14 +108,14 @@ export function parseBodyProps(element: XElement, partName: string): BodyProps {
     vertOverflow: enumOf(element, 'vertOverflow', VERT_OVERFLOWS, partName),
     horzOverflow: enumOf(element, 'horzOverflow', HORZ_OVERFLOWS, partName),
     rot: intOf(element, 'rot', partName),
-    upright: boolOf(element, 'upright', partName),
+    upright: flagOf(element, 'upright', partName),
     numCol: intOf(element, 'numCol', partName),
     spcCol: intOf(element, 'spcCol', partName),
-    rtlCol: boolOf(element, 'rtlCol', partName),
-    spcFirstLastPara: boolOf(element, 'spcFirstLastPara', partName),
-    compatLnSpc: boolOf(element, 'compatLnSpc', partName),
-    fromWordArt: boolOf(element, 'fromWordArt', partName),
-    forceAA: boolOf(element, 'forceAA', partName),
+    rtlCol: flagOf(element, 'rtlCol', partName),
+    spcFirstLastPara: flagOf(element, 'spcFirstLastPara', partName),
+    compatLnSpc: flagOf(element, 'compatLnSpc', partName),
+    fromWordArt: flagOf(element, 'fromWordArt', partName),
+    forceAA: flagOf(element, 'forceAA', partName),
     autofit: parseAutofit(element, partName),
     node: element,
   };

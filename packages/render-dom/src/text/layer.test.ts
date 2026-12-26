@@ -1,10 +1,9 @@
-import { parseSheet, parseTheme, type Sheet } from '@pptx-studio/model';
 import {
   EMU_PER_POINT,
   createTextEngine,
   layoutSheet,
   layoutText,
-  textBlockOf,
+  textBlocksOf,
   textNodes,
   type Placed,
   type ResolvedFrame,
@@ -13,12 +12,12 @@ import {
   type ResolvedText,
   type TextBlock,
 } from '@pptx-studio/render-svg';
-import { parseXmlString } from '@pptx-studio/xml';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import spacing from '../../../../corpus/ground-truth/line-spacing.json' with { type: 'json' };
 import { RenderDomError } from '../errors.js';
 import { createNode } from '../mount.js';
+import { slideOf } from '../testing/sheet.js';
 
 import { mountTextLayer, type LayerBlock } from './layer.js';
 
@@ -475,56 +474,18 @@ describe('the two renderers agree on line boxes', () => {
 /* the browser's own pen                                                      */
 /* -------------------------------------------------------------------------- */
 
-const NS =
-  'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
-  'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
-const TREE =
-  '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>';
-const ACCENTS = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
-const LINKS = [...ACCENTS, 'hlink', 'folHlink'];
-const FONT = '<a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/>';
-
-/** What a slide with nothing of its own inherits from. */
-const master: Sheet = {
-  ...parseSheet(
-    parseXmlString(
-      `<p:sldMaster ${NS}><p:cSld>${TREE}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" ` +
-        `${LINKS.map((slot) => `${slot}="${slot}"`).join(' ')}/></p:sldMaster>`,
-    ).root,
-    '/ppt/slideMasters/slideMaster1.xml',
-  ),
-  parent: null,
-  theme: parseTheme(
-    parseXmlString(
-      `<a:theme ${NS} name="T"><a:themeElements><a:clrScheme name="T">` +
-        ['dk1', 'lt1', 'dk2', 'lt2', ...LINKS]
-          .map((slot) => `<a:${slot}><a:srgbClr val="000000"/></a:${slot}>`)
-          .join('') +
-        `</a:clrScheme><a:fontScheme name="T"><a:majorFont>${FONT}</a:majorFont><a:minorFont>${FONT}</a:minorFont>` +
-        '</a:fontScheme><a:fmtScheme name="T"><a:fillStyleLst/><a:lnStyleLst/><a:effectStyleLst/>' +
-        '<a:bgFillStyleLst/></a:fmtScheme></a:themeElements></a:theme>',
-    ).root,
-    '/ppt/theme/theme1.xml',
-  ),
-};
-
 /** The block of a text box 200 points wide unless said, set in the browser's own faces. */
 function blockOf(paragraphs: string, attrs = '', width = 200): TextBlock {
-  const slide = parseXmlString(
-    `<p:sld ${NS}><p:cSld>${TREE}<p:sp><p:nvSpPr><p:cNvPr id="2" name=""/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+  const sheet = slideOf(
+    `<p:sp><p:nvSpPr><p:cNvPr id="2" name=""/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
       `<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${String(width * EMU_PER_POINT)}" cy="${String(500 * EMU_PER_POINT)}"/></a:xfrm>` +
       '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
       `<p:txBody><a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" ${attrs}/><a:lstStyle/>${paragraphs}</p:txBody>` +
-      '</p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>',
+      '</p:sp>',
   );
-  const sheet = {
-    ...parseSheet(slide.root, '/ppt/slides/slide1.xml'),
-    parent: master,
-    theme: null,
-  };
-  const block = textBlockOf(layoutSheet(sheet)[0] as Placed, engine);
-  if (block === null) throw new Error('the body has no text');
-  return block;
+  const [body] = textBlocksOf(layoutSheet(sheet, engine)[0] as Placed, engine);
+  if (body === undefined) throw new Error('the body has no text');
+  return body.block;
 }
 const engine = createTextEngine();
 

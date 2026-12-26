@@ -6,7 +6,6 @@ import {
   useRef,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 
@@ -23,7 +22,19 @@ import {
   type TextEngine,
 } from '@pptx-studio/render-svg';
 
-import { graphicKind } from './locate.ts';
+import { graphicKind } from './edits/locate.ts';
+import { ARROWS, characterOf } from './keys.ts';
+import {
+  cellAfter,
+  cellBeside,
+  cellFrame,
+  cellUnder,
+  nameOf,
+  targetAt,
+  type Place,
+  type Target,
+} from './target.ts';
+import { drawnText, type Opening } from './text-box';
 
 export interface StageContent {
   readonly svg: string;
@@ -53,9 +64,9 @@ export function useStage(
   }, [sheet, size, text, idPrefix, media]);
 }
 
-/** A click landed on a shape: the slide's own, or furniture the layout or master draws. */
+/** What a click landed on: the slide's own, or furniture the layout or master draws. */
 export interface Hit {
-  readonly placed: Placed;
+  readonly target: Target;
   readonly own: boolean;
 }
 
@@ -64,16 +75,17 @@ export interface StageProps {
   readonly size: SlideSize;
   readonly width: number;
   readonly sheet: Sheet;
-  readonly selected: number | null;
+  readonly selected: Place | null;
   readonly debug: boolean;
-  /** The shape whose drawn text is hidden beneath the text box. */
-  readonly editing: number | null;
+  /** The place whose drawn text is hidden beneath the text box. */
+  readonly editing: Place | null;
   readonly onSelect: (hit: Hit | null) => void;
-  readonly onDragStart: (placed: Placed, event: ReactPointerEvent) => void;
-  readonly onOpenText: (placed: Placed) => void;
-  /** Arrow keys on the selected shape, in EMU; Shift moves ten times as far. */
-  readonly onNudge: (id: number, dx: number, dy: number) => void;
-  readonly onDelete: (id: number) => void;
+  readonly onDragStart: (placed: Placed, event: PointerEvent) => void;
+  readonly onOpenText: (target: Target, opening: Opening) => void;
+  /** Arrow keys on the selected shape, in EMU of the slide; Shift moves ten times as far. */
+  readonly onNudge: (placed: Placed, dx: number, dy: number) => void;
+  /** Delete on a shape removes it, and on a cell empties it. */
+  readonly onDelete: (target: Target) => void;
   /** Drawn in the slide's own EMU space, over the selection. */
   readonly inSlide?: ReactNode;
   /** Drawn in pixels over the stage. */
@@ -81,6 +93,17 @@ export interface StageProps {
 }
 
 const NUDGE_EMU = 12700;
+
+/** What the slide says of itself, and of what its keys do, to someone who cannot see it. */
+function labelOf(chosen: Target | null): string {
+  if (chosen === null) return 'Slide: click a shape to select it, double-click to type in it';
+  const { placed, cell } = chosen;
+  const does =
+    cell !== null
+      ? 'arrow keys and Tab go to another cell, Enter edits its text, Delete empties it, Escape selects the table'
+      : `drag or arrow keys move it, Enter ${placed.table === null ? 'edits its text' : 'goes to its cells'}, Delete removes it`;
+  return `Slide, ${nameOf(chosen)} selected: ${does}, Alt+F10 goes to its toolbar`;
+}
 
 /** True when a slide-EMU point lies inside a frame, rotation included. */
 function inside(frame: Frame, x: number, y: number): boolean {
@@ -95,7 +118,7 @@ function inside(frame: Frame, x: number, y: number): boolean {
 }
 
 /** An outline and nothing at its corners: a handle would promise the resize that is phase 5's. */
-function Selection({ frame, unit }: { frame: Frame; unit: number }) {
+function Outline({ frame, unit, faint }: { frame: Frame; unit: number; faint: boolean }) {
   return (
     <rect
       transform={`rotate(${String(frame.rot)} ${String(frame.x + frame.cx / 2)} ${String(frame.y + frame.cy / 2)})`}
@@ -105,14 +128,37 @@ function Selection({ frame, unit }: { frame: Frame; unit: number }) {
       height={frame.cy}
       fill="none"
       stroke="var(--accent)"
-      strokeWidth={1.5 * unit}
+      strokeWidth={(faint ? 1 : 1.5) * unit}
+      strokeOpacity={faint ? 0.5 : 1}
     />
   );
 }
 
 /**
- * The frames render-svg does not draw - charts, tables, diagrams, ink - as
- * labelled boxes the slide's own can be selected, moved and deleted from.
+ * The selected shape's outline, or its cell's within a fainter one; faint while its text is open.
+ */
+function Selection({
+  target: { placed, cell },
+  unit,
+  typing,
+}: {
+  target: Target;
+  unit: number;
+  typing: boolean;
+}) {
+  return (
+    <>
+      <Outline frame={placed.frame} unit={unit} faint={typing || cell !== null} />
+      {cell === null ? null : (
+        <Outline frame={cellFrame(placed, cell)} unit={unit} faint={typing} />
+      )}
+    </>
+  );
+}
+
+/**
+ * The frames render-svg does not draw - charts, diagrams, ink - as labelled boxes the slide's own
+ * can be selected, moved and deleted from.
  */
 function Frames({
   placed,
@@ -126,6 +172,7 @@ function Frames({
   const frames = placed.filter(
     (one) =>
       one.sheet === sheet &&
+      one.table === null &&
       (one.shape.kind === 'graphicFrame' || one.shape.kind === 'contentPart'),
   );
   return (
@@ -196,29 +243,30 @@ export function Stage({
 }: StageProps) {
   const { svg, placed, error } = content;
   const surface = useRef<HTMLDivElement>(null);
+  /** Whether each of the last two presses was on the slide, and not on a control over it. */
+  const presses = useRef<readonly [boolean, boolean]>([false, false]);
   const height = Math.round((width * size.cy) / size.cx);
   const unit = size.cx / width;
-  const chosen =
-    placed.find((one) => one.shape.cNvPrId === selected && one.sheet === sheet) ?? null;
+  const chosen = selected === null ? null : targetAt(placed, sheet, selected);
 
   const overlay = useMemo(() => {
-    if (!debug || chosen === null) return null;
+    const target = !debug || selected === null ? null : targetAt(placed, sheet, selected);
+    if (target === null) return null;
     try {
-      return serializeSvg(shapeOverlay(chosen, { unit }).node);
+      return serializeSvg(shapeOverlay(target.placed, { unit }).node);
     } catch {
       // A shape whose geometry will not resolve has no overlay, which is no reason
       // to stop drawing the slide.
       return null;
     }
-  }, [debug, chosen, unit]);
+  }, [debug, placed, sheet, selected, unit]);
 
   // The drawn text under an open text box would show through it twice.
   useEffect(() => {
     const element = surface.current;
     if (element === null || editing === null) return;
-    const groups = element.querySelectorAll<SVGGElement>(`[data-text="${String(editing)}"]`);
-    const group = groups[groups.length - 1];
-    if (group === undefined) return;
+    const group = drawnText(element, editing);
+    if (group === null) return;
     group.style.visibility = 'hidden';
     return () => {
       group.style.visibility = '';
@@ -236,78 +284,124 @@ export function Stage({
     );
   }
 
-  const pick = (event: ReactMouseEvent<HTMLDivElement>): Hit | null => {
+  /** The shape whose drawing is under the pointer. */
+  const drawnAt = (event: ReactMouseEvent, x: number, y: number): Placed | undefined => {
     const target = event.target as Element | null;
     // Text is drawn in a group beside the shape's geometry, not inside it, so a
     // click on a word never reaches `[data-shape]`.
     const hit = target?.closest?.('[data-shape], [data-text]');
     const id = hit?.getAttribute('data-shape') ?? hit?.getAttribute('data-text');
-    if (id === null || id === undefined) return null;
+    if (id === null || id === undefined) return undefined;
     const candidates = placed.filter((one) => one.shape.cNvPrId === Number(id));
     const own = candidates.find((one) => one.sheet === sheet);
-    const first = candidates[0];
-    if (own === undefined) return first === undefined ? null : { placed: first, own: false };
-    if (candidates.length === 1) return { placed: own, own: true };
+    const [first] = candidates;
+    return own === undefined || (candidates.length > 1 && !inside(own.frame, x, y)) ? first : own;
+  };
+
+  const pick = (event: ReactMouseEvent<HTMLDivElement>): Hit | null => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) * unit;
     const y = (event.clientY - box.top) * unit;
-    return inside(own.frame, x, y)
-      ? { placed: own, own: true }
-      : { placed: first ?? own, own: false };
+    const drawn = drawnAt(event, x, y);
+    // Nothing is painted where a cell has no fill, so a table is found by where it is.
+    const table = placed.findLast((one) => one.sheet === sheet && cellUnder(one, x, y) !== null);
+    const above =
+      table !== undefined && (drawn === undefined || placed.indexOf(table) > placed.indexOf(drawn));
+    const found = above ? table : drawn;
+    if (found === undefined) return null;
+    const own = found.sheet === sheet;
+    return { target: { placed: found, cell: own ? cellUnder(found, x, y) : null }, own };
   };
 
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (editing !== null) return;
+    // A key in an open text or on a control over the slide is not the slide's.
+    if (editing !== null || event.target !== event.currentTarget) return;
     if (event.key === 'Escape') {
-      onSelect(null);
+      // Out of a cell is its table, and out of that is the slide.
+      onSelect(
+        chosen === null || chosen.cell === null
+          ? null
+          : { target: { placed: chosen.placed, cell: null }, own: true },
+      );
       return;
     }
-    // A key on a toolbar control is that control's, not the slide's.
-    if (chosen === null || event.target !== event.currentTarget) return;
+    if (chosen === null) return;
+    if (event.key === 'F10' && event.altKey) {
+      event.preventDefault();
+      event.currentTarget
+        .querySelector<HTMLElement>('[role="toolbar"] button:not(:disabled)')
+        ?.focus();
+      return;
+    }
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
-      onDelete(chosen.shape.cNvPrId);
+      onDelete(chosen);
       return;
     }
     if (event.key === 'Enter' || event.key === 'F2') {
       event.preventDefault();
-      onOpenText(chosen);
+      // A table's text is its cells'.
+      const cell = chosen.cell === null ? cellAfter(chosen, 1) : null;
+      if (cell === null) onOpenText(chosen, 'end');
+      else onSelect({ target: { placed: chosen.placed, cell }, own: true });
       return;
     }
-    const step = NUDGE_EMU * (event.shiftKey ? 10 : 1);
-    const delta: Record<string, [number, number]> = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, -step],
-      ArrowDown: [0, step],
-    };
-    const found = delta[event.key];
+    if (chosen.cell !== null) {
+      cellKeys(event, chosen);
+      return;
+    }
+    const found = ARROWS[event.key];
     if (found === undefined) return;
     event.preventDefault();
-    onNudge(chosen.shape.cNvPrId, found[0], found[1]);
+    const step = NUDGE_EMU * (event.shiftKey ? 10 : 1);
+    onNudge(chosen.placed, found[0] * step, found[1] * step);
+  };
+
+  /** On a cell the arrows and Tab go to another one, and a character is typed over its text. */
+  const cellKeys = (event: KeyboardEvent<HTMLDivElement>, target: Target): void => {
+    const typed = characterOf(event.nativeEvent, navigator.platform);
+    if (typed !== null) {
+      event.preventDefault();
+      onOpenText(target, { typed });
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const arrow = ARROWS[event.key];
+    const next =
+      event.key === 'Tab'
+        ? cellAfter(target, event.shiftKey ? -1 : 1)
+        : arrow === undefined
+          ? null
+          : cellBeside(target, arrow[0], arrow[1]);
+    if (arrow !== undefined || next !== null) event.preventDefault();
+    if (next !== null) onSelect({ target: { placed: target.placed, cell: next }, own: true });
   };
 
   return (
     <div
       ref={surface}
       role="application"
-      aria-label={
-        chosen === null
-          ? 'Slide: click a shape to select it, double-click to type in it'
-          : `Slide, ${chosen.shape.name === '' ? 'a shape' : chosen.shape.name} selected: drag or arrow keys move it, Enter edits its text, Delete removes it`
-      }
+      aria-label={labelOf(chosen)}
       tabIndex={0}
       className="stage-surface relative shrink-0 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
       style={{ width, height, touchAction: 'none' }}
       onKeyDown={keys}
+      onPointerDownCapture={({ target }) => {
+        const onControl = target instanceof Element && target.closest('[role="toolbar"]') !== null;
+        presses.current = [presses.current[1], !onControl];
+      }}
       onPointerDown={(event) => {
+        if (!event.isPrimary) return;
         const hit = pick(event);
         onSelect(hit);
-        if (hit?.own === true) onDragStart(hit.placed, event);
+        if (hit?.own === true && event.button === 0)
+          onDragStart(hit.target.placed, event.nativeEvent);
       }}
       onDoubleClick={(event) => {
+        // The first press may have been on a swatch, which is gone by the second.
+        if (presses.current.includes(false)) return;
         const hit = pick(event);
-        if (hit?.own === true) onOpenText(hit.placed);
+        if (hit?.own === true) onOpenText(hit.target, 'end');
       }}
     >
       <div
@@ -321,8 +415,8 @@ export function Stage({
       >
         <Frames placed={placed} sheet={sheet} unit={unit} />
         {overlay === null ? null : <g dangerouslySetInnerHTML={{ __html: overlay }} />}
-        {chosen === null || editing !== null ? null : (
-          <Selection frame={chosen.frame} unit={unit} />
+        {chosen === null ? null : (
+          <Selection target={chosen} unit={unit} typing={editing !== null} />
         )}
         {inSlide}
       </svg>

@@ -161,13 +161,24 @@ function chain(
   objectDefaults = '',
 ): { slide: Sheet; layout: Sheet; master: Sheet } {
   const theme = parseTheme(parseXmlString(themeXml(objectDefaults)).root, '/ppt/theme/theme1.xml');
-  const masterSheet: Sheet = { ...parseSheetSpec('master', master), parent: null, theme };
+  const masterSheet: Sheet = {
+    ...parseSheetSpec('master', master),
+    parent: null,
+    theme,
+    tableStyles: new Map(),
+  };
   const layoutSheet: Sheet = {
     ...parseSheetSpec('layout', layout),
     parent: masterSheet,
     theme: null,
+    tableStyles: new Map(),
   };
-  const slideSheet: Sheet = { ...parseSheetSpec('slide', slide), parent: layoutSheet, theme: null };
+  const slideSheet: Sheet = {
+    ...parseSheetSpec('slide', slide),
+    parent: layoutSheet,
+    theme: null,
+    tableStyles: new Map(),
+  };
   return { slide: slideSheet, layout: layoutSheet, master: masterSheet };
 }
 

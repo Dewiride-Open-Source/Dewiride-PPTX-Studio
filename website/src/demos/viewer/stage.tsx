@@ -3,19 +3,11 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 
 import type { Sheet } from '@pptx-studio/model';
-import { mountOverlay, mountSlide, mountTextLayer, type LayerBlock } from '@pptx-studio/render-dom';
-import {
-  flatten,
-  layoutSlide,
-  textBlockOf,
-  type Placed,
-  type SlideSize,
-} from '@pptx-studio/render-svg';
+import { layerBlocksOf, mountOverlay, mountSlide, mountTextLayer } from '@pptx-studio/render-dom';
+import { flatten, layoutSlide, type Placed, type SlideSize } from '@pptx-studio/render-svg';
 
 import type { ParsedDeck } from '@/deck/document';
 import { deviceRatioAt, pointsOf, stageSizeAt, unitAt } from './zoom';
-
-const EMU_PER_POINT = 12700;
 
 interface StageProps {
   readonly deck: ParsedDeck;
@@ -53,7 +45,8 @@ export function Stage({
   const host = useRef<HTMLDivElement>(null);
   const textHost = useRef<HTMLDivElement>(null);
   // The same layout mountSlide makes, so the overlay and the text layer never wait on the mount.
-  const placed = useMemo<readonly Placed[]>(() => flatten(layoutSlide(sheet)), [sheet]);
+  const drawn = useMemo<readonly Placed[]>(() => layoutSlide(sheet, deck.text), [sheet, deck]);
+  const placed = useMemo<readonly Placed[]>(() => flatten(drawn), [drawn]);
   const mountedRoot = useRef<SVGSVGElement | null>(null);
   const { width, height } = stageSizeAt(zoom, size);
 
@@ -88,26 +81,12 @@ export function Stage({
   useEffect(() => {
     const element = textHost.current;
     if (element === null || !textLayer) return;
-    const blocks: LayerBlock[] = [];
-    for (const one of placed) {
-      const block = textBlockOf(one, deck.text);
-      if (block === null) continue;
-      blocks.push({
-        block,
-        leftPt: one.frame.x / EMU_PER_POINT,
-        topPt: one.frame.y / EMU_PER_POINT,
-        widthPt: one.frame.cx / EMU_PER_POINT,
-        heightPt: one.frame.cy / EMU_PER_POINT,
-        cNvPrId: one.shape.cNvPrId,
-        name: one.shape.name,
-      });
-    }
-    const layer = mountTextLayer(element, blocks, pointsOf(size), {
+    const layer = mountTextLayer(element, layerBlocksOf(drawn, deck.text), pointsOf(size), {
       scale: zoom,
       interactive: true,
     });
     return () => layer.unmount();
-  }, [placed, textLayer, deck, size, zoom]);
+  }, [drawn, textLayer, deck, size, zoom]);
 
   const pick = (target: EventTarget | null): number | null => {
     const hit = (target as Element | null)?.closest?.('[data-shape], [data-text]');

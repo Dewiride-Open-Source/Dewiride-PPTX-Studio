@@ -31,11 +31,15 @@ PowerPoint does not blend two stops linearly. The measured curve is pre-sampled 
 
 ### Pattern tiles are physical size
 
-The 54 patterns are 8-by-8 pixel tiles at 96 DPI and do not scale with the shape. They were transcoded from Mono's libgdiplus.
+The 54 patterns are 8-by-8 pixel tiles at 96 DPI and do not scale with the shape. Their pixels were read from PowerPoint's own export, and every tile starts at the slide's corner, whatever it fills.
 
 ### Caps, joins, and the dash the cap eats
 
-SVG adds a cap on top of a dash; PowerPoint paints the dash as ink. `dashArray` shortens each dash by a width and lengthens each gap by one so the ink matches.
+SVG adds a round cap on top of a dash; PowerPoint paints it inside. For a round cap `dashArray` shortens each dash by a width and lengthens each gap by one so the ink matches. A square cap lengthens the line at its two ends and leaves the dashes as they are.
+
+### A line end is a figure and a cut
+
+`lineHead` gives an arrowhead's corners, how far short of its end the line under it stops, and how far back the line is where the head points away from it. Five heads, three lengths and three widths, read off PowerPoint's own drawing.
 
 ## API reference
 
@@ -55,3 +59,4 @@ SVG adds a cap on top of a dash; PowerPoint paints the dash as ink. `dashArray` 
 - [ADR 0022 - fills](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0022-fills.md)
 - [ADR 0023 - lines](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0023-lines.md)
 - [ADR 0036 - image fills](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0036-image-fills.md)
+- [ADR 0071 - a line stops inside its head](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md)

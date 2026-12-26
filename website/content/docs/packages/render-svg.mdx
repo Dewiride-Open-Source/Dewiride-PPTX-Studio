@@ -7,7 +7,7 @@ description: 'A slide to an SVG string, in a tab, in a Worker, or in Node.'
 
 ## What it is
 
-`renderSlide` takes a sheet from the model and returns SVG: transforms, groups, geometry, fills, strokes, effects, pictures and text, as a string, with no DOM involved. The same node tree is what `render-dom` mounts live, so the two never drift.
+`renderSlide` takes a sheet from the model and returns SVG: transforms, groups, geometry, fills, strokes, effects, pictures, tables and text, as a string, with no DOM involved. The same node tree is what `render-dom` mounts live, so the two never drift.
 
 Text is measured through an `OffscreenCanvas` by default; in Node, pass a measurer or `text: false`.
 
@@ -35,6 +35,18 @@ A group maps its children through its own child offset and extent. `placeChild` 
 
 A slide that turns master shapes off hides the layout's too. `layoutSlide` gives the shapes drawn; `layoutSheet` gives the sheet's own.
 
+### A table is as tall as its text
+
+A row grows to its tallest cell, so `layoutSlide` and `layoutSheet` take the text engine; with `null` the rows keep the height the file gives them. `Placed.table` holds the grid as drawn, and `tableCellAt` finds the cell under a point.
+
+### A line stops inside its head
+
+PowerPoint cuts a line inside its arrowhead and turns the head away from where the line leaves it. An SVG marker does neither, so a head is a path of its own.
+
+### Pixels, where you name a width
+
+With a `width`, borders, open lines and pens are put on that picture's pixels as PowerPoint's own export puts them, and the string is right at that width. Without one, everything is drawn where it lies.
+
 ### Real `<text>`, never `foreignObject`
 
 Every line is placed as SVG text at a computed baseline, which is what a thumbnail, a PDF and an export all need.
@@ -57,3 +69,5 @@ Every line is placed as SVG text at a computed baseline, which is what a thumbna
 - [ADR 0026 - debug overlay preset gallery](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0026-debug-overlay-preset-gallery.md)
 - [ADR 0034 - text in both renderers](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-3-text/0034-text-in-both-renderers.md)
 - [ADR 0037 - picture shapes](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0037-picture-shapes.md)
+- [ADR 0070 - a table's borders are strokes of its grid](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md)
+- [ADR 0071 - a line stops inside its head](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md)

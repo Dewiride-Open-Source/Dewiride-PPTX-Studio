@@ -10,7 +10,7 @@ import { layoutSheet, type Placed } from '../layout.js';
 import { serializeSvg, type SvgElement } from '../node.js';
 import { EMU_PER_POINT } from '../transform.js';
 
-import { createTextEngine, textBlockOf, type TextEngine } from './draw.js';
+import { createTextEngine, textBlocksOf, type TextEngine } from './draw.js';
 import { textNodes } from './emit.js';
 import type { TextBlock } from './layout.js';
 import type { TextLine } from './lines.js';
@@ -170,6 +170,7 @@ const master = {
     ).root,
     '/ppt/theme/theme1.xml',
   ),
+  tableStyles: new Map(),
 };
 
 const replay = createTextEngine({ measurer, faceBox, rulesFor });
@@ -194,10 +195,11 @@ function blockOf(
     ...parseSheet(slide.root, '/ppt/slides/slide1.xml'),
     parent: master,
     theme: null,
+    tableStyles: new Map(),
   };
-  const block = textBlockOf(layoutSheet(sheet)[0] as Placed, engine);
-  if (block === null) throw new Error('the body has no text');
-  return block;
+  const [body] = textBlocksOf(layoutSheet(sheet, engine)[0] as Placed, engine);
+  if (body === undefined) throw new Error('the body has no text');
+  return body.block;
 }
 
 /** One character a block draws, where the export would record it. */

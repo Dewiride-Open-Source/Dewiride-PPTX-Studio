@@ -58,6 +58,7 @@ import {
   gateHolds,
   integerClip,
   invarianceOf,
+  maskGrid,
   maskRootSize,
   maskZoom,
   renameIdPrefix,
@@ -825,7 +826,8 @@ export async function runGate3(options: Gate3Options): Promise<Gate3Run> {
           continue;
         }
         const renamed = renameIdPrefix(svg, `thumb${String(index)}`, `slide${String(index)}`);
-        if (maskRootSize(renamed) !== twin) ratioBreaks.push({ key, what: 'strip svg' });
+        // The strip's 68 rows are 136 of this display's, and the zoom has 135 (ADR 0054).
+        if (maskGrid(renamed) !== maskGrid(twin)) ratioBreaks.push({ key, what: 'strip svg' });
       }
       await cdp.send('Emulation.clearDeviceMetricsOverride');
       await cdp.detach();

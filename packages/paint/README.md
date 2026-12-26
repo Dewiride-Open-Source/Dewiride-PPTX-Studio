@@ -3,8 +3,8 @@
 DrawingML colour, fills, strokes and effects: the **six colour bases**, the **twenty-eight
 transforms** applied in document order, and resolution against a **theme** and a **colour map**
 (2.6); **gradients** and the **54 preset pattern tiles** (2.7); the **eleven dash arrays**, the
-**five compound strokes**, the **six arrowheads**, and the **blur that four different attributes all
-turn out to be** (2.8).
+**five compound strokes**, and the **blur that four different attributes all turn out to be** (2.8);
+and the **five arrowheads**, with what each takes of its line (4.4).
 
 Every rule in this package was measured against Microsoft PowerPoint rather than derived from the
 standard, because on the question that matters most the standard says nothing at all: ECMA-376
@@ -166,6 +166,10 @@ Tiles are stored as coverage rather than bits, because three of them — `dnDiag
 the only such pair and matches GDI+ aliasing `LargeGrid` to `Cross`. The `pctNN` names are labels:
 `pct75` covers 88% of its tile and `pct20` covers 13%.
 
+**A tile starts at the slide's corner, whatever it fills.** A shape, a cell, a group and a line all
+show one grid of tiles that lies over the slide, and it does not turn or flip with them. Measured on
+14 tables and shapes in C12, and [ADR 0070](../../docs/adr/phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md).
+
 A missing `a:fgClr` paints black and a missing `a:bgClr` paints white, whatever the theme.
 
 ## Strokes
@@ -197,16 +201,20 @@ styles and for nothing else, so this default is the state of almost every line i
 
 And a cap **does not lengthen a dash**. `dot` is `[1, 3]`, and with `cap="rnd"` it
 still paints ink of exactly one width and a gap of exactly three. SVG's `stroke-dasharray` does
-not work that way — it describes the path the cap is then added to — so `dashArray()` shortens
-each dash by one width and lengthens each gap by one whenever the cap is not flat:
+not work that way — it describes the path the cap is then added to — so for a round cap
+`dashArray()` shortens each dash by one width and lengthens each gap by one:
 
 ```ts
 dashArray(PRESET_DASHES.dot, w, 'flat'); // [w, 3w]
-dashArray(PRESET_DASHES.dot, w, 'rnd'); //  [0, 4w]  - a disc, and the same period
+dashArray(PRESET_DASHES.dot, w, 'rnd'); //  [0.001w, 4w]  - a disc, and the same period
 ```
 
 Copy the array across unchanged with `stroke-linecap: round` and every dot is twice as long as
 it should be.
+
+A square cap is not a cap of the dashes at all: it lengthens the line at its two ends by half a width
+and leaves every dash between them flat. So `svgStroke` answers `butt` for a dashed line with
+one, and lengthening the line is the renderer's.
 
 ### Joins, and two more defaults SVG disagrees with
 
@@ -234,21 +242,28 @@ A `dbl` at 36pt is two 12pt rails with a 12pt gap, spanning 36pt in total — no
 and not a 72pt band. The table is stored as whole sixtieths and `compoundRails` divides last,
 so a third of a 36000 EMU stroke is 12000 and not 11999.988.
 
-### The six arrowheads, measured rather than transcribed
+### The five heads, and what each takes of its line
 
-`@len` and `@w` are the same three steps: **sm = 2, med = 3, lg = 5** stroke widths,
-confirmed on all 54 combinations and at stroke widths of 4, 8 and 16 points.
+`lineHead` gives a head as the figure PowerPoint paints, how far short of its end the line under it
+stops, and the `reach` it points away from. Every number is in pens: the line's own as drawn, or two
+points where the line is written no wider (`headPens`). On a line one pixel wide, where a pixel is
+less than `MIN_FILLED_PEN`, a filled head is larger by as much, and the line stops where it did.
 
-- **A diamond and an oval are centred on the line's endpoint.** The other three put their tip there.
-  Getting this wrong displaces a large head by half its length.
-- **A stealth shares its silhouette with a triangle.** Only the ink tells them apart, and the notch
-  is a quarter of the head's length.
-- **An open `arrow` is a stroked V**, not a filled outline, which is why its silhouette
-  measures wider than its nominal width.
+| head             | along it, `sm`/`med`/`lg`                                        | across it                   | where its line stops        |
+| ---------------- | ---------------------------------------------------------------- | --------------------------- | --------------------------- |
+| triangle         | 2 / 3 / 5                                                        | 2 / 3 / 5                   | half a pen inside its back  |
+| stealth          | 2 / 3 / 5, notched 1 / 1 / 2 deep                                | 2 / 3 / 5                   | at its notch                |
+| diamond and oval | 2 / 3 / 5, centred on the end                                    | 2 / 3 / 5                   | at the end, inside the head |
+| open `arrow`     | arms 2 / 3 / 4.5 long, from a corner as far back as its mitre is | 1.25 / 1.75 / 2.5 each side | at that corner              |
 
-The obvious source for this geometry is LibreOffice's vertex tables, which are MPL-2.0 — a
-file-level copyleft an Apache-2.0 tree cannot take. So it was measured instead, which costs no
-licence and is the more faithful answer anyway.
+- **A diamond and an oval are centred on the line's end.** The other three put their tip there.
+- **An open `arrow` is a stroked V**, drawn with the line's own pen, round at its two ends and mitred
+  at its corner.
+- **A head points away from where the line leaves a circle of its `reach` about its end**, not along
+  the line's last tangent. The two differ wherever a line bends.
+
+Read off an EMF export of 212 lines, corner for corner: `corpus/ground-truth/line-ends/figures.json`,
+and [ADR 0071](../../docs/adr/phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md).
 
 ## Effects
 
@@ -258,13 +273,20 @@ Four attributes on four elements — `a:outerShdw/@blurRad`, `a:blur/@rad`,
 > **σ = r / 3**, over fourteen measurements, with the measured ratio never leaving 0.3300…0.3338.
 
 The edge moves for two of the four: a glow grows the shape and a soft edge shrinks it, both by
-**0.9 r**, while a shadow and a plain blur leave it alone. And a glow's `r` is **half** the
-radius it declares — with that halving, a glow's numbers are the same two constants as everything
-else's, and without it they look like two more to remember.
+**0.9 r** and as far in every direction, while a shadow and a plain blur leave it alone. And a glow's
+`r` is **half** the radius it declares — with that halving, a glow's numbers are the same two constants
+as everything else's, and without it they look like two more to remember.
 
 Neither "Gaussian" nor "isotropic" is assumed. An error function fitted to the measured edge left a
 worst residual of 0.84/255 across every radius, and the ramp across a horizontal edge matched the one
 across a vertical edge to **0/255** over 75 samples.
+
+**Every effect is worked out of all that is painted, and of what the effect before it left**: not of
+the shape's box, and not of the shape as it was. PowerPoint paints every fill of a shape, then its inner
+shadow, then every line, and then takes the rest in this turn: soft edges, the blur, the glow beneath and
+the outer shadow beneath that. `a:effectLst` is an `xsd:sequence`, so a file cannot say an order and a
+renderer has to know one. 241 drawings say so: `corpus/ground-truth/effects.json`, and
+[ADR 0072](../../docs/adr/phase-2-geometry-and-paint/0072-an-effect-is-worked-out-of-all-that-is-painted.md).
 
 Three more things a renderer has to get right:
 
@@ -276,11 +298,12 @@ Three more things a renderer has to get right:
   offset-and-invert derivation predicts. Probed in both directions, because one reading is not a
   rule.
 
-`effectFilter` returns a typed list of SVG filter primitives rather than markup — the package
-has no DOM, and the two renderers build their nodes differently. The painting order in that list is
-measured rather than schematic: **the glow is painted over the outer shadow**, which is the reverse
-of the order `a:effectLst` lists them in. That element is an `xsd:sequence`, so a file
-cannot express an order at all and the renderer has to know one.
+`effectFilter` returns a typed list of steps rather than markup, because the package has no DOM: the last
+one makes the picture. It takes the shape's box, which a shadow is scaled about, and the rectangle of
+what is painted, which a blur with `grow="0"` is cut to. `innerShadowFilter` is apart from it, since that
+shadow goes under the shape's lines. `filterRegion` walks a list for the room it paints in. The step
+`spread` moves an edge and says no more than how far, and by how much the edge is blurred already: SVG
+has no filter that does it, and `render-svg` makes it of four.
 
 **`a:prstShdw` is real and undocumented.** Twenty of PowerPoint's forty-three legacy shadow
 presets save as this element, which the plan for this sub-phase does not mention and no renderer this
@@ -290,14 +313,16 @@ width, some skewed.
 
 ## What is not here
 
-- Nothing is painted; the renderers are 2.10.
+- Nothing is painted: that is `render-svg`'s and `render-dom`'s.
 - `a:prstShdw` is recorded, not modelled — twenty measured boxes, no transforms behind them.
-- `a:reflection` is a type and a measurement, not a renderer.
-- `algn="in"` is measured and confirmed to sit wholly inside the geometry; building the
-  clip-and-double-stroke that emulates it in SVG is 2.10.
-- `a:blipFill` and `a:grpFill` have a place in the `Fill` union and nothing behind them. A `grpFill`
-  child has to show the _slice_ of the enclosing group's gradient that falls under it, which needs
-  the group's rectangle: 2.10.
+- `a:reflection` is a type and a measurement, not a renderer. `a:fillOverlay` is not read.
+- A shadow's scale and skew are in its step, a `matrix`. SVG has no filter for one, so `render-svg`
+  draws the shadow unscaled, where its corner lands.
+- An inset pen, `algn="in"`, is the right half of a pen twice as wide (C13, ADR 0071). `render-svg`
+  builds that band.
+- `a:grpFill` has a place in the `Fill` union and nothing behind it. A `grpFill` child shows the
+  _slice_ of the enclosing group's fill that falls under it, which needs the group's rectangle:
+  `render-svg` follows it.
 - `path="shape"` falls back to the bounding rectangle. Following a real outline needs
   `@pptx-studio/geometry`, which is deliberately not a dependency of this package.
 - The `clrMapOvr` chain and `phClr`'s value: this package takes a `ClrMap` and a `phClr` and does
@@ -312,6 +337,8 @@ width, some skewed.
 map and the percentage grammar.
 `corpus/ground-truth/fills.json` — 144 probes in 23 packages, sub-phase 2.7, gradients and patterns.
 `corpus/ground-truth/lines.json` — 213 probes in 47 packages, sub-phase 2.8, strokes and effects.
+`corpus/ground-truth/line-ends/` — 569 lines, sub-phase 4.4, heads, caps, dashes and inset pens.
+`corpus/ground-truth/effects.json` — 241 drawings, sub-phase 4.4, what each effect is worked out of.
 
 The colour fixtures were read back two independent ways — PowerPoint's object model and the centre
 pixel of its own bitmap export — and the two agree on all 464 opaque swatches. `color.test.ts` runs
@@ -331,4 +358,6 @@ is a shape. That is why all 34 numbers in the dash table came out within 0.02 of
 cannot quietly become somebody's memory of one.
 
 See `docs/adr/phase-0-foundation/0007-ground-truth.md`, `docs/adr/phase-2-geometry-and-paint/0021-colour.md`,
-`docs/adr/phase-2-geometry-and-paint/0022-fills.md` and `docs/adr/phase-2-geometry-and-paint/0023-lines.md`.
+`docs/adr/phase-2-geometry-and-paint/0022-fills.md`, `docs/adr/phase-2-geometry-and-paint/0023-lines.md`,
+`docs/adr/phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md` and
+`docs/adr/phase-2-geometry-and-paint/0072-an-effect-is-worked-out-of-all-that-is-painted.md`.

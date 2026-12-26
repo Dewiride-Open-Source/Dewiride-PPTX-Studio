@@ -1,0 +1,477 @@
+{
+  "$comment": "C12, \"fillEdge\": tables with fills, as written and as PowerPoint drew them at five export widths. \"scans\" has the greys across each edge of a table half way along a cell: where the edge lies, the first pixel read, then a grey for each pixel. \"tips\" has the pixels about six of its lines' ends, or about the start of its level line and the end of its upright one where those are all it has, \"ends\" those about each end of each diagonal, the falling one from its start and then the rising one, and \"patches\" the middle of everything with a pattern, 1280 pixels wide. A square of pixels is its left, its top and its side, then its greys row by row in hex, a run of one as the grey, a star and how many. A width is left out where a corner lies so near where its keeping turns that PowerPoint may keep it either way. tools/ground-truth/render/tables/pixels.",
+  "measuredOn": "PowerPoint 16.0 build 20625",
+  "slideWidth": 960,
+  "findings": [
+    {
+      "question": "fillEdge",
+      "winner": "centres",
+      "fits": "6/6",
+      "rivals": { "centresOtherWay": "1/6", "touched": "0/6", "shared": "0/6" }
+    }
+  ],
+  "probes": [
+    {
+      "id": "f-chequer",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-chequer\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 24, 255, 255],
+            [80.4, 79, 255, 0],
+            [142.1, 141, 0, 255],
+            [202, 206, 255, 255]
+          ],
+          "down": [
+            [14.2, 18, 255, 255],
+            [52.5, 51, 255, 0],
+            [92.2, 91, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 31, 255, 255],
+            [107.2, 106, 255, 0],
+            [189.467, 188, 0, 255],
+            [269.333, 274, 255, 255]
+          ],
+          "down": [
+            [18.933, 23, 255, 255],
+            [70, 69, 255, 0],
+            [122.933, 122, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 47, 255, 255],
+            [160.8, 160, 255, 0],
+            [284.2, 283, 0, 255],
+            [404, 411, 255, 255]
+          ],
+          "down": [
+            [28.4, 35, 255, 255],
+            [105, 104, 255, 0],
+            [184.4, 183, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 63, 255, 255],
+            [214.4, 213, 255, 0],
+            [378.933, 378, 0, 255],
+            [538.667, 548, 255, 255]
+          ],
+          "down": [
+            [37.867, 47, 255, 255],
+            [140, 139, 255, 0],
+            [245.867, 245, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 94, 255, 255],
+            [321.6, 321, 255, 0],
+            [568.4, 567, 0, 255],
+            [808, 822, 255, 255]
+          ],
+          "down": [
+            [56.8, 70, 255, 255],
+            [210, 209, 255, 0],
+            [368.8, 368, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-chequer-other",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-chequer-other\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 328, 255, 0],
+            [389.4, 388, 0, 255],
+            [451.1, 450, 255, 0],
+            [511, 510, 0, 255]
+          ],
+          "down": [
+            [14.2, 13, 255, 0],
+            [52.5, 51, 0, 255],
+            [92.2, 96, 255, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 438, 255, 0],
+            [519.2, 518, 0, 255],
+            [601.467, 600, 255, 0],
+            [681.333, 680, 0, 255]
+          ],
+          "down": [
+            [18.933, 18, 255, 0],
+            [70, 69, 0, 255],
+            [122.933, 127, 255, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 657, 255, 0],
+            [778.8, 778, 0, 255],
+            [902.2, 901, 255, 0],
+            [1022, 1021, 0, 255]
+          ],
+          "down": [
+            [28.4, 27, 255, 0],
+            [105, 104, 0, 255],
+            [184.4, 191, 255, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 877, 255, 0],
+            [1038.4, 1037, 0, 255],
+            [1202.933, 1202, 255, 0],
+            [1362.667, 1362, 0, 255]
+          ],
+          "down": [
+            [37.867, 37, 255, 0],
+            [140, 139, 0, 255],
+            [245.867, 255, 255, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1315, 255, 0],
+            [1557.6, 1557, 0, 255],
+            [1804.4, 1803, 255, 0],
+            [2044, 2043, 0, 255]
+          ],
+          "down": [
+            [56.8, 56, 255, 0],
+            [210, 209, 0, 255],
+            [368.8, 382, 255, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-half",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-half\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8108950\" y=\"184150\"/><a:ext cx=\"2305050\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"768350\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.5, 642, 255, 255],
+            [698.5, 697, 255, 0],
+            [759.5, 758, 0, 255],
+            [820, 824, 255, 255]
+          ],
+          "down": [
+            [14.5, 18, 255, 255],
+            [52.5, 51, 255, 0],
+            [91.5, 90, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [851.333, 856, 255, 255],
+            [931.333, 930, 255, 0],
+            [1012.667, 1012, 0, 255],
+            [1093.333, 1098, 255, 255]
+          ],
+          "down": [
+            [19.333, 24, 255, 255],
+            [70, 69, 255, 0],
+            [122, 121, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1277, 1284, 255, 255],
+            [1397, 1396, 255, 0],
+            [1519, 1518, 0, 255],
+            [1640, 1647, 255, 255]
+          ],
+          "down": [
+            [29, 36, 255, 255],
+            [105, 104, 255, 0],
+            [183, 182, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1702.667, 1712, 255, 255],
+            [1862.667, 1862, 255, 0],
+            [2025.333, 2024, 0, 255],
+            [2186.667, 2196, 255, 255]
+          ],
+          "down": [
+            [38.667, 48, 255, 255],
+            [140, 139, 255, 0],
+            [244, 243, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2554, 2568, 255, 255],
+            [2794, 2793, 255, 0],
+            [3038, 3037, 0, 255],
+            [3280, 3294, 255, 255]
+          ],
+          "down": [
+            [58, 72, 255, 255],
+            [210, 209, 255, 0],
+            [366, 365, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-half-other",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-half-other\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"260350\" y=\"1822450\"/><a:ext cx=\"2305050\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"768350\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.5, 19, 255, 0],
+            [80.5, 79, 0, 255],
+            [141.5, 140, 255, 0],
+            [202, 201, 0, 255]
+          ],
+          "down": [
+            [143.5, 142, 255, 0],
+            [181.5, 180, 0, 255],
+            [220.5, 224, 255, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [27.333, 26, 255, 0],
+            [107.333, 106, 0, 255],
+            [188.667, 188, 255, 0],
+            [269.333, 268, 0, 255]
+          ],
+          "down": [
+            [191.333, 190, 255, 0],
+            [242, 241, 0, 255],
+            [294, 299, 255, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [41, 40, 255, 0],
+            [161, 160, 0, 255],
+            [283, 282, 255, 0],
+            [404, 403, 0, 255]
+          ],
+          "down": [
+            [287, 286, 255, 0],
+            [363, 362, 0, 255],
+            [441, 448, 255, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [54.667, 54, 255, 0],
+            [214.667, 214, 0, 255],
+            [377.333, 376, 255, 0],
+            [538.667, 538, 0, 255]
+          ],
+          "down": [
+            [382.667, 382, 255, 0],
+            [484, 483, 0, 255],
+            [588, 598, 255, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [82, 81, 255, 0],
+            [322, 321, 0, 255],
+            [566, 565, 255, 0],
+            [808, 807, 0, 255]
+          ],
+          "down": [
+            [574, 573, 255, 0],
+            [726, 725, 0, 255],
+            [882, 896, 255, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-background",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-background\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 328, 255, 0],
+            [389.4, 393, 0, 0],
+            [451.1, 455, 0, 0],
+            [511, 510, 0, 255]
+          ],
+          "down": [
+            [143.2, 142, 255, 0],
+            [181.5, 185, 0, 0],
+            [221.2, 220, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 438, 255, 0],
+            [519.2, 524, 0, 0],
+            [601.467, 606, 0, 0],
+            [681.333, 680, 0, 255]
+          ],
+          "down": [
+            [190.933, 190, 255, 0],
+            [242, 247, 0, 0],
+            [294.933, 294, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 657, 255, 0],
+            [778.8, 785, 0, 0],
+            [902.2, 909, 0, 0],
+            [1022, 1021, 0, 255]
+          ],
+          "down": [
+            [286.4, 285, 255, 0],
+            [363, 370, 0, 0],
+            [442.4, 441, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 877, 255, 0],
+            [1038.4, 1048, 0, 0],
+            [1202.933, 1212, 0, 0],
+            [1362.667, 1362, 0, 255]
+          ],
+          "down": [
+            [381.867, 381, 255, 0],
+            [484, 494, 0, 0],
+            [589.867, 589, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1315, 255, 0],
+            [1557.6, 1571, 0, 0],
+            [1804.4, 1818, 0, 0],
+            [2044, 2043, 0, 255]
+          ],
+          "down": [
+            [572.8, 572, 255, 0],
+            [726, 740, 0, 0],
+            [884.8, 884, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f-background-half",
+      "asks": "fillEdge",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"f-background-half\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8108950\" y=\"1822450\"/><a:ext cx=\"2305050\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"768350\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.5, 637, 255, 0],
+            [698.5, 702, 0, 0],
+            [759.5, 763, 0, 0],
+            [820, 819, 0, 255]
+          ],
+          "down": [
+            [143.5, 142, 255, 0],
+            [181.5, 185, 0, 0],
+            [220.5, 219, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [851.333, 850, 255, 0],
+            [931.333, 936, 0, 0],
+            [1012.667, 1017, 0, 0],
+            [1093.333, 1092, 0, 255]
+          ],
+          "down": [
+            [191.333, 190, 255, 0],
+            [242, 247, 0, 0],
+            [294, 293, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1277, 1276, 255, 0],
+            [1397, 1404, 0, 0],
+            [1519, 1526, 0, 0],
+            [1640, 1639, 0, 255]
+          ],
+          "down": [
+            [287, 286, 255, 0],
+            [363, 370, 0, 0],
+            [441, 440, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1702.667, 1702, 255, 0],
+            [1862.667, 1872, 0, 0],
+            [2025.333, 2035, 0, 0],
+            [2186.667, 2186, 0, 255]
+          ],
+          "down": [
+            [382.667, 382, 255, 0],
+            [484, 494, 0, 0],
+            [588, 587, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2554, 2553, 255, 0],
+            [2794, 2808, 0, 0],
+            [3038, 3052, 0, 0],
+            [3280, 3279, 0, 255]
+          ],
+          "down": [
+            [574, 573, 255, 0],
+            [726, 740, 0, 0],
+            [882, 881, 0, 255]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -27,9 +27,9 @@ export const DEMOS: readonly DemoEntry[] = [
     name: 'render-svg',
     title: 'Editor',
     blurb:
-      'Click a shape and drag it, colour its fill or its text, type in it or delete it; undo; download the file.',
+      'Click a shape or a cell of a table, colour its fill or its text and type in it; drag or delete a shape; undo; download the file.',
     tryThis:
-      'Click the title, drag it somewhere else, pick a text colour from the toolbar, then double-click it and type.',
+      'Click the title, drag it somewhere else, pick a text colour from the toolbar, then double-click it and type. Then open b04-table.pptx and do the same to a cell.',
   },
   {
     name: 'model',
@@ -64,7 +64,7 @@ export const DEMOS: readonly DemoEntry[] = [
   {
     name: 'validate',
     title: 'Validate',
-    blurb: 'The 33 checks that keep PowerPoint from asking to repair a file, run on this deck.',
+    blurb: 'The 34 checks that keep PowerPoint from asking to repair a file, run on this deck.',
     tryThis:
       'Open a rule to read its evidence, then drop a deck of your own and see what it finds.',
   },

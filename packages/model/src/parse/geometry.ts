@@ -39,6 +39,7 @@ import {
 import { attributeValue, childElements, firstChild, type XElement } from '@pptx-studio/xml';
 
 import { ModelError } from '../errors.js';
+import { flagOf } from './flag.js';
 
 /**
  * What a shape says it is.
@@ -167,9 +168,9 @@ function paths(parent: XElement, partName: string): PresetPath[] {
       w: pathExtent(child, 'w', partName),
       h: pathExtent(child, 'h', partName),
       fill: pathFill(attributeValue(child, 'fill')),
-      // `@stroke` defaults to true, which is not the same as "absent means no".
-      stroke: attributeValue(child, 'stroke') !== '0',
-      extrusionOk: attributeValue(child, 'extrusionOk') === '1',
+      // `CT_Path2D` has both true where they are not written.
+      stroke: flagOf(child, 'stroke', partName) ?? true,
+      extrusionOk: flagOf(child, 'extrusionOk', partName) ?? true,
       commands: commands(child, partName),
     });
   }
