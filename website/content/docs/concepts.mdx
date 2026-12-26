@@ -57,7 +57,7 @@ touched as dirty, and `applyEdit` hands back the edit that undoes it, dirty flag
 ## Preservation, and the firewall
 
 You do not opt in to preservation. The writer refuses to hand over bytes until two checks pass:
-every archive entry not rewritten this session is byte-identical to the baseline, and the 29
+every archive entry not rewritten this session is byte-identical to the baseline, and the 34
 rules of the validator hold. The rules are the ways PowerPoint is known to repair or refuse a
 file - half from the schema, half found by making PowerPoint decline a deck one change at a time.
 With a baseline, each finding says whether it was introduced by this session or inherited from
@@ -73,9 +73,9 @@ decision record per sub-phase, linked from every package page.
 
 ## What is drawn, what is preserved
 
-| Tier       | Content                                                                 | Today                                                                       |
-| ---------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Full edit  | shapes, text, pictures, groups, tables                                  | shapes, pictures and groups are drawn; three text edits; tables are phase 4 |
-| Frame edit | charts, SmartArt, OLE, ink, 3-D                                         | preserved byte for byte, shown as frames                                    |
-| Preserve   | animations, macros, custom XML, `extLst`, unknown `mc:AlternateContent` | carried through every export untouched                                      |
-| Reject     | nothing yet                                                             | -                                                                           |
+| Tier       | Content                                                                 | Today                                                                                       |
+| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Full edit  | shapes, text, pictures, groups, tables                                  | all drawn; a shape can be moved, filled, retyped and deleted, and a cell filled and retyped |
+| Frame edit | charts, SmartArt, OLE, ink, 3-D                                         | preserved byte for byte, shown as frames                                                    |
+| Preserve   | animations, macros, custom XML, `extLst`, unknown `mc:AlternateContent` | carried through every export untouched                                                      |
+| Reject     | nothing yet                                                             | -                                                                                           |

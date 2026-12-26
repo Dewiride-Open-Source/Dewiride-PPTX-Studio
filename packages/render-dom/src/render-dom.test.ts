@@ -78,9 +78,14 @@ function sheetOf(shapes: readonly string[]): Sheet {
   const parsed = (kind: 'slide' | 'layout' | 'master', inner: readonly string[]) =>
     parseSheet(parseXmlString(body(kind, inner)).root, `/ppt/${kind}.xml`);
   const theme = parseTheme(parseXmlString(THEME_XML).root, '/ppt/theme/theme1.xml');
-  const master: Sheet = { ...parsed('master', []), parent: null, theme };
-  const layout: Sheet = { ...parsed('layout', []), parent: master, theme: null };
-  return { ...parsed('slide', shapes), parent: layout, theme: null };
+  const master: Sheet = { ...parsed('master', []), parent: null, theme, tableStyles: new Map() };
+  const layout: Sheet = {
+    ...parsed('layout', []),
+    parent: master,
+    theme: null,
+    tableStyles: new Map(),
+  };
+  return { ...parsed('slide', shapes), parent: layout, theme: null, tableStyles: new Map() };
 }
 
 function host(): HTMLElement {

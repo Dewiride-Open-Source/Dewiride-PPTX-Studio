@@ -1,0 +1,939 @@
+{
+  "$comment": "C12, \"corner\": tables with borders of two points, each as many EMU past a whole point as its name ends in, as written and as PowerPoint drew them at five export widths. \"scans\" has the greys across each edge of a table half way along a cell: where the edge lies, the first pixel read, then a grey for each pixel. \"tips\" has the pixels about six of its lines' ends, or about the start of its level line and the end of its upright one where those are all it has, \"ends\" those about each end of each diagonal, the falling one from its start and then the rising one, and \"patches\" the middle of everything with a pattern, 1280 pixels wide. A square of pixels is its left, its top and its side, then its greys row by row in hex, a run of one as the grey, a star and how many. A width is left out where a corner lies so near where its keeping turns that PowerPoint may keep it either way. tools/ground-truth/render/tables/pixels.",
+  "measuredOn": "PowerPoint 16.0 build 20625",
+  "slideWidth": 960,
+  "findings": [
+    {
+      "question": "corner",
+      "winner": "near256",
+      "fits": "52/52",
+      "rivals": { "up": "21/52", "near128": "20/52", "near512": "31/52", "fine": "14/52" }
+    }
+  ],
+  "probes": [
+    {
+      "id": "c-line-5",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"254005\" y=\"177805\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20, 18, 255, 0, 0, 255],
+            [80, 78, 255, 0, 0, 255],
+            [141, 139, 255, 0, 0, 255],
+            [201, 199, 255, 0, 0, 255]
+          ],
+          "down": [
+            [14, 12, 255, 0, 0, 255],
+            [52, 50, 255, 0, 0, 255],
+            [91, 89, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.667, 24, 255, 96, 0, 0, 255],
+            [106.667, 104, 255, 96, 0, 0, 255],
+            [188.001, 185, 255, 191, 0, 0, 159, 255],
+            [268.001, 265, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [18.667, 16, 255, 127, 0, 0, 255],
+            [69.334, 67, 255, 0, 0, 64, 255],
+            [121.334, 119, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.001, 37, 255, 0, 0, 0, 0, 255],
+            [160.001, 157, 255, 0, 0, 0, 0, 255],
+            [282.001, 279, 255, 0, 0, 0, 0, 255],
+            [402.001, 399, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [28.001, 25, 255, 0, 0, 0, 0, 255],
+            [104.001, 101, 255, 0, 0, 0, 0, 255],
+            [182.001, 179, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.334, 49, 255, 191, 0, 0, 0, 0, 0, 255],
+            [213.334, 209, 255, 191, 0, 0, 0, 0, 0, 255],
+            [376.001, 372, 255, 96, 0, 0, 0, 0, 64, 255],
+            [536.001, 532, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [37.334, 33, 255, 191, 0, 0, 0, 0, 0, 255],
+            [138.668, 135, 255, 0, 0, 0, 0, 0, 127, 255],
+            [242.668, 239, 255, 0, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.002, 75, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [320.002, 315, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [564.002, 559, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [804.002, 799, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [56.002, 51, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [208.002, 203, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [364.002, 359, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-14",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-14\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4178314\" y=\"177814\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.001, 327, 255, 0, 0, 255],
+            [389.001, 387, 255, 0, 0, 255],
+            [450.001, 448, 255, 0, 0, 255],
+            [510.001, 508, 255, 0, 0, 255]
+          ],
+          "down": [
+            [14.001, 12, 255, 0, 0, 255],
+            [52.001, 50, 255, 0, 0, 255],
+            [91.001, 89, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.668, 436, 255, 96, 0, 0, 255],
+            [518.668, 516, 255, 96, 0, 0, 255],
+            [600.001, 597, 255, 191, 0, 0, 159, 255],
+            [680.001, 677, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [18.668, 16, 255, 127, 0, 0, 255],
+            [69.335, 67, 255, 0, 0, 64, 255],
+            [121.335, 119, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.002, 655, 255, 32, 0, 0, 0, 223, 255],
+            [778.002, 775, 255, 32, 0, 0, 0, 223, 255],
+            [900.002, 897, 255, 32, 0, 0, 0, 223, 255],
+            [1020.002, 1017, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [28.002, 25, 255, 64, 0, 0, 0, 191, 255],
+            [104.002, 101, 255, 64, 0, 0, 0, 191, 255],
+            [182.002, 179, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.336, 873, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1037.336, 1033, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1200.003, 1196, 255, 96, 0, 0, 0, 0, 64, 255],
+            [1360.003, 1356, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [37.336, 33, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [138.67, 135, 255, 64, 0, 0, 0, 0, 127, 255],
+            [242.67, 239, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.004, 1311, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1556.004, 1551, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1800.004, 1795, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2040.004, 2035, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [56.004, 51, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [208.004, 203, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [364.004, 359, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-0",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-0\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8102600\" y=\"177800\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638, 636, 255, 0, 0, 255],
+            [698, 696, 255, 0, 0, 255],
+            [759, 757, 255, 0, 0, 255],
+            [819, 817, 255, 0, 0, 255]
+          ],
+          "down": [
+            [14, 12, 255, 0, 0, 255],
+            [52, 50, 255, 0, 0, 255],
+            [91, 89, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.667, 848, 255, 96, 0, 0, 255],
+            [930.667, 928, 255, 96, 0, 0, 255],
+            [1012, 1009, 255, 191, 0, 0, 159, 255],
+            [1092, 1089, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [18.667, 16, 255, 127, 0, 0, 255],
+            [69.333, 67, 255, 0, 0, 64, 255],
+            [121.333, 119, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276, 1273, 255, 0, 0, 0, 0, 255],
+            [1396, 1393, 255, 0, 0, 0, 0, 255],
+            [1518, 1515, 255, 0, 0, 0, 0, 255],
+            [1638, 1635, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [28, 25, 255, 0, 0, 0, 0, 255],
+            [104, 101, 255, 0, 0, 0, 0, 255],
+            [182, 179, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.333, 1697, 255, 191, 0, 0, 0, 0, 0, 255],
+            [1861.333, 1857, 255, 191, 0, 0, 0, 0, 0, 255],
+            [2024, 2020, 255, 96, 0, 0, 0, 0, 64, 255],
+            [2184, 2180, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [37.333, 33, 255, 191, 0, 0, 0, 0, 0, 255],
+            [138.667, 135, 255, 0, 0, 0, 0, 0, 127, 255],
+            [242.667, 239, 255, 0, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2552, 2547, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [2792, 2787, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [3036, 3031, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [3276, 3271, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [56, 51, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [208, 203, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [364, 359, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-7",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-7\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"254007\" y=\"1816107\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.001, 18, 255, 0, 0, 255],
+            [80.001, 78, 255, 0, 0, 255],
+            [141.001, 139, 255, 0, 0, 255],
+            [201.001, 199, 255, 0, 0, 255]
+          ],
+          "down": [
+            [143.001, 141, 255, 0, 0, 255],
+            [181.001, 179, 255, 0, 0, 255],
+            [220.001, 218, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.667, 24, 255, 96, 0, 0, 255],
+            [106.667, 104, 255, 96, 0, 0, 255],
+            [188.001, 185, 255, 191, 0, 0, 159, 255],
+            [268.001, 265, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [190.667, 188, 255, 127, 0, 0, 255],
+            [241.334, 239, 255, 0, 0, 64, 255],
+            [293.334, 291, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.001, 37, 255, 0, 0, 0, 0, 255],
+            [160.001, 157, 255, 0, 0, 0, 0, 255],
+            [282.001, 279, 255, 0, 0, 0, 0, 255],
+            [402.001, 399, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [286.001, 283, 255, 0, 0, 0, 0, 255],
+            [362.001, 359, 255, 0, 0, 0, 0, 255],
+            [440.001, 437, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.335, 49, 255, 191, 0, 0, 0, 0, 0, 255],
+            [213.335, 209, 255, 191, 0, 0, 0, 0, 0, 255],
+            [376.001, 372, 255, 96, 0, 0, 0, 0, 64, 255],
+            [536.001, 532, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [381.335, 377, 255, 191, 0, 0, 0, 0, 0, 255],
+            [482.668, 479, 255, 0, 0, 0, 0, 0, 127, 255],
+            [586.668, 583, 255, 0, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.002, 75, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [320.002, 315, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [564.002, 559, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [804.002, 799, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [572.002, 567, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [724.002, 719, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [880.002, 875, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-23",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-23\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4178323\" y=\"1816123\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.002, 327, 255, 0, 0, 255],
+            [389.002, 387, 255, 0, 0, 255],
+            [450.002, 448, 255, 0, 0, 255],
+            [510.002, 508, 255, 0, 0, 255]
+          ],
+          "down": [
+            [143.002, 141, 255, 0, 0, 255],
+            [181.002, 179, 255, 0, 0, 255],
+            [220.002, 218, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.669, 436, 255, 96, 0, 0, 223, 255],
+            [518.669, 516, 255, 96, 0, 0, 223, 255],
+            [600.002, 597, 255, 191, 0, 0, 159, 255],
+            [680.002, 677, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [190.669, 188, 255, 127, 0, 0, 191, 255],
+            [241.336, 239, 255, 64, 0, 64, 255],
+            [293.336, 291, 255, 64, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.004, 655, 255, 32, 0, 0, 0, 223, 255],
+            [778.004, 775, 255, 32, 0, 0, 0, 223, 255],
+            [900.004, 897, 255, 32, 0, 0, 0, 223, 255],
+            [1020.004, 1017, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [286.004, 283, 255, 64, 0, 0, 0, 191, 255],
+            [362.004, 359, 255, 64, 0, 0, 0, 191, 255],
+            [440.004, 437, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.338, 873, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1037.338, 1033, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1200.005, 1196, 255, 96, 0, 0, 0, 0, 64, 255],
+            [1360.005, 1356, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [381.338, 377, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [482.671, 479, 255, 64, 0, 0, 0, 0, 127, 255],
+            [586.671, 583, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.007, 1311, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1556.007, 1551, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1800.007, 1795, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2040.007, 2035, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [572.007, 567, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [724.007, 719, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [880.007, 875, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-16",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-16\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8102616\" y=\"1816116\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.001, 636, 255, 0, 0, 255],
+            [698.001, 696, 255, 0, 0, 255],
+            [759.001, 757, 255, 0, 0, 255],
+            [819.001, 817, 255, 0, 0, 255]
+          ],
+          "down": [
+            [143.001, 141, 255, 0, 0, 255],
+            [181.001, 179, 255, 0, 0, 255],
+            [220.001, 218, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.668, 848, 255, 96, 0, 0, 255],
+            [930.668, 928, 255, 96, 0, 0, 255],
+            [1012.002, 1009, 255, 191, 0, 0, 159, 255],
+            [1092.002, 1089, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [190.668, 188, 255, 127, 0, 0, 255],
+            [241.335, 239, 255, 0, 0, 64, 255],
+            [293.335, 291, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.003, 1273, 255, 32, 0, 0, 0, 223, 255],
+            [1396.003, 1393, 255, 32, 0, 0, 0, 223, 255],
+            [1518.003, 1515, 255, 32, 0, 0, 0, 223, 255],
+            [1638.003, 1635, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [286.003, 283, 255, 64, 0, 0, 0, 191, 255],
+            [362.003, 359, 255, 64, 0, 0, 0, 191, 255],
+            [440.003, 437, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.337, 1697, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1861.337, 1857, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [2024.003, 2020, 255, 96, 0, 0, 0, 0, 64, 255],
+            [2184.003, 2180, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [381.337, 377, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [482.67, 479, 255, 64, 0, 0, 0, 0, 127, 255],
+            [586.67, 583, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2552.005, 2547, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2792.005, 2787, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3036.005, 3031, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3276.005, 3271, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [572.005, 567, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [724.005, 719, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [880.005, 875, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-8",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-8\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"254008\" y=\"3454408\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.001, 18, 255, 0, 0, 255],
+            [80.001, 78, 255, 0, 0, 255],
+            [141.001, 139, 255, 0, 0, 255],
+            [201.001, 199, 255, 0, 0, 255]
+          ],
+          "down": [
+            [272.001, 270, 255, 0, 0, 255],
+            [310.001, 308, 255, 0, 0, 255],
+            [349.001, 347, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.668, 24, 255, 96, 0, 0, 255],
+            [106.668, 104, 255, 96, 0, 0, 255],
+            [188.001, 185, 255, 191, 0, 0, 159, 255],
+            [268.001, 265, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [362.668, 360, 255, 127, 0, 0, 255],
+            [413.334, 411, 255, 0, 0, 64, 255],
+            [465.334, 463, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.001, 37, 255, 0, 0, 0, 0, 255],
+            [160.001, 157, 255, 0, 0, 0, 0, 255],
+            [282.001, 279, 255, 0, 0, 0, 0, 255],
+            [402.001, 399, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [544.001, 541, 255, 0, 0, 0, 0, 255],
+            [620.001, 617, 255, 0, 0, 0, 0, 255],
+            [698.001, 695, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.335, 49, 255, 191, 0, 0, 0, 0, 0, 255],
+            [213.335, 209, 255, 191, 0, 0, 0, 0, 0, 255],
+            [376.002, 372, 255, 96, 0, 0, 0, 0, 64, 255],
+            [536.002, 532, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [725.335, 721, 255, 191, 0, 0, 0, 0, 0, 255],
+            [826.668, 823, 255, 0, 0, 0, 0, 0, 127, 255],
+            [930.668, 927, 255, 0, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.003, 75, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [320.003, 315, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [564.003, 559, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [804.003, 799, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [1088.003, 1083, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1240.003, 1235, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1396.003, 1391, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-27",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-27\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4178327\" y=\"3454427\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.002, 327, 255, 32, 0, 223, 255],
+            [389.002, 387, 255, 32, 0, 223, 255],
+            [450.002, 448, 255, 32, 0, 223, 255],
+            [510.002, 508, 255, 32, 0, 223, 255]
+          ],
+          "down": [
+            [272.002, 270, 255, 64, 0, 191, 255],
+            [310.002, 308, 255, 64, 0, 191, 255],
+            [349.002, 347, 255, 64, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.67, 436, 255, 96, 0, 0, 223, 255],
+            [518.67, 516, 255, 96, 0, 0, 223, 255],
+            [600.003, 597, 255, 191, 0, 0, 159, 255],
+            [680.003, 677, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [362.67, 360, 255, 127, 0, 0, 191, 255],
+            [413.336, 411, 255, 64, 0, 64, 255],
+            [465.336, 463, 255, 64, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.004, 655, 255, 32, 0, 0, 0, 223, 255],
+            [778.004, 775, 255, 32, 0, 0, 0, 223, 255],
+            [900.004, 897, 255, 32, 0, 0, 0, 223, 255],
+            [1020.004, 1017, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [544.004, 541, 255, 64, 0, 0, 0, 191, 255],
+            [620.004, 617, 255, 64, 0, 0, 0, 191, 255],
+            [698.004, 695, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.339, 873, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1037.339, 1033, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1200.006, 1196, 255, 96, 0, 0, 0, 0, 64, 255],
+            [1360.006, 1356, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [725.339, 721, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [826.672, 823, 255, 64, 0, 0, 0, 0, 127, 255],
+            [930.672, 927, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.009, 1311, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1556.009, 1551, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1800.009, 1795, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2040.009, 2035, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [1088.009, 1083, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1240.009, 1235, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1396.009, 1391, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-28",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-28\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8102628\" y=\"3454428\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.002, 636, 255, 32, 0, 223, 255],
+            [698.002, 696, 255, 32, 0, 223, 255],
+            [759.002, 757, 255, 32, 0, 223, 255],
+            [819.002, 817, 255, 32, 0, 223, 255]
+          ],
+          "down": [
+            [272.002, 270, 255, 64, 0, 191, 255],
+            [310.002, 308, 255, 64, 0, 191, 255],
+            [349.002, 347, 255, 64, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.67, 848, 255, 96, 0, 0, 223, 255],
+            [930.67, 928, 255, 96, 0, 0, 223, 255],
+            [1012.003, 1009, 255, 191, 0, 0, 159, 255],
+            [1092.003, 1089, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [362.67, 360, 255, 127, 0, 0, 191, 255],
+            [413.336, 411, 255, 64, 0, 64, 255],
+            [465.336, 463, 255, 64, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.004, 1273, 255, 32, 0, 0, 0, 223, 255],
+            [1396.004, 1393, 255, 32, 0, 0, 0, 223, 255],
+            [1518.004, 1515, 255, 32, 0, 0, 0, 223, 255],
+            [1638.004, 1635, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [544.004, 541, 255, 64, 0, 0, 0, 191, 255],
+            [620.004, 617, 255, 64, 0, 0, 0, 191, 255],
+            [698.004, 695, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.339, 1697, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1861.339, 1857, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [2024.006, 2020, 255, 96, 0, 0, 0, 0, 64, 255],
+            [2184.006, 2180, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [725.339, 721, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [826.673, 823, 255, 64, 0, 0, 0, 0, 127, 255],
+            [930.673, 927, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2552.009, 2547, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2792.009, 2787, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3036.009, 3031, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3276.009, 3271, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [1088.009, 1083, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1240.009, 1235, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1396.009, 1391, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-4",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-4\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"254004\" y=\"5092704\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20, 18, 255, 0, 0, 255],
+            [80, 78, 255, 0, 0, 255],
+            [141, 139, 255, 0, 0, 255],
+            [201, 199, 255, 0, 0, 255]
+          ],
+          "down": [
+            [401, 399, 255, 0, 0, 255],
+            [439, 437, 255, 0, 0, 255],
+            [478, 476, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.667, 24, 255, 96, 0, 0, 255],
+            [106.667, 104, 255, 96, 0, 0, 255],
+            [188, 185, 255, 191, 0, 0, 159, 255],
+            [268, 265, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [534.667, 532, 255, 127, 0, 0, 255],
+            [585.334, 583, 255, 0, 0, 64, 255],
+            [637.334, 635, 255, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.001, 37, 255, 0, 0, 0, 0, 255],
+            [160.001, 157, 255, 0, 0, 0, 0, 255],
+            [282.001, 279, 255, 0, 0, 0, 0, 255],
+            [402.001, 399, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [802.001, 799, 255, 0, 0, 0, 0, 255],
+            [878.001, 875, 255, 0, 0, 0, 0, 255],
+            [956.001, 953, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.334, 49, 255, 191, 0, 0, 0, 0, 0, 255],
+            [213.334, 209, 255, 191, 0, 0, 0, 0, 0, 255],
+            [376.001, 372, 255, 96, 0, 0, 0, 0, 64, 255],
+            [536.001, 532, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [1069.334, 1065, 255, 191, 0, 0, 0, 0, 0, 255],
+            [1170.668, 1167, 255, 0, 0, 0, 0, 0, 127, 255],
+            [1274.668, 1271, 255, 0, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.001, 75, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [320.001, 315, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [564.001, 559, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [804.001, 799, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [1604.001, 1599, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [1756.001, 1751, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255],
+            [1912.001, 1907, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-21",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-21\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4178321\" y=\"5092721\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.002, 327, 255, 0, 0, 255],
+            [389.002, 387, 255, 0, 0, 255],
+            [450.002, 448, 255, 0, 0, 255],
+            [510.002, 508, 255, 0, 0, 255]
+          ],
+          "down": [
+            [401.002, 399, 255, 0, 0, 255],
+            [439.002, 437, 255, 0, 0, 255],
+            [478.002, 476, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.669, 436, 255, 96, 0, 0, 223, 255],
+            [518.669, 516, 255, 96, 0, 0, 223, 255],
+            [600.002, 597, 255, 191, 0, 0, 159, 255],
+            [680.002, 677, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [534.669, 532, 255, 127, 0, 0, 191, 255],
+            [585.336, 583, 255, 64, 0, 64, 255],
+            [637.336, 635, 255, 64, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.003, 655, 255, 32, 0, 0, 0, 223, 255],
+            [778.003, 775, 255, 32, 0, 0, 0, 223, 255],
+            [900.003, 897, 255, 32, 0, 0, 0, 223, 255],
+            [1020.003, 1017, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [802.003, 799, 255, 64, 0, 0, 0, 191, 255],
+            [878.003, 875, 255, 64, 0, 0, 0, 191, 255],
+            [956.003, 953, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.338, 873, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1037.338, 1033, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1200.004, 1196, 255, 96, 0, 0, 0, 0, 64, 255],
+            [1360.004, 1356, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [1069.338, 1065, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [1170.671, 1167, 255, 64, 0, 0, 0, 0, 127, 255],
+            [1274.671, 1271, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.007, 1311, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1556.007, 1551, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [1800.007, 1795, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2040.007, 2035, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [1604.007, 1599, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1756.007, 1751, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1912.007, 1907, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-line-60",
+      "asks": "corner",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"c-line-60\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8102660\" y=\"5092760\"/><a:ext cx=\"2298700\" cy=\"977900\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"762000\"/><a:gridCol w=\"774700\"/><a:gridCol w=\"762000\"/></a:tblGrid><a:tr h=\"482600\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"495300\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"25400\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.005, 636, 255, 32, 0, 223, 255],
+            [698.005, 696, 255, 32, 0, 223, 255],
+            [759.005, 757, 255, 32, 0, 223, 255],
+            [819.005, 817, 255, 32, 0, 223, 255]
+          ],
+          "down": [
+            [401.005, 399, 255, 64, 0, 191, 255],
+            [439.005, 437, 255, 64, 0, 191, 255],
+            [478.005, 476, 255, 64, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.673, 848, 255, 96, 0, 0, 223, 255],
+            [930.673, 928, 255, 96, 0, 0, 223, 255],
+            [1012.006, 1009, 255, 191, 0, 0, 159, 255],
+            [1092.006, 1089, 255, 191, 0, 0, 159, 255]
+          ],
+          "down": [
+            [534.673, 532, 255, 127, 0, 0, 191, 255],
+            [585.34, 583, 255, 64, 0, 64, 255],
+            [637.34, 635, 255, 64, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.009, 1273, 255, 32, 0, 0, 0, 223, 255],
+            [1396.009, 1393, 255, 32, 0, 0, 0, 223, 255],
+            [1518.009, 1515, 255, 32, 0, 0, 0, 223, 255],
+            [1638.009, 1635, 255, 32, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [802.009, 799, 255, 64, 0, 0, 0, 191, 255],
+            [878.009, 875, 255, 64, 0, 0, 0, 191, 255],
+            [956.009, 953, 255, 64, 0, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.346, 1697, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [1861.346, 1857, 255, 191, 0, 0, 0, 0, 0, 223, 255],
+            [2024.013, 2020, 255, 96, 0, 0, 0, 0, 64, 255],
+            [2184.013, 2180, 255, 96, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [1069.346, 1065, 255, 191, 0, 0, 0, 0, 0, 191, 255],
+            [1170.679, 1167, 255, 64, 0, 0, 0, 0, 127, 255],
+            [1274.679, 1271, 255, 64, 0, 0, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2552.019, 2547, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [2792.019, 2787, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3036.019, 3031, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255],
+            [3276.019, 3271, 255, 32, 0, 0, 0, 0, 0, 0, 0, 223, 255]
+          ],
+          "down": [
+            [1604.019, 1599, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1756.019, 1751, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255],
+            [1912.019, 1907, 255, 64, 0, 0, 0, 0, 0, 0, 0, 191, 255]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,7 @@
 /**
- * The one entry point a renderer calls: a placed shape's text, as nodes.
+ * The one entry point a renderer calls: a placed shape's text, as blocks or as nodes.
  *
- * Resolving, laying out and emitting are three files because each is testable
- * on its own; this is the seam that joins them, and it is the only thing
- * `shape.ts` knows about text.
+ * Resolving, laying out and emitting are three files, each testable on its own; this joins them.
  */
 
 import {
@@ -19,8 +17,10 @@ import {
 } from '@pptx-studio/text';
 import type { ListStyle } from '@pptx-studio/model';
 
+import { RenderError } from '../errors.js';
 import type { SvgNode } from '../node.js';
-import { EMU_PER_POINT } from '../transform.js';
+import type { PlacedCell, PlacedTable } from '../table/layout.js';
+import { EMU_PER_POINT, type Box } from '../transform.js';
 import type { Placed } from '../layout.js';
 
 import { textNodes } from './emit.js';
@@ -93,33 +93,67 @@ export function createTextEngine(options: TextOptions = {}): TextEngine {
   };
 }
 
-/** The laid-out block of a placed shape, or `null` where it has no text. */
-export function textBlockOf(placed: Placed, engine: TextEngine): TextBlock | null {
+/** One block of a placed shape's text: its only one, or a table cell's. */
+export interface PlacedText {
+  readonly block: TextBlock;
+  /** What it is laid out in, on the slide in EMU: the shape's own box, or the cell's. */
+  readonly box: Box;
+  /** The table cell it is the text of. */
+  readonly cell: PlacedCell | null;
+}
+
+/**
+ * A table's blocks in the order PowerPoint paints them: row by row, the right one first (C11,
+ * `texts`).
+ */
+function cellBlocks(
+  { cells, table }: PlacedTable,
+  { shape, frame }: Placed,
+): readonly PlacedText[] {
+  const along = table.props?.rtl === true ? 1 : -1;
+  return cells
+    .toSorted((a, b) => a.row - b.row || (a.col - b.col) * along)
+    .map((cell) => {
+      if (cell.text === null) {
+        throw new RenderError(
+          'RENDER_TABLE_TEXT',
+          'a table laid out without a text engine has no text to give',
+          shape.name,
+        );
+      }
+      const box = { ...cell.box, x: frame.x + cell.box.x, y: frame.y + cell.box.y };
+      return { block: cell.text, box, cell };
+    });
+}
+
+/** Every block of a placed shape's text, in the order they are painted. */
+export function textBlocksOf(placed: Placed, engine: TextEngine): readonly PlacedText[] {
+  const { table, frame } = placed;
+  if (table !== null) return cellBlocks(table, placed);
   const resolved = resolveText(placed, engine.defaultTextStyle);
-  if (resolved === null) return null;
-  return layoutText(resolved, {
-    widthPt: placed.frame.cx / EMU_PER_POINT,
-    heightPt: placed.frame.cy / EMU_PER_POINT,
-    rot: placed.frame.rot,
-    flipH: placed.frame.flipH,
-    flipV: placed.frame.flipV,
+  if (resolved === null) return [];
+  const block = layoutText(resolved, {
+    widthPt: frame.cx / EMU_PER_POINT,
+    heightPt: frame.cy / EMU_PER_POINT,
+    rot: frame.rot,
+    flipH: frame.flipH,
+    flipV: frame.flipV,
     measurer: engine.measurer,
     faceBox: engine.faceBox,
     rulesFor: engine.rulesFor,
     cssFamilyFor: engine.cssFamilyFor,
   });
+  return [{ block, box: { x: frame.x, y: frame.y, cx: frame.cx, cy: frame.cy }, cell: null }];
 }
 
-/** The text of a placed shape, as a sibling group of its geometry. */
+/** The text of a placed shape, as sibling groups of its geometry: one, or one to a table's cell. */
 export function shapeTextNodes(placed: Placed, engine: TextEngine): readonly SvgNode[] {
-  const block = textBlockOf(placed, engine);
-  if (block === null) return [];
-  return textNodes(
-    block,
-    { x: placed.frame.x, y: placed.frame.y, cx: placed.frame.cx, cy: placed.frame.cy },
-    {
-      'data-text': String(placed.shape.cNvPrId),
-      ...(placed.shape.name === '' ? {} : { 'data-name': placed.shape.name }),
-    },
+  const { cNvPrId, name } = placed.shape;
+  return textBlocksOf(placed, engine).flatMap(({ block, box, cell }) =>
+    textNodes(block, box, {
+      'data-text': String(cNvPrId),
+      ...(cell === null ? {} : { 'data-cell': `${String(cell.row)},${String(cell.col)}` }),
+      ...(name === '' ? {} : { 'data-name': name }),
+    }),
   );
 }

@@ -780,12 +780,20 @@ describe('the 54 pattern tiles', () => {
   });
 
   it('re-derive from the fixture, so the table cannot drift from the measurement', () => {
+    // Read at 1280 pixels from the one inside each shape's corner; tiled from the slide's (C12).
+    const firstRead = (emu: number): number => Math.round((emu * 1280) / fills.slideSize.cx) + 1;
     for (const p of PROBES.filter((q) => q.group === 'pattern')) {
       const name = p.id.slice('pat-'.length);
-      const tile = PATTERN_TILES[name];
-      expect(tile, name).toBeDefined();
-      expect([tile!.w, tile!.h], name).toEqual(p.tile!.period);
-      expect(tile!.cover, name).toBe(p.tile!.rows.join(''));
+      const tile = PATTERN_TILES[name]!;
+      expect([tile.w, tile.h], name).toEqual(p.tile!.period);
+      const read = p.tile!.rows.join('');
+      const tiled = Array.from({ length: tile.w * tile.h }, (_, i) => {
+        const col = (firstRead(p.x) + (i % tile.w)) % tile.w;
+        const row = (firstRead(p.y) + Math.floor(i / tile.w)) % tile.h;
+        const at = (row * tile.w + col) * 2;
+        return tile.cover.slice(at, at + 2);
+      }).join('');
+      expect(tiled, name).toBe(read);
     }
   });
 

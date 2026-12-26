@@ -4,7 +4,8 @@ Date: 2026-08-27
 Sub-phase: 0.7
 Status: accepted, and it changes the plan
 Amended by: [0021](../phase-2-geometry-and-paint/0021-colour.md), which measured the questions experiment C did not ask and
-overturned two things recorded here — see "Also confirmed" and "Rounding" below
+overturned two things recorded here — see "Also confirmed" and "Rounding" below, and
+[0073](../phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md), which puts experiment B in question
 
 ---
 
@@ -104,6 +105,11 @@ distributable alongside Apache-2.0 code as a separate module — the same bounda
 ---
 
 ## B — PowerPoint will not render an uncompressed EOT
+
+> **Amended by [0073](../phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md): this is open again.**
+> `Slide.Export` draws a slide without its file's embedded fonts, and `Presentation.Export` draws an
+> uncompressed one. Which command took the pictures below is not on record. Sub-phases 8.2 and 8.7
+> measure it anew.
 
 The plan budgeted an hour to confirm the export half of the custom-font
 requirement. It refuted it instead.

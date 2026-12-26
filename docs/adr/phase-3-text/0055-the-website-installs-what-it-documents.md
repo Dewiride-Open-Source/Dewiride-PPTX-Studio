@@ -410,6 +410,10 @@ it"; a frame's with "preserved as it is". The toolbar has four controls: Fill, T
 Delete. The status line names the shape in every step: "Filled Deck title #E8453C", "Coloured
 the text of Deck title #2FA869", "Undid: Deleted Accent panel".
 
+**Since [0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md) a
+table is drawn, and a click on one picks a cell of it.** The labelled boxes are for the frames that
+are left.
+
 The FAQ's "Why is move refused on some shapes?" and the guide's "two refusals worth keeping" taught
 the same refusal and are rewritten to say what a gesture writes; the demo's name is "Editor";
 the export walk now selects the title shape and colours it from the toolbar on every deploy.

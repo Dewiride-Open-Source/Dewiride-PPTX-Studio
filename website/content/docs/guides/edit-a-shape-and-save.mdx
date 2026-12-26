@@ -77,6 +77,8 @@ const undoFill = applyEdits([insertInOrder(spPr, fill)]);
 
 A text colour is the same edit one level down: an `a:solidFill` in each run's `a:rPr`, and in the paragraph's `a:endParaRPr` when it has one, which is what PowerPoint writes for a font colour over the whole text. A run without an `a:rPr` is given one first, and `insertInOrder` puts it before the `a:t`.
 
+A table's cell takes the same edits. Its fill is a child of its `a:tcPr`, and its text is in its `a:txBody`. Leave the cells a merge covers alone: PowerPoint draws only the one the merge starts at.
+
 ### 5. Serialise the part and export
 
 Only the touched part is rewritten. `exportPackage` runs the preservation check and the 34 rules and throws rather than return bytes it just broke.

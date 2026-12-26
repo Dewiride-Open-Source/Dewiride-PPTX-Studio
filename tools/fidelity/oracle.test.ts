@@ -44,7 +44,7 @@ function oracleDir(): string {
   writeFileSync(
     join(dir, 'oracle.json'),
     JSON.stringify({
-      powerpoint: 'test',
+      powerpoint: { d: 'test' },
       rasterWidth: 960,
       slides: 2,
       noiseFloor: { slidesAffected: 0, worstMeanBpDrop: 0, worstMaxD: 0, worstCells: 0 },
@@ -100,7 +100,7 @@ describe('mergeOracle', () => {
     file,
   });
   const existing: Oracle = {
-    powerpoint: '16.0.1',
+    powerpoint: { 'a01-x': '16.0.1', 'a02-y': '16.0.1' },
     rasterWidth: 960,
     slides: 3,
     noiseFloor: { slidesAffected: 2, worstMeanBpDrop: 9, worstMaxD: 40, worstCells: 12 },
@@ -148,21 +148,20 @@ describe('mergeOracle', () => {
       zoom: [],
       jitter: [],
     });
-    expect(merged.powerpoint).toBe('16.0.2');
+    expect(merged.powerpoint).toEqual({ 'a01-x': '16.0.2' });
     expect(merged.records).toHaveLength(1);
     expect(merged.noiseFloor.slidesAffected).toBe(0);
   });
 
-  it('refuses to put two PowerPoint builds in one oracle', () => {
-    expect(() =>
-      mergeOracle(existing, {
-        powerpoint: '16.0.2',
-        rasterWidth: 960,
-        captured: new Set(['a01-x']),
-        records: [],
-        zoom: [],
-        jitter: [],
-      }),
-    ).toThrow(FidelityError);
+  it('says of every deck which PowerPoint build drew it', () => {
+    const { powerpoint } = mergeOracle(existing, {
+      powerpoint: '16.0.2',
+      rasterWidth: 960,
+      captured: new Set(['a01-x']),
+      records: [row('a01-x', 1)],
+      zoom: [],
+      jitter: [],
+    });
+    expect(powerpoint).toEqual({ 'a01-x': '16.0.2', 'a02-y': '16.0.1' });
   });
 });

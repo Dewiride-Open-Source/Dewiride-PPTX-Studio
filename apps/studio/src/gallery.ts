@@ -82,6 +82,7 @@ function sheetFor(prst: string, adjust: readonly PresetGuide[], size: number): S
     ...parseSheet(parseXmlString(xml).root, '/ppt/slideMasters/slideMaster1.xml'),
     parent: null,
     theme: THEME,
+    tableStyles: new Map(),
   };
 }
 

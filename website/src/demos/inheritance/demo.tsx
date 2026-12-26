@@ -106,10 +106,12 @@ export default function InheritanceDemo({ full }: DemoProps) {
   const shapes = useMemo(() => {
     if (slide === undefined) return [];
     // The sheet's own shapes by default: inheritance is a question about what this slide declares.
-    return flatten(inherited ? layoutSlide(slide) : layoutSheet(slide)).map((placed) => ({
-      shape: placed.shape,
-      sheet: placed.sheet,
-    }));
+    return flatten(inherited ? layoutSlide(slide, null) : layoutSheet(slide, null)).map(
+      (placed) => ({
+        shape: placed.shape,
+        sheet: placed.sheet,
+      }),
+    );
   }, [slide, inherited]);
 
   if (loading) return <Status busy>Reading the deck…</Status>;

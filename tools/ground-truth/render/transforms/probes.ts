@@ -234,6 +234,8 @@ export interface SiblingSpec {
   readonly name: string;
   readonly rect: Rect;
   readonly fill: string;
+  /** Hidden by its own `p:cNvPr/@hidden`, or by that of a group it is alone in. */
+  readonly hidden?: 'itself' | 'its group' | undefined;
 }
 
 let nextId = 100;
@@ -256,15 +258,34 @@ function nest(probe: TransformProbe, options: LeafOptions = {}): string {
   });
 
   for (const sibling of options.siblings ?? []) {
-    markup += shapeXml({
-      id: nextId++,
-      name: sibling.name,
+    const place = {
       x: emu(sibling.rect.x, sibling.name),
       y: emu(sibling.rect.y, sibling.name),
       cx: emu(sibling.rect.w, sibling.name),
       cy: emu(sibling.rect.h, sibling.name),
+    };
+    const shape = shapeXml({
+      id: nextId++,
+      name: sibling.name,
+      ...place,
       fill: sibling.fill,
       line: NO_LINE,
+      hidden: sibling.hidden === 'itself',
+    });
+    if (sibling.hidden !== 'its group') {
+      markup += shape;
+      continue;
+    }
+    markup += groupXml({
+      id: nextId++,
+      name: `${sibling.name}-g`,
+      ...place,
+      chX: place.x,
+      chY: place.y,
+      chCx: place.cx,
+      chCy: place.cy,
+      hidden: true,
+      children: shape,
     });
   }
 
@@ -829,6 +850,29 @@ const EXTENT: Draft[] = [
     reference: REF_ROW,
     samples: [{ id: 'g-out-a', x: 350, y: 250, asks: 'the middle of the grpFill child' }],
   },
+  ...(['itself', 'its group'] as const).map((hidden, at): Draft => ({
+    id: `g-hidden-${String(at + 1)}`,
+    kind: 'fill',
+    question: `does a sibling hidden by ${hidden} still set the extent, and is it drawn?`,
+    leaf: { x: 300, y: 180, w: 100, h: 140 },
+    chain: [identity(FILL_FRAME, { fill: GRADIENT_FILL })],
+    leafFill: GRP_FILL,
+    siblings: [
+      {
+        name: `g-hidden-${String(at + 1)}-b`,
+        rect: { x: 600, y: 180, w: 100, h: 140 },
+        fill: solid(CONTROL_COLOR),
+        hidden,
+      },
+    ],
+    before: reference(FILL_FRAME, GRADIENT_FILL),
+    reference: REF_ROW,
+    samples: [
+      { id: `g-hid-${String(at + 1)}-a`, x: 310, y: 250, asks: 'near the child’s left edge' },
+      { id: `g-hid-${String(at + 1)}-c`, x: 390, y: 250, asks: 'near the child’s right edge' },
+      { id: `g-hid-${String(at + 1)}-b`, x: 650, y: 250, asks: 'where the hidden sibling is' },
+    ],
+  })),
   {
     id: 'g-deep',
     kind: 'fill',

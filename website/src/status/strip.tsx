@@ -13,15 +13,15 @@ const COLUMNS: readonly { title: string; tone: string; items: readonly string[];
         'Strokes, arrowheads, effects',
         'Text with bullets, fields and autofit',
         'Vertical and rotated text',
+        'Tables, with their styles and merged cells',
         'A hundred slides at any zoom',
       ],
-      note: 'Phases 0 to 3, gates 0 to 3 closed.',
+      note: 'Phases 0 to 3, gates 0 to 3 closed, and the tables of phase 4.',
     },
     {
       title: 'Preserved, not drawn',
       tone: 'text-warn',
       items: [
-        'Tables',
         'Charts',
         'SmartArt',
         'OLE objects',

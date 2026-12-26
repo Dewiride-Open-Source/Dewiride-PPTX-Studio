@@ -182,20 +182,23 @@ try {
       const render = (await load('render-svg')) as {
         layoutSlide: (
           sheet: unknown,
+          engine: unknown,
         ) => readonly { shape: { name: string }; frame: { x: number; y: number } }[];
         createTextEngine: (options?: unknown) => unknown;
-        textBlockOf: (
+        textBlocksOf: (
           placed: unknown,
           engine: unknown,
-        ) => {
-          turnDeg: number;
-          lines: readonly {
-            topPt: number;
-            leftPt: number;
-            heightPt: number;
-            pieces: readonly { color: { r: number; g: number; b: number } | null }[];
-          }[];
-        } | null;
+        ) => readonly {
+          block: {
+            turnDeg: number;
+            lines: readonly {
+              topPt: number;
+              leftPt: number;
+              heightPt: number;
+              pieces: readonly { color: { r: number; g: number; b: number } | null }[];
+            }[];
+          };
+        }[];
       };
 
       const EMU_PER_POINT = 12700;
@@ -220,10 +223,10 @@ try {
         const sheet = document.slides[entry.slide - 1];
         if (sheet === undefined) continue;
         const engine = render.createTextEngine();
-        for (const placed of render.layoutSlide(sheet)) {
+        for (const placed of render.layoutSlide(sheet, engine)) {
           if (placed.shape.name !== entry.probe) continue;
-          const block = render.textBlockOf(placed, engine);
-          if (block === null) continue;
+          const block = render.textBlocksOf(placed, engine)[0]?.block;
+          if (block === undefined) continue;
           // Slide points, which is what PowerPoint's own line boxes are in.
           out[entry.probe] = {
             turnDeg: block.turnDeg,

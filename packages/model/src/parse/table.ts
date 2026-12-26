@@ -30,6 +30,7 @@ import type {
 } from '../table.js';
 import type { HorzOverflow, TextAnchor, VerticalText } from '../text.js';
 import type { FontCollection, FontRef, StyleRef } from '../types.js';
+import { flagOf } from './flag.js';
 import { parseColorChild, parseEffects, parseFill, parseLineElement } from './paint.js';
 import { parseTextBodyChild } from './text.js';
 
@@ -62,14 +63,6 @@ function attrError(element: XElement, name: string, raw: string, why: string, pa
     part,
     name,
   );
-}
-
-function boolOf(element: XElement, name: string, part: string): boolean | undefined {
-  const raw = attributeValue(element, name);
-  if (raw === undefined) return undefined;
-  if (raw === '1' || raw === 'true') return true;
-  if (raw === '0' || raw === 'false') return false;
-  return attrError(element, name, raw, 'an xsd:boolean', part);
 }
 
 function intOf(element: XElement, name: string, part: string): number | undefined {
@@ -142,7 +135,7 @@ function parseCellProps(element: XElement, part: string): TableCellProps {
     marB: coordinateOf(element, 'marB', part),
     vert: enumOf(element, 'vert', VERTICALS, part),
     anchor: enumOf(element, 'anchor', ANCHORS, part),
-    anchorCtr: boolOf(element, 'anchorCtr', part),
+    anchorCtr: flagOf(element, 'anchorCtr', part),
     horzOverflow: enumOf(element, 'horzOverflow', HORZ_OVERFLOWS, part),
     borders,
     fill: parseFill(element, part),
@@ -161,8 +154,8 @@ function parseCell(element: XElement, part: string): TableCell {
   return {
     gridSpan: intOf(element, 'gridSpan', part) ?? 1,
     rowSpan: intOf(element, 'rowSpan', part) ?? 1,
-    hMerge: boolOf(element, 'hMerge', part) ?? false,
-    vMerge: boolOf(element, 'vMerge', part) ?? false,
+    hMerge: flagOf(element, 'hMerge', part) ?? false,
+    vMerge: flagOf(element, 'vMerge', part) ?? false,
     id: attributeValue(element, 'id') ?? null,
     text: parseTextBodyChild(element, part),
     props: props === undefined ? undefined : parseCellProps(props, part),
@@ -218,16 +211,12 @@ function parseStyleRef(element: XElement, part: string): TableStyleRef | undefin
     return { kind: 'id', id: guidOf(id, textContent(id), 'a:tableStyleId', part) };
   const inline = firstChild(element, 'a:tableStyle');
   if (inline === undefined) return undefined;
-  const styleId = requiredText(inline, 'styleId', part);
-  return {
-    kind: 'inline',
-    id: guidOf(inline, styleId, 'a:tableStyle/@styleId', part),
-    node: inline,
-  };
+  const style = parseTableStyle(inline, part);
+  return { kind: 'inline', id: style.id, style };
 }
 
 function parseTableProps(element: XElement, part: string): TableProps {
-  const flag = (name: string): boolean => boolOf(element, name, part) ?? false;
+  const flag = (name: string): boolean => flagOf(element, name, part) ?? false;
   return {
     rtl: flag('rtl'),
     firstRow: flag('firstRow'),
@@ -237,7 +226,7 @@ function parseTableProps(element: XElement, part: string): TableProps {
     bandRow: flag('bandRow'),
     bandCol: flag('bandCol'),
     fill: parseFill(element, part),
-    effects: parseEffects(element),
+    effects: parseEffects(element, part),
     style: parseStyleRef(element, part),
     node: element,
   };
@@ -394,7 +383,7 @@ function parseBackground(element: XElement, part: string): TableBackground {
     fill: themeableFill(element, part),
     effect:
       effect !== undefined
-        ? { kind: 'value', value: parseEffects(effect) }
+        ? { kind: 'value', value: parseEffects(effect, part) }
         : effectRef === undefined
           ? undefined
           : { kind: 'ref', ref: matrixRefOf(effectRef, part) },
@@ -428,4 +417,15 @@ export function parseTableStyle(element: XElement, part: string): TableStyle {
     parts,
     node: element,
   };
+}
+
+/** The styles of an `a:tblStyleLst`, in its order. PowerPoint wants its `@def` and never uses it (C8). */
+export function parseTableStyleList(root: XElement, part: string): readonly TableStyle[] {
+  if (root.qname !== 'a:tblStyleLst') {
+    throw new ModelError('MODEL_PART_KIND', `${root.qname} is no list of table styles`, part);
+  }
+  requiredText(root, 'def', part);
+  return childElements(root)
+    .filter((child) => child.qname === 'a:tblStyle')
+    .map((child) => parseTableStyle(child, part));
 }

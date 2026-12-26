@@ -149,6 +149,11 @@ wherever the two constructions land the same, the 1-pt pen at 480 and 1920 and t
 writes first, the true width inside the frame, 1 of 48; the border family's readings mirrored
 inward, 0 to 10.
 
+> **Amended by [0071](../phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md).** The pixel
+> outside the frame is an outline drawn larger, by a pixel or by its pen where that is less, and the
+> band is the right half of a pen twice as wide: inside a rectangle, which goes round to the right, and
+> outside an outline that goes round to the left.
+
 **The exact half pixel, settled where the page draws.** A pen of exactly _k_ + ½ pixels — 6, 10
 and 14 points at 240, 1.5 to 6.5 at 960, 0.75 to 2.75 at 1920 — rounds _up_ and draws crisp, 28
 of 28; at 1200 the same half rounds _down_ and draws astride the pixel centre, 16 of 16; and no
@@ -199,6 +204,14 @@ and 288 dots per inch; the 120-px strip is the one with a fractional height, and
 quarter-step rows above.
 
 ## The rules in the renderer
+
+> **Since [0071](../phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md)** an open line, and
+> an outline with an inset pen or round-capped dashes, is worked out in its shape's box on whole pixels
+> and antialiased: it has neither `crispEdges` nor a translate. One a pixel wide is what a square on
+> its corner sweeps. An `algn="in"` pen is a filled band, a pixel outside its frame as measured. The
+> border of a picture that is not a rectangle is a stroke along its rings. Closed outlines, fills and
+> rectangular pictures are as they are here. `deviceStrokeWidth` is gone; `devicePen` gives the same
+> width.
 
 `deviceStrokeWidth(widthEmu, pxPerPt)` in `packages/paint`: `max(1, round(w · s))` device pixels, a
 zero width one pixel. `render-svg` applies it when `RenderOptions.width` names a device — the page
@@ -272,6 +285,9 @@ appear, disappear and change between zooms; whether a path is crisp may not, and
 anything else is a shape moving.
 
 ### Line ends
+
+> **Superseded by [0071](../phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md).** What
+> follows is how a head was first drawn, as an SVG marker over a line that ran to its end.
 
 Finishing M8 found that no renderer had ever drawn a line end. ADR 0023 measured the six heads —
 sizes, anchors, the stealth's notch, the open arrow's stroked V — into `marker-table.ts` and
@@ -632,6 +648,10 @@ new versions and dispatched, and run 34763792565 was green with no issue opened.
 - **The by-deck table** in the fidelity report and **`mergeOracle` as a pure, tested function**
   were planned and arrived with the second pass; the per-deck means the first version quoted were
   computed outside the harness.
+
+  > **Amended by [0073](../phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md).**
+  > `mergeOracle` takes a capture on another PowerPoint build, and records which build drew each deck.
+
 - **The strip's first chunk** ran before the stage, above; it now waits two frames, since one
   frame's callback runs before that frame paints.
 - **A display ratio under the floor.** A thumbnail on a display at a third of a pixel per CSS
@@ -653,6 +673,18 @@ new versions and dispatched, and run 34763792565 was green with no issue opened.
   widths of profiles would not otherwise fit the corpus cap.
 
 ## Open questions
+
+> Questions 5, 6 and 10 are answered in
+> [0071](../phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md).
+>
+> - **5.** The export weighs a pixel by samples counted from its corner
+>   ([0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md)). An
+>   ellipse's quarter pixel is that and nothing else; a rounded rectangle's is still unexplained. A
+>   flat end's half column is an odd pen's half pixel, and the quarter more of a one-pixel pen is the
+>   point of what it sweeps. Both are drawn.
+> - **6.** An inset pen is drawn where it is measured, at every zoom.
+> - **10.** All of it is measured but one thing: which box a gradient is laid over along a line and its
+>   head.
 
 1. **The strip's 2x raster.** The strip now stretches into its 120 × 68 box as the export does, so
    the quarter-pixel letterbox is gone; what remains is that a 68-px thumbnail is 136 device pixels

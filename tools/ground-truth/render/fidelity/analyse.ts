@@ -74,8 +74,6 @@ interface ExportedSlide {
   readonly file: string;
   /** The second export of the same slide, kept so the two can be compared. */
   readonly again: string;
-  readonly bytes: number;
-  readonly sameBytes: boolean;
 }
 
 interface ExportedDeck {

@@ -20,7 +20,7 @@ import { BUILTIN_TABLE_STYLE_IDS } from './table-style-ids.js';
 
 /**
  * `V018` … `V021` and `V032`: identifier spaces and the ids that name into them. Slide, sheet and
- * shape ids never share an allocator, and a table style id names one of PowerPoint's built-ins.
+ * shape ids never share an allocator, and a table style id names a style someone defines.
  */
 
 const SLIDE_ID_MIN = 256;
@@ -364,27 +364,43 @@ export function v021PlaceholderIndices(ctx: Context): void {
   }
 }
 
-const BUILTIN_TABLE_STYLES = new Set(BUILTIN_TABLE_STYLE_IDS);
 /** A well-formed id; V033 reports the rest. */
 const TABLE_STYLE_GUID = /^\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}$/i;
 
-/** A table's `a:tableStyleId`, or its inline `a:tableStyle/@styleId`, names a built-in (C8). */
+/** The parts a `tableStyles` relationship leads to; PowerPoint reads no other list (C8). */
+function tableStyleParts(ctx: Context): ReadonlySet<string> {
+  const parts = new Set<string>();
+  for (const { source, relationships } of readRelsParts(ctx)) {
+    for (const { type, target } of relationships) {
+      if (type !== REL_TYPE.tableStyles) continue;
+      const { part } = resolveTarget(source, target);
+      if (part !== null) parts.add(normalizePartName(part));
+    }
+  }
+  return parts;
+}
+
+/** A table's `a:tableStyleId` names a built-in, or a style the file lists or has inline (C8). */
 export function v032TableStyleIds(ctx: Context): void {
+  const lists = tableStyleParts(ctx);
+  const defined = new Set<string>(BUILTIN_TABLE_STYLE_IDS);
+  const references: { readonly part: string; readonly element: XElement }[] = [];
   forEachElement(ctx, (part, element) => {
     if (namespaceOf(element) !== NS.a) return;
-    const named =
-      element.local === 'tableStyleId'
-        ? textContent(element)
-        : element.local === 'tableStyle'
-          ? attributeValue(element, 'styleId')
-          : undefined;
-    if (named === undefined || !TABLE_STYLE_GUID.test(named)) return;
-    if (BUILTIN_TABLE_STYLES.has(named.toUpperCase())) return;
+    if (element.local === 'tableStyleId') references.push({ part, element });
+    const isListed = element.local === 'tblStyle' && lists.has(normalizePartName(part));
+    if (!isListed && element.local !== 'tableStyle') return;
+    const id = attributeValue(element, 'styleId');
+    if (id !== undefined) defined.add(id.toUpperCase());
+  });
+  for (const { part, element } of references) {
+    const id = textContent(element);
+    if (!TABLE_STYLE_GUID.test(id) || defined.has(id.toUpperCase())) continue;
     ctx.add(
       'V032',
       elementLocation(part, element),
-      `<a:${element.local}> names ${named}, none of PowerPoint's 74 built-in table styles. ` +
-        'PowerPoint draws a 1-pt black grid instead, whatever ppt/tableStyles.xml defines (C8).',
+      `<a:tableStyleId> names ${id}, which is none of PowerPoint's 74 built-in table styles and ` +
+        'which nothing in the file defines. PowerPoint draws a 1-pt black grid instead (C8).',
     );
-  });
+  }
 }

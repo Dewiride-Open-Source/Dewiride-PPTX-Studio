@@ -28,6 +28,8 @@ export default defineConfig({
   // tests. `entries` rather than `include`, because these dependencies resolve
   // from each package's own node_modules and not from the workspace root.
   optimizeDeps: { entries: ['packages/*/src/**/*.ts'] },
+  // Vitest gives Node's workers and the browser's pages a whole machine each, and runs projects of
+  // one `groupOrder` together: the browser's go first and Node's after them (ADR 0069).
   test: {
     projects: [
       {
@@ -56,6 +58,7 @@ export default defineConfig({
           name: 'cli',
           environment: 'node',
           include: ['packages/cli/src/**/*.test.ts'],
+          sequence: { groupOrder: 1 },
         },
       },
       {
@@ -86,6 +89,7 @@ export default defineConfig({
           name: 'tools',
           environment: 'node',
           include: ['tools/**/*.test.ts'],
+          sequence: { groupOrder: 1 },
         },
       },
     ],

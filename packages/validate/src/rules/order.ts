@@ -7,7 +7,9 @@ import {
   elementKey,
   isSchemaNamespace,
   namespaceOf,
+  NS,
   outOfOrderChildren,
+  qualifiedKey,
   type XElement,
 } from '@pptx-studio/xml';
 import type { Context } from '../context.js';
@@ -100,26 +102,13 @@ export function v011ExtLstLast(ctx: Context): void {
   });
 }
 
+const EXT_LST = qualifiedKey(NS.a, 'extLst');
+
 /**
  * No child in a parent whose content model has no place for it.
  *
- * Deliberately conservative in four ways, because a false positive here refuses
- * a file somebody wanted:
- *
- * - only parents the generated table knows are checked, and `childRanks`
- *   returns `undefined` for every open (`xsd:any`) type, so `a:ext`,
- *   `p:ext` and `a:graphicData` - the three places the plan forbids us to
- *   rebuild - are never looked at;
- * - **only children in the four namespaces the table was generated from.**
- *   This is the one the corpus taught us. `childRanks` collapses "the schema
- *   forbids this here" and "we have never read this schema" into the same
- *   `undefined`, which is right for a caller trying to insert a child and
- *   catastrophic for one trying to judge an existing one: without the
- *   namespace test, the rule fired on forty `mc:AlternateContent` elements,
- *   on `a14:m`, on `p14:honeycomb` and on `a37-mce`'s deliberate `zz:` markup -
- *   which is `mc:Ignorable` extension markup doing exactly what it exists for;
- * - `mc:Choice` and `mc:Fallback` are unrankable parents, so their contents
- *   fall out for free.
+ * Only children of the four schemas the table is made from count, because it has nothing to say
+ * of extension markup (ADR 0010).
  */
 export function v012UnexpectedChild(ctx: Context): void {
   forEachElement(ctx, (part, element) => {
@@ -129,6 +118,8 @@ export function v012UnexpectedChild(ctx: Context): void {
       if (!isSchemaNamespace(namespaceOf(child))) continue;
       const key = elementKey(child);
       if (key === undefined || ranks.has(key)) continue;
+      // PowerPoint opens a list of table styles that has one, and draws the styles (ADR 0073).
+      if (key === EXT_LST && element.local === 'tblStyleLst') continue;
       ctx.add(
         'V012',
         elementLocation(part, child),

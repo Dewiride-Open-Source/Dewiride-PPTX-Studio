@@ -64,6 +64,8 @@ export type PaintErrorCode =
    * mistake rather than a file it will ever have to cope with.
    */
   | 'EFFECT_NEGATIVE_RADIUS'
+  /** A filter primitive that reads what none before it makes. A caller mistake. */
+  | 'EFFECT_INPUT'
   /** An image fill whose resolution is unknown, so a tile has no natural size. */
   | 'FILL_BLIP_RESOLUTION'
   /** An `a:srcRect` that crops the whole image away. */

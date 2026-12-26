@@ -140,6 +140,27 @@ try {
     .waitFor({ state: 'attached', timeout: TIMEOUT });
   ok('/demos/render-svg/ selected a shape and coloured its fill and its text from the toolbar');
 
+  // A table's cells: one found under the pointer and typed over, the next one reached with Tab.
+  await page.locator('#deck-picker').selectOption('b04-table.pptx');
+  const cell = (/** @type {string} */ place) =>
+    page.locator(`.stage-surface [data-text][data-cell="${place}"]`).first();
+  await cell('0,0').waitFor({ state: 'attached', timeout: TIMEOUT });
+  const text = await cell('0,0').boundingBox();
+  if (text === null) throw new Error("the first cell's text has no box to click");
+  await page.mouse.dblclick(text.x + text.width / 2, text.y + text.height / 2);
+  await page.getByRole('textbox', { name: 'Text of row 1, column 1 of Table 2' }).waitFor();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('Region');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Total');
+  await page.keyboard.press('Control+Enter');
+  for (const [place, typed] of [
+    ['0,0', 'Region'],
+    ['0,1', 'Total'],
+  ])
+    await cell(place).filter({ hasText: typed }).waitFor({ state: 'attached', timeout: TIMEOUT });
+  ok("/demos/render-svg/ typed in two of a table's cells");
+
   // The live renderer: a slide mounted by render-dom, and the playground's bench over it.
   await page.goto(at('/demos/render-dom/'), { waitUntil: 'networkidle', timeout: TIMEOUT });
   await page.locator('[data-shape]').first().waitFor({ timeout: TIMEOUT });

@@ -83,8 +83,9 @@ function place(prst: string, turn: Turn = {}): Placed {
     ...parseSheet(parseXmlString(xml).root, '/ppt/slideMaster1.xml'),
     parent: null,
     theme: parseTheme(parseXmlString(THEME_XML).root, '/ppt/theme/theme1.xml'),
+    tableStyles: new Map(),
   };
-  const placed = layoutSheet(sheet)[0];
+  const placed = layoutSheet(sheet, null)[0];
   if (placed === undefined) throw new Error('nothing was placed');
   return placed;
 }
@@ -108,8 +109,9 @@ function placeCustom(): Placed {
     ...parseSheet(parseXmlString(xml).root, '/ppt/slideMaster1.xml'),
     parent: null,
     theme: parseTheme(parseXmlString(THEME_XML).root, '/ppt/theme/theme1.xml'),
+    tableStyles: new Map(),
   };
-  const placed = layoutSheet(sheet)[0];
+  const placed = layoutSheet(sheet, null)[0];
   if (placed === undefined) throw new Error('nothing was placed');
   return placed;
 }

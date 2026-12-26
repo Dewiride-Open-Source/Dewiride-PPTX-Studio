@@ -2,9 +2,10 @@
 #
 #   powershell -File tools/ground-truth/model/tables/styles/read.ps1 -Dir <work-dir>
 #
-# Opens each package (repair refused, then allowed), exports each slide as a BMP - twice unless a
-# sweep - saves a copy and reopens it, re-applies every style of the reapply sweeps and saves them,
-# then exports the controls again so a style leaked between packages shows.
+# Opens each package (repair refused, then allowed), exports it as BMPs - twice unless a sweep -
+# saves a copy and reopens it, re-applies every style of the reapply sweeps and saves them, then
+# exports the controls again so a style leaked between packages shows. `Presentation.Export` draws
+# what the screen shows; `Slide.Export` loses the file's own styles, and is kept beside it (ADR 0073).
 param([Parameter(Mandatory = $true)][string]$Dir)
 
 $ErrorActionPreference = 'Stop'
@@ -68,6 +69,16 @@ function Read-Fill($table, [int]$r, [int]$c) {
     return [ordered]@{ r = $r; c = $c; visible = [int]$f.Visible; rgb = [int]$f.ForeColor.RGB; transparency = [double]$f.Transparency }
 }
 
+# Every slide as a BMP, one pixel per point. PowerPoint cuts a folder's name at its last dot.
+function Export-Deck($pres, [string]$stem) {
+    $folder = Join-Path (Join-Path $root 'bmp') $stem
+    if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force }
+    $pres.Export($folder, 'BMP', [int]$inputs.export.width, [int]$inputs.export.height)
+    for ($k = 1; $k -le $pres.Slides.Count; $k++) {
+        if (-not (Test-Path -LiteralPath (Join-Path $folder "Slide$k.BMP"))) { throw "$stem has no Slide$k.BMP" }
+    }
+}
+
 function Export-Slide($slide, [string]$name) {
     $path = Join-Path (Join-Path $root 'bmp') $name
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
@@ -75,8 +86,8 @@ function Export-Slide($slide, [string]$name) {
     return 'bmp/' + $name
 }
 
-function Read-Slide($slide, [string]$stem, [bool]$twice) {
-    $reading = [ordered]@{ styleId = $null; styleName = $null; rect = $null; fills = @(); error = $null; a = $null; b = $null }
+function Read-Slide($slide) {
+    $reading = [ordered]@{ styleId = $null; styleName = $null; rect = $null; fills = @(); error = $null; a = $null; b = $null; alone = $null }
     $shape = Find-Table $slide
     if ($null -eq $shape) { $reading.error = 'no table' }
     else {
@@ -88,9 +99,23 @@ function Read-Slide($slide, [string]$stem, [bool]$twice) {
         }
         catch { $reading.error = $_.Exception.Message }
     }
-    $reading.a = Export-Slide $slide "$stem.a.bmp"
-    if ($twice) { $reading.b = Export-Slide $slide "$stem.b.bmp" }
     return $reading
+}
+
+function Read-Deck($pres, [string]$stem, [bool]$twice) {
+    Export-Deck $pres $stem
+    if ($twice) { Export-Deck $pres "$stem-again" }
+    $readings = @()
+    for ($k = 1; $k -le $pres.Slides.Count; $k++) {
+        $reading = Read-Slide $pres.Slides.Item($k)
+        $reading.a = "bmp/$stem/Slide$k.BMP"
+        if ($twice) {
+            $reading.b = "bmp/$stem-again/Slide$k.BMP"
+            $reading.alone = Export-Slide $pres.Slides.Item($k) "$stem-alone-$k.bmp"
+        }
+        $readings += , $reading
+    }
+    return , $readings
 }
 
 $records = @()
@@ -103,9 +128,7 @@ foreach ($probe in $inputs.probes) {
     $pres = Open-Deck $file $record
     if ($record.opened) {
         try {
-            for ($k = 1; $k -le $pres.Slides.Count; $k++) {
-                $record.slides += , (Read-Slide $pres.Slides.Item($k) ('{0}-{1}' -f $probe.id, ($k - 1)) (-not $probe.sweep))
-            }
+            $record.slides = Read-Deck $pres $probe.id (-not $probe.sweep)
             $copy = Join-Path $root "resaved\$($probe.id).pptx"
             if (Test-Path -LiteralPath $copy) { Remove-Item -LiteralPath $copy -Force }
             $pres.SaveCopyAs($copy, $ppSaveAsOpenXMLPresentation)
@@ -117,12 +140,7 @@ foreach ($probe in $inputs.probes) {
         $pres = Open-Deck $copy $again
         if ($again.opened) {
             try {
-                if (-not $probe.sweep) {
-                    for ($k = 1; $k -le $pres.Slides.Count; $k++) {
-                        $one = Read-Slide $pres.Slides.Item($k) ('{0}-{1}.resaved' -f $probe.id, ($k - 1)) $false
-                        $record.reread += , $one
-                    }
-                }
+                if (-not $probe.sweep) { $record.reread = Read-Deck $pres "$($probe.id)-resaved" $false }
                 $copy2 = Join-Path $root "resaved2\$($probe.id).pptx"
                 if (Test-Path -LiteralPath $copy2) { Remove-Item -LiteralPath $copy2 -Force }
                 $pres.SaveCopyAs($copy2, $ppSaveAsOpenXMLPresentation)
@@ -168,7 +186,7 @@ foreach ($id in $inputs.reread) {
     $entry = [ordered]@{ id = $id; opened = $false; repaired = $null; error = $null; slide = $null }
     $pres = Open-Deck (Join-Path $root $probe.file) $entry
     if ($entry.opened) {
-        try { $entry.slide = Read-Slide $pres.Slides.Item(1) "$id-0.again" $false }
+        try { $entry.slide = (Read-Deck $pres "$id-reopened" $false)[0] }
         finally { try { $pres.Saved = $msoTrue; $pres.Close() } catch {} }
     }
     $again += , $entry

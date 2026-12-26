@@ -1,6 +1,7 @@
 /**
  * Enough of the EMF container to read what PowerPoint drew: its text with a face, size and
- * colour, and its filled and stroked polygons with a pen and a colour, all in drawing order.
+ * colour, its filled and stroked polygons with a pen and a colour, and the paths it fills, all in
+ * drawing order.
  *
  * Everything else is skipped by `nSize`. ADRs 0031, 0034 and 0067.
  */
@@ -11,17 +12,26 @@ const EMR_SETTEXTALIGN = 22;
 const EMR_SAVEDC = 33;
 const EMR_RESTOREDC = 34;
 const EMR_SETTEXTCOLOR = 24;
+const EMR_MOVETOEX = 27;
 const EMR_SETWORLDTRANSFORM = 35;
 const EMR_MODIFYWORLDTRANSFORM = 36;
 const EMR_SELECTOBJECT = 37;
 const EMR_CREATEPEN = 38;
 const EMR_CREATEBRUSHINDIRECT = 39;
 const EMR_DELETEOBJECT = 40;
+const EMR_LINETO = 54;
+const EMR_BEGINPATH = 59;
+const EMR_ENDPATH = 60;
+const EMR_FILLPATH = 62;
+const EMR_STROKEANDFILLPATH = 63;
 const EMR_EXTCREATEFONTINDIRECTW = 82;
 const EMR_EXTTEXTOUTA = 83;
 const EMR_EXTTEXTOUTW = 84;
+const EMR_POLYBEZIER16 = 85;
 const EMR_POLYGON16 = 86;
 const EMR_POLYLINE16 = 87;
+const EMR_POLYBEZIERTO16 = 88;
+const EMR_POLYLINETO16 = 89;
 const EMR_POLYPOLYLINE16 = 90;
 const EMR_POLYPOLYGON16 = 91;
 const EMR_EXTCREATEPEN = 95;
@@ -127,7 +137,17 @@ export interface EmfStroke {
   readonly index: number;
 }
 
-export type EmfMark = EmfFill | EmfStroke;
+/**
+ * One figure of a path that was filled, in page units: its corners, and a curve's control points.
+ */
+export interface EmfPath {
+  readonly kind: 'path';
+  readonly color: string;
+  readonly points: readonly (readonly [number, number])[];
+  readonly index: number;
+}
+
+export type EmfMark = EmfFill | EmfStroke | EmfPath;
 
 export interface EmfReading {
   /** `rclFrame` from the header, in 0.01mm units. */
@@ -199,6 +219,9 @@ export function readEmf(bytes: Uint8Array): EmfReading {
   let textAlign = 0;
   const texts: EmfText[] = [];
   const marks: EmfMark[] = [];
+  let path: (readonly [number, number])[][] = [];
+  /** Between `EMR_BEGINPATH` and `EMR_ENDPATH` a figure is part of the path and paints nothing. */
+  let inPath = false;
   // Without the DC stack the world transform accumulates across drawing calls,
   // and every text record after the first reports an origin twice too far.
   const saved: {
@@ -228,7 +251,11 @@ export function readEmf(bytes: Uint8Array): EmfReading {
     return { color: colorOf(bgr), width, cap };
   };
   /** The area with the brush, for a closed figure, then its outline with the pen. */
-  const draw = (points: readonly (readonly [number, number])[], closed: boolean): void => {
+  const draw = (points: (readonly [number, number])[], closed: boolean): void => {
+    if (inPath) {
+      path.push(points);
+      return;
+    }
     if (closed && brush !== null)
       marks.push({ kind: 'fill', color: brush, points, index: records });
     if (pen !== null) {
@@ -236,6 +263,9 @@ export function readEmf(bytes: Uint8Array): EmfReading {
       marks.push({ kind: 'stroke', ...pen, width: pen.width * scale, points, index: records });
     }
   };
+
+  const pointAt = (at: number): readonly [number, number] =>
+    applyTransform(world, view.getInt32(at, true), view.getInt32(at + 4, true));
 
   let offset = 0;
   let records = 0;
@@ -306,6 +336,25 @@ export function readEmf(bytes: Uint8Array): EmfReading {
         draw(pointsAt(at, count), type === EMR_POLYPOLYGON16);
         at += 4 * count;
       }
+    } else if (type === EMR_BEGINPATH) {
+      path = [];
+      inPath = true;
+    } else if (type === EMR_ENDPATH) {
+      inPath = false;
+    } else if (type === EMR_MOVETOEX) {
+      path.push([pointAt(offset + 8)]);
+    } else if (type === EMR_LINETO) {
+      path.at(-1)?.push(pointAt(offset + 8));
+    } else if (type === EMR_POLYBEZIER16 && inPath) {
+      path.push(pointsAt(offset + 28, view.getUint32(offset + 24, true)));
+    } else if (type === EMR_POLYBEZIERTO16 || type === EMR_POLYLINETO16) {
+      path.at(-1)?.push(...pointsAt(offset + 28, view.getUint32(offset + 24, true)));
+    } else if (type === EMR_FILLPATH || type === EMR_STROKEANDFILLPATH) {
+      if (brush !== null) {
+        for (const points of path)
+          marks.push({ kind: 'path', color: brush, points, index: records });
+      }
+      path = [];
     } else if (type === EMR_DELETEOBJECT) {
       const handle = view.getUint32(offset + 8, true);
       fonts.delete(handle);

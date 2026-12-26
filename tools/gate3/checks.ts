@@ -49,25 +49,62 @@ export function maskRootSize(svg: string): string {
 }
 
 /**
- * The SVG with what a zoom is allowed to change taken out.
+ * A line's first and last dash, which are a node of their own, and the node of the dashes between
+ * them.
+ */
+const DASHED_IN_TWO =
+  /(<path\b[^>]*data-device=""[^>]*>)(<path\b[^>]*data-device=""[^>]* stroke-dasharray="[^>]*>)/g;
+
+/** What a line with a head is drawn with besides the head. */
+const RUNS_INTO_HEAD = /(?:<path\b[^>]*data-device=""[^>]*>)+(?=<path\b[^>]*data-head=")/g;
+
+/** What says where it lies: a node for the device, a filter's room, and what a blur is cut to. */
+const PLACED = /<(?:(?:path|rect)\b[^>]*data-device=""|(?:filter|feFlood)\b)[^>]*>/g;
+
+/**
+ * The SVG without where its lines lie among a device's own pixels (C13, ADR 0071).
  *
- * The root's size; `stroke-width` and `stroke-dasharray` (F2); a crisp path's half-pixel
- * translate and whether a picture's border band is crisp (F3); a line end's numbers, its
- * outline's commands kept (F2's M8). ADR 0054.
+ * That is a head's numbers but not its outline's commands, a node's that says it is for the device, the
+ * room of a filter over them, and how many dashes a line has there or whether its heads leave any of it.
+ */
+export function maskGrid(svg: string): string {
+  return maskRootSize(svg)
+    .replace(/<path\b[^>]*data-head="[^>]*>/g, (head) =>
+      head.replace(/ d="[^"]*"/, (d) => d.replace(/-?[\d.]+/g, '*')),
+    )
+    .replace(PLACED, (node) => node.replace(/ (d|x|y|width|height)="[^"]*"/g, ' $1="*"'))
+    .replace(DASHED_IN_TWO, (both, whole: string, dashed: string) =>
+      dashed.replace(/ stroke-dash(?:array|offset)="[^"]*"/g, '') === whole ? whole : both,
+    )
+    .replace(RUNS_INTO_HEAD, '');
+}
+
+/** A line one pixel wide: an outline, and a pen of its ink with no width (C13, ADR 0071). */
+const SWEPT = /<path\b[^>]*data-device=""[^>]* stroke-width="0"[^>]*>/g;
+
+/** A line one pixel wide as one of the same ink that is wider, or as it is where its inks differ. */
+function asStroked(path: string): string {
+  const [fill, stroke] = ['fill', 'stroke'].map((kind) =>
+    ['', '-opacity'].map((part) => new RegExp(` ${kind}${part}="([^"]*)"`).exec(path)?.[1]),
+  );
+  if (fill?.join() !== stroke?.join()) return path;
+  return path.replace(/ fill="[^"]*"/, ' fill="none"').replace(/ fill-opacity="[^"]*"/, '');
+}
+
+/**
+ * The SVG with what a zoom is allowed to change taken out: what `maskGrid` takes, whether a line is
+ * one pixel wide (C13), a pen's width and dashes (F2), a crisp path's half pixel and a picture
+ * border's crispness (F3, ADR 0054).
  */
 export function maskZoom(svg: string): string {
-  return maskRootSize(svg)
-    .replace(/ (stroke-width|stroke-dasharray)="[^"]*"/g, ' $1="*"')
+  return maskGrid(svg)
+    .replace(SWEPT, asStroked)
+    .replace(/ (stroke-width|stroke-dasharray|stroke-dashoffset)="[^"]*"/g, ' $1="*"')
     .replace(/<path\b[^>]*data-band="[^"]*"[^>]*>/g, (path) =>
       path.replace(/ shape-rendering="crispEdges"/, ''),
     )
     .replace(/<path\b[^>]*shape-rendering="crispEdges"[^>]*>/g, (path) =>
       path.replace(/ transform="translate\([^"]*\)"/, ''),
-    )
-    .replace(/<marker\b[^>]*>[\s\S]*?<\/marker>/g, (marker) =>
-      marker
-        .replace(/ (markerWidth|markerHeight|refX|refY|stroke-width)="[^"]*"/g, ' $1="*"')
-        .replace(/ d="[^"]*"/g, (d) => d.replace(/-?[\d.]+/g, '*')),
     );
 }
 
