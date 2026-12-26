@@ -285,3 +285,21 @@ Raised in: ADR 0072.
 A shadow with `@sx`, `@sy`, `@kx` or `@ky` is drawn as large as its shape: SVG has no filter that scales, so it has to be a figure of its own. PowerPoint's own `Offset: Center` is one. `rotWithShape="0"` is not read, and the third effect style of the Office theme has it. `a:reflection` is measured in C4 and `a:fillOverlay` is not, and neither is drawn.
 
 Raised in: ADR 0023, ADR 0072.
+
+### A deck with a linked picture does not load
+
+PowerPoint writes a picture inserted with `Link to File` as `<a:blip r:link="…"/>` with no `r:embed`, asked over COM of build 20625. `parseBlipFill` in `packages/model/src/parse/paint.ts` throws `BLIP_NO_EMBED` for it, so one such picture stops the whole deck. The comment beside the throw says PowerPoint writes no such markup.
+
+Raised in: ADR 0070.
+
+### A font the computer lacks is drawn in the serif of the browser
+
+PowerPoint draws an absent Latin face in Calibri (ADR 0033), and `fontStack` in `packages/text` writes the list that makes a browser do so. Only `packages/cli` uses it: `packages/render-svg` and `packages/render-dom` name the run's own family alone unless a caller passes `cssFamilyFor`, and the site passes none. Seen on the live site: `b04-table` names Aptos and is drawn in Times New Roman, on a computer that has Office.
+
+Raised in: ADR 0033, ADR 0052, ADR 0070.
+
+### Faults of the editor that are older than its tables
+
+Each was seen on the live site before the release of 4.4 and after it. Download is refused once a shape is deleted that stands before a fault the slide arrived with: `findingKey` names a finding by its path, which the deletion shifts, so the old fault counts as a new one. The boxes that stand for charts, diagrams and ink lie above the whole slide, so a shape the file puts on top of one cannot be picked. Once Undo has nothing left, Ctrl+Y does nothing until the slide is pressed. Undo of a change on another slide does not show that slide. Opening a file that cannot be read closes the deck being edited.
+
+Raised in: ADR 0070.
