@@ -218,7 +218,9 @@ export const RULES = [
       'is measured: `a:ahXY` or `a:cxn` as a direct child of `a:custGeom`, without ' +
       'its `a:ahLst`/`a:cxnLst` wrapper, is a whole-package refusal. Only parents ' +
       'the table knows and whose model has no `xsd:any` are checked, and markup in ' +
-      'a namespace the table does not cover is left alone.',
+      'a namespace the table does not cover is left alone. So is an `a:extLst` in ' +
+      'an `a:tblStyleLst`: the schema has no place for it, and PowerPoint opens the ' +
+      'file as written (C8, ADR 0073).',
   },
 
   // --- required -----------------------------------------------------------
@@ -488,12 +490,12 @@ export const RULES = [
       'a table is the one PowerPoint reads: a cell per column in every row, a flag where a span covers',
     why:
       'Nothing in the schema ties an `a:tr` to the number of `a:gridCol`, or a ' +
-      '`gridSpan` on one cell to the `hMerge` on the next. C7 built 82 tables, 52 ' +
+      '`gridSpan` on one cell to the `hMerge` on the next. C7 built 95 tables, 65 ' +
       'of them to disagree with themselves, and asked PowerPoint which cell every ' +
-      'grid position belongs to: the spans on the anchor are the whole answer (76 of ' +
-      '76, against 52 for the flags), a short row is padded, a fifth cell is ' +
-      'dropped, a colliding or oversized span is clamped and a covered cell\u2019s ' +
-      'own span ignored - and PowerPoint writes all of that back on save. The ' +
+      'grid position belongs to: the spans on the anchor are the whole answer (89 of ' +
+      '89, against 57 for the flags), a short row is padded and its spans stop at its ' +
+      'last cell, a fifth cell is dropped, a colliding or oversized span is clamped ' +
+      'and a covered cell\u2019s own span ignored - and PowerPoint writes all of that back on save. The ' +
       'deck opens without a word, which is why this is a warning: the file says ' +
       'one table and PowerPoint draws another, and the next save is the one ' +
       'that rewrites the part.',
@@ -517,15 +519,14 @@ export const RULES = [
     category: 'ids',
     severity: 'warning',
     evidence: 'measured',
-    title: "a table names one of PowerPoint's 74 built-in table styles, or none",
+    title: "a table's style is one the file defines or one of PowerPoint's 74 built-ins",
     why:
-      'C8 drew 84 probe packages in three themes. A table whose `a:tableStyleId`, or ' +
-      'inline `a:tableStyle`, names one of the 74 built-ins draws that built-in, in ' +
-      'any case, whatever `ppt/tableStyles.xml` says about it; any other id - ' +
-      'defined in the part or not - draws a 1-pt black grid with no fill, and an ' +
-      'id nothing defines is dropped on the next save. The deck opens without a ' +
-      'word, which is why this is a warning: the file names one style and ' +
-      'PowerPoint draws another.',
+      'C8 drew 92 probe packages in three themes. A table is drawn in the style its ' +
+      '`a:tableStyleId` names, in any case: the one the file defines, in the part ' +
+      'the presentation relates to or inline in any of its tables, else one of the ' +
+      '74 built-ins. An id neither defines draws a 1-pt black grid with no fill ' +
+      'and is dropped on the next save. The deck opens without a word, which is ' +
+      'why this is a warning: the file names a style and PowerPoint draws none.',
   },
   {
     id: 'V033',

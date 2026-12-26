@@ -31,6 +31,11 @@ and the design that avoids all three is better on its own merits rather than mer
 
 - `tools/ground-truth/render/fidelity/read.ps1` — PowerPoint 365 (16.0 build 20326) draws all 149
   slides through COM and exports each as a PNG, **twice**.
+
+  > **Amended by [0073](../phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md).**
+  > `Slide.Export` leaves out a file's own table styles and its embedded fonts, so the deck is
+  > exported whole. The index names the PowerPoint build that drew each deck.
+
 - `tools/ground-truth/render/fidelity/analyse.ts` — refuses a colour-managed PNG, reduces both
   exports through the browser, commits the first and records how far the two disagree.
 - `tools/fidelity/` — the harness: the metric, the browser, the environment probe, the report.

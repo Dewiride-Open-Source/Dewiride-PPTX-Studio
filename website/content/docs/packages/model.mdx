@@ -35,6 +35,10 @@ Which layout a slide uses, which master a layout uses, which theme a master uses
 
 A shape with an `a:style` reference takes its fill and line from the theme's format scheme, with the placeholder colour substituted in. `resolveAppearance` reports which of the three sources answered.
 
+### A table is its grid
+
+`tableGrid` says which cell covers which position: the spans are the whole of a merge, and the merge flags change nothing. `tableStyleOf` is the built-in style a table names, one of PowerPoint's 74, and `tableCellFill`, `tableEdgeLine` and `tableTextLayer` say what it and the cell's own markup come to.
+
 ### The resolver reports where it looked
 
 Every `Resolved<T>` carries `origin`, `explicit`, `sheet` and `shape`, so a provenance panel is a rendering of the answer, not a second computation.
@@ -55,3 +59,6 @@ Every `Resolved<T>` carries `origin`, `explicit`, `sheet` and `shape`, so a prov
 
 - [ADR 0024 - model parse and resolve](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-2-geometry-and-paint/0024-model-parse-and-resolve.md)
 - [ADR 0027 - the text cascade](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-3-text/0027-the-text-cascade.md)
+- [ADR 0056 - the spans are the merge](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-4-tables-and-smartart/0056-the-spans-are-the-merge.md)
+- [ADR 0063 - a table draws the built-in its GUID names](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-4-tables-and-smartart/0063-a-table-draws-the-built-in-its-guid-names.md)
+- [ADR 0064 - the parts compose in schema order](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/main/docs/adr/phase-4-tables-and-smartart/0064-the-parts-compose-in-schema-order.md)

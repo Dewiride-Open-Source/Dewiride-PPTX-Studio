@@ -109,7 +109,10 @@ Read [`SCOPE.md`](./SCOPE.md) for what this deliberately is not.
 | The public website, from npm, on GitHub Pages           | ✅ 3.12        |
 | A 100-slide deck at any zoom, entirely client-side      | ✅ Gate 3      |
 | Table parse: the grid, and the spans that are the merge | ✅ 4.1         |
-| Tables and SmartArt                                     | ⬜ Phase 4     |
+| The 74 built-in table styles, as PowerPoint writes them | ✅ 4.2         |
+| Which part of a style reaches which cell                | ✅ 4.3         |
+| Tables drawn, and their cells edited                    | ✅ 4.4         |
+| SmartArt                                                | ⬜ Phase 4     |
 | Select, move, resize, rotate                            | ⬜ Phase 5     |
 | Text editing                                            | ⬜ Phase 6     |
 | Layout switching, theme verbs, backgrounds              | ⬜ Phase 7     |

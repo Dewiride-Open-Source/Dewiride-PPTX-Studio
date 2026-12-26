@@ -87,7 +87,7 @@ for (const deck of DECKS) {
           name: shape.name,
           grid: tableGrid(shape.table),
           ref: shape.table.props?.style,
-          style: tableStyleOf(shape.table),
+          style: tableStyleOf(shape.table, sheet.tableStyles),
         });
       }
     }
@@ -186,15 +186,11 @@ describe('every table in every committed deck', () => {
     expect(merged!.grid.anchors[0]!.cell?.props?.marL).toBeUndefined();
   });
 
-  it('resolves every table to the built-in its GUID names, or to none', () => {
-    const builtins = new Set(BUILTIN_TABLE_STYLES.map((s) => s.id));
+  it('resolves every table that names a style to the style of that GUID', () => {
     for (const { deck, name, ref, style } of found) {
-      const named = ref !== undefined && builtins.has(ref.id.toUpperCase());
-      expect(style?.id.toUpperCase(), `${deck} ${name}`).toBe(
-        named ? ref.id.toUpperCase() : undefined,
-      );
+      expect(style?.id.toUpperCase(), `${deck} ${name}`).toBe(ref?.id.toUpperCase());
     }
-    expect(found.filter((f) => f.style !== null).length).toBeGreaterThanOrEqual(3);
+    expect(found.filter((f) => f.style !== null).length).toBeGreaterThanOrEqual(4);
   });
 
   it("finds b04-table's Medium Style 2 - Accent 1 written byte for byte as C8 has it", () => {
@@ -213,11 +209,11 @@ describe('every table in every committed deck', () => {
     const inline = found.find((f) => f.deck === 'a20-tables' && f.name === 'Styled inline')!;
     expect(byId.ref?.kind).toBe('id');
     expect(byId.style?.name).toBe('Medium Style 2 - Accent 1');
-    // Its own a:tableStyle is kept in the file and never drawn: the GUID is no built-in (C8).
+    // Its own a:tableStyle, whose GUID is no built-in, is what PowerPoint draws (C8).
     expect(inline.ref).toMatchObject({
       kind: 'inline',
       id: '{1B1D64F0-0000-4000-8000-0000000A200A}',
     });
-    expect(inline.style).toBeNull();
+    expect(inline.style?.name).toBe('PPTX Studio Corpus Probe');
   });
 });

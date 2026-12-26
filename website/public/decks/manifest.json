@@ -22,6 +22,26 @@
       "about": "Charts, SmartArt, OLE objects, animations and a macro in one macro-enabled file: everything that must survive an export untouched."
     },
     {
+      "file": "b04-table.pptx",
+      "slides": 1,
+      "bytes": 40082,
+      "sha256": "3ac9b33001e0866aa8e9bdf3eaef2fe16e57aff1483b626c374e2a19a66744e1",
+      "license": "CC0-1.0",
+      "source": "self-authored",
+      "corpus": "corpus/authored/b04-table.pptx",
+      "about": "A table in one of PowerPoint’s built-in styles, with merged cells, written by PowerPoint itself."
+    },
+    {
+      "file": "a20-tables.pptx",
+      "slides": 3,
+      "bytes": 45571,
+      "sha256": "9d81f0ad38e6056359e3bd97c80cec2f9379cae9ebbbd171b28b5f39055d8235",
+      "license": "CC0-1.0",
+      "source": "self-authored",
+      "corpus": "corpus/decks/a20-tables.pptx",
+      "about": "Four tables: merged cells; borders, diagonals, margins, vertical text and fills; and one table style by its id and written in the file."
+    },
+    {
       "file": "b02-layouts.pptx",
       "slides": 11,
       "bytes": 45876,

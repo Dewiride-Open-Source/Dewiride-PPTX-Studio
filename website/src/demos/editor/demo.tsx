@@ -3,18 +3,7 @@
 import { Download, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
-import {
-  resolveBackgroundColor,
-  resolveLatinTypeface,
-  resolveRun,
-  resolveSize,
-  resolveSolidFill,
-  resolveOnSheet,
-  type ListStyle,
-  type Sheet,
-} from '@pptx-studio/model';
-import { toHexColor, type Rgba } from '@pptx-studio/paint';
-import type { Placed } from '@pptx-studio/render-svg';
+import { textBlocksOf, type Placed } from '@pptx-studio/render-svg';
 
 import { useDocument } from '@/deck/document';
 import { DeckWorkerError, useDeckWorker } from '@/deck/worker/client';
@@ -25,9 +14,30 @@ import { Slider, Switch } from '@/design/field';
 import { Panel } from '@/design/panel';
 import { ErrorState, Status, type Failure } from '@/design/state';
 import type { DemoProps } from '../registry';
+import { paragraphsOf, type Paragraphs } from './edits/text.ts';
 import { Stage, useStage, type Hit } from './stage';
 import { SvgSource } from './svg-source';
-import { drawnText, TextBox, type DrawnText, type Paragraphs } from './text-box';
+import {
+  cellAfter,
+  fillOf,
+  fillRefused,
+  nameOf,
+  placeOf,
+  resolvedLook,
+  samePlace,
+  settingOf,
+  shapeName,
+  stepWithin,
+  targetAt,
+  textColourOf,
+  textOf,
+  textRefused,
+  type Place,
+  type Target,
+  type TextLook,
+  type TextSetting,
+} from './target.ts';
+import { drawnLook, TextBox, type Opening } from './text-box';
 import { Toolbar } from './toolbar';
 import { useEditor } from './use-editor';
 
@@ -57,90 +67,20 @@ const inverses = applyEdits([
 
 // Write the part back and re-read that one sheet; every other part is untouched bytes.
 store.replacePart(doc.slides[0].partName, serializeXml(tree));
-const sheet = { ...parseSheet(tree.root, doc.slides[0].partName), parent: doc.slides[0].parent, theme: doc.slides[0].theme };`;
-
-const hexOf = (rgba: Rgba): string => `#${toHexColor(rgba)}`;
-
-/** The shape's text as paragraphs of segments, from the model. */
-function paragraphsOf(placed: Placed): Paragraphs {
-  const text = placed.shape.text;
-  if (text === undefined) return [['']];
-  return text.paragraphs.map((paragraph) => {
-    const segments = [''];
-    for (const one of paragraph.content) {
-      if (one.kind === 'br') segments.push('');
-      else segments[segments.length - 1] += one.text;
-    }
-    return segments;
-  });
-}
-
-/** What the box shows when nothing is drawn yet: the resolved face and size, in a colour the background can take. */
-function resolvedText(
-  placed: Placed,
-  sheet: Sheet,
-  defaultTextStyle: ListStyle | undefined,
-): DrawnText {
-  const background = resolveBackgroundColor(sheet);
-  const light =
-    background === null
-      ? true
-      : 0.2126 * background.r + 0.7152 * background.g + 0.0722 * background.b > 0.55;
-  const paragraph = placed.shape.text?.paragraphs[0];
-  if (paragraph === undefined) {
-    return {
-      fontFamily: 'Calibri',
-      fontSize: 18,
-      fontWeight: 'normal',
-      fontStyle: 'normal',
-      fill: light ? '#111111' : '#FFFFFF',
-    };
-  }
-  const context = { sheet, shape: placed.shape, defaultTextStyle };
-  const fill = resolveRun(context, paragraph, undefined, (props) => props.fill)?.value;
-  const colour =
-    fill?.type === 'solid'
-      ? hexOf(resolveOnSheet(fill.color, sheet))
-      : light
-        ? '#111111'
-        : '#FFFFFF';
-  return {
-    fontFamily: resolveLatinTypeface(context, paragraph, undefined).value,
-    fontSize: resolveSize(context, paragraph, undefined).value / 100,
-    fontWeight:
-      resolveRun(context, paragraph, undefined, (props) => props.b)?.value === true
-        ? 'bold'
-        : 'normal',
-    fontStyle: 'normal',
-    fill: colour,
-  };
-}
-
-/** The colour the shape's first run is drawn in, when that is one solid colour. */
-function textColourOf(
-  placed: Placed,
-  sheet: Sheet,
-  defaultTextStyle: ListStyle | undefined,
-): string | null {
-  const paragraph = placed.shape.text?.paragraphs[0];
-  if (paragraph === undefined) return null;
-  const run = paragraph.content.find((one) => one.kind !== 'br');
-  const context = { sheet, shape: placed.shape, defaultTextStyle };
-  const fill = resolveRun(context, paragraph, run, (props) => props.fill)?.value;
-  return fill?.type === 'solid' ? hexOf(resolveOnSheet(fill.color, sheet)) : null;
-}
-
-const FILL_REFUSED: Partial<Record<string, string>> = {
-  pic: 'A picture keeps its image',
-  grpSp: 'A group has no colour of its own; colour the shapes inside it',
-  graphicFrame: 'Charts, tables and diagrams are preserved as they are',
-  contentPart: 'Ink is preserved as it is',
-};
+const sheet = { ...doc.slides[0], ...parseSheet(tree.root, doc.slides[0].partName) };`;
 
 interface Editing {
-  readonly id: number;
-  readonly drawn: DrawnText;
+  readonly place: Place;
+  readonly look: TextLook;
+  readonly setting: TextSetting;
   readonly initial: Paragraphs;
+  readonly opening: Opening;
+}
+
+/** Something said that is not an edit, until the next edit. */
+interface Note {
+  readonly text: string;
+  readonly version: number;
 }
 
 const KEYS = new WeakMap<Uint8Array, number>();
@@ -169,28 +109,29 @@ function Editor({ full }: DemoProps) {
   const worker = useDeckWorker();
   const wrapper = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Place | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [debug, setDebug] = useState(false);
   const [zoom, setZoom] = useState<number | null>(null);
   const [fit, setFit] = useState(820);
   const frame = useRef<HTMLDivElement>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [exported, setExported] = useState<string | null>(null);
   const [exportFailure, setExportFailure] = useState<Failure | null>(null);
   const textOpen = useRef(false);
-  const picking = useRef<'fill' | 'text' | null>(null);
+  const picking = useRef(false);
 
-  const document = editor.view?.document ?? parsed?.document ?? null;
+  const { document, version } = editor;
   const sheet = document?.slides[Math.min(at, (document?.slides.length ?? 1) - 1)];
   const size = document?.slideSize;
   const drawn = useStage(sheet, size, parsed?.text ?? null, `e${String(at)}`, parsed?.media);
-  // A drag or a typing session outlives the render it started in, and edits the sheet as it is now.
-  const latest = useRef(sheet);
+  // A download ends some renders after the one it was asked for in.
+  const latestVersion = useRef(version);
   useEffect(() => {
-    latest.current = sheet;
-  }, [sheet]);
+    latestVersion.current = version;
+  }, [version]);
+  const say = (text: string | null): void =>
+    setNote(text === null ? null : { text, version: latestVersion.current });
 
   // The slide fills the width it has until the zoom slider says otherwise.
   useEffect(() => {
@@ -205,7 +146,8 @@ function Editor({ full }: DemoProps) {
   }, []);
 
   const chosen = useMemo(
-    () => drawn.placed.find((one) => one.shape.cNvPrId === selected && one.sheet === sheet) ?? null,
+    () =>
+      selected === null || sheet === undefined ? null : targetAt(drawn.placed, sheet, selected),
     [drawn.placed, selected, sheet],
   );
 
@@ -215,11 +157,10 @@ function Editor({ full }: DemoProps) {
     return <p className="text-[13px] text-fg-muted">This package has no slides.</p>;
   }
 
+  const { partName } = sheet;
   const width = zoom ?? fit;
   const unit = size.cx / width;
   const stageHeight = Math.round((width * size.cy) / size.cx);
-  const shapeName = (placed: Placed): string =>
-    placed.shape.name === '' ? `shape #${String(placed.shape.cNvPrId)}` : placed.shape.name;
 
   // The keys are the slide's; a control that unmounts under the focus hands it back.
   const focusStage = (): void =>
@@ -234,58 +175,85 @@ function Editor({ full }: DemoProps) {
     focusStage();
   };
 
-  const openText = (placed: Placed): void => {
+  const openText = (target: Target, opening: Opening): void => {
     if (textOpen.current) return;
-    if (placed.shape.text === undefined) {
-      setNote(`${shapeName(placed)} holds no text.`);
+    const refused = textRefused(target);
+    if (refused !== null) {
+      say(`${nameOf(target)}: ${refused}.`);
       return;
     }
-    const surface = wrapper.current?.querySelector<HTMLElement>('.stage-surface') ?? null;
-    const style =
-      (surface === null ? null : drawnText(surface, placed.shape.cNvPrId)) ??
-      resolvedText(placed, sheet, document.defaultTextStyle);
+    const place = placeOf(target);
+    const surface = wrapper.current?.querySelector('.stage-surface') ?? null;
+    const look =
+      (surface === null ? null : drawnLook(surface, place)) ?? resolvedLook(target, parsed.text);
     textOpen.current = true;
-    editor.begin(`Retyped ${shapeName(placed)}`);
-    setNote(null);
-    setSelected(placed.shape.cNvPrId);
-    setEditing({ id: placed.shape.cNvPrId, drawn: style, initial: paragraphsOf(placed) });
+    editor.begin(`Retyped ${nameOf(target)}`);
+    say(null);
+    setSelected(place);
+    const setting = settingOf(target, parsed.text);
+    setEditing({ place, look, setting, initial: paragraphsOf(textOf(target)), opening });
+  };
+
+  /** Tab in a cell: its text is done, and the next cell's is all selected. */
+  const tabFrom = (target: Target, step: 1 | -1): void => {
+    closeText(true);
+    const next = cellAfter(target, step);
+    if (next !== null) openText({ placed: target.placed, cell: next }, 'all');
+  };
+
+  const pickEnd = (): void => {
+    if (!picking.current) return;
+    picking.current = false;
+    editor.end();
   };
 
   const select = (hit: Hit | null): void => {
     closeText(true);
-    setNote(
+    say(
       hit !== null && !hit.own
-        ? `${shapeName(hit.placed)} comes from the ${hit.placed.sheet.kind}; editing it there is phase 7.`
+        ? `${nameOf(hit.target)} comes from the ${hit.target.placed.sheet.kind}; editing it there is phase 7.`
         : null,
     );
-    setSelected(hit?.own === true ? hit.placed.shape.cNvPrId : null);
+    setSelected(hit?.own === true ? placeOf(hit.target) : null);
   };
 
-  const dragStart = (placed: Placed, event: { clientX: number; clientY: number }): void => {
-    const id = placed.shape.cNvPrId;
-    const { frame } = placed;
-    let last = { x: event.clientX, y: event.clientY };
+  /**
+   * A shape follows the pointer that took it until its button is up. Until then every key is the
+   * drag's: Escape puts the shape back, and the others wait for a slide that stands still.
+   */
+  const dragStart = (placed: Placed, from: PointerEvent): void => {
+    const { frame, shape } = placed;
+    const listening = new AbortController();
     let began = false;
-    const move = (moveEvent: PointerEvent): void => {
-      const dx = (moveEvent.clientX - last.x) * unit;
-      const dy = (moveEvent.clientY - last.y) * unit;
-      // A drag under three pixels is a click, and turning every click into a no-op
-      // edit would fill the undo stack with nothing.
-      if (!began && Math.abs(dx) + Math.abs(dy) < unit * 3) return;
-      if (!began) {
-        began = true;
-        editor.begin(`Moved ${shapeName(placed)}`);
-      }
-      last = { x: moveEvent.clientX, y: moveEvent.clientY };
-      if (latest.current !== undefined) editor.move(latest.current, id, frame, dx, dy);
+    const finish = (keep: boolean): void => {
+      listening.abort();
+      if (!began) return;
+      if (keep) editor.end();
+      else editor.cancel();
     };
-    const up = (): void => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      if (began) editor.end();
+    const move = (to: PointerEvent): void => {
+      if (to.pointerId !== from.pointerId) return;
+      const [x, y] = [to.clientX - from.clientX, to.clientY - from.clientY];
+      // Under three pixels it is a click, which is no edit.
+      if (!began && Math.abs(x) + Math.abs(y) < 3) return;
+      if (!began) editor.begin(`Moved ${shapeName(shape)}`);
+      began = true;
+      const step = stepWithin(drawn.placed, placed, x * unit, y * unit);
+      editor.move(partName, shape.cNvPrId, frame, step);
     };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    const keys = (event: globalThis.KeyboardEvent): void => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'Escape') finish(false);
+    };
+    const { signal } = listening;
+    const ends = (keep: boolean) => (event: PointerEvent) => {
+      if (event.pointerId === from.pointerId) finish(keep);
+    };
+    window.addEventListener('pointermove', move, { signal });
+    window.addEventListener('pointerup', ends(true), { signal });
+    window.addEventListener('pointercancel', ends(false), { signal });
+    window.addEventListener('keydown', keys, { signal, capture: true });
   };
 
   const colours = {
@@ -293,34 +261,44 @@ function Editor({ full }: DemoProps) {
     text: { apply: editor.recolourText, label: (name: string) => `Coloured the text of ${name}` },
   } as const;
 
-  // The native picker fires an input per drag; one gesture takes them all.
+  // The browser's own picker gives a colour per movement, which are one step together.
   const pick = (which: 'fill' | 'text', hex: string, live: boolean): void => {
     if (chosen === null) return;
-    if (live && picking.current === null) {
-      picking.current = which;
-      editor.begin(colours[which].label(shapeName(chosen)));
+    if (!live) pickEnd();
+    if (live && !picking.current) {
+      picking.current = true;
+      editor.begin(colours[which].label(nameOf(chosen)));
     }
-    colours[which].apply(sheet, chosen.shape.cNvPrId, hex);
+    colours[which].apply(partName, placeOf(chosen), hex);
   };
 
-  const pickEnd = (which: 'fill' | 'text'): void => {
-    if (picking.current !== which) return;
-    picking.current = null;
-    editor.end();
-  };
-
-  const remove = (id: number): void => {
+  const remove = ({ shape }: Placed): void => {
     closeText(true);
-    if (editor.remove(sheet, id)) setSelected(null);
+    pickEnd();
+    if (editor.remove(partName, shape.cNvPrId)) setSelected(null);
     focusStage();
+  };
+
+  /**
+   * The Delete key: a cell is emptied, for it cannot be taken out of its table, and a shape goes.
+   */
+  const clear = (target: Target): void => {
+    if (target.cell === null) {
+      remove(target.placed);
+      return;
+    }
+    editor.begin(`Emptied ${nameOf(target)}`);
+    editor.retext(partName, placeOf(target), [['']]);
+    editor.end();
   };
 
   const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (editing !== null || !(event.ctrlKey || event.metaKey)) return;
-    if (event.key === 'z' && !event.shiftKey) {
+    const key = event.key.toLowerCase();
+    if (key === 'z' && !event.shiftKey) {
       event.preventDefault();
       editor.undo();
-    } else if (event.key === 'y' || (event.key === 'z' && event.shiftKey)) {
+    } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
       event.preventDefault();
       editor.redo();
     }
@@ -342,7 +320,7 @@ function Editor({ full }: DemoProps) {
         anchor.download = file;
         anchor.click();
         URL.revokeObjectURL(url);
-        setExported(
+        say(
           `Downloaded ${file}: ${String(done.rewritten.length)} part${done.rewritten.length === 1 ? '' : 's'} rewritten, ${String(done.streamed)} streamed out untouched.`,
         );
       })
@@ -354,15 +332,19 @@ function Editor({ full }: DemoProps) {
       .finally(() => setExporting(false));
   };
 
-  const fill = chosen === null ? null : resolveSolidFill(chosen.shape, sheet);
-  const textRefused =
-    chosen === null || chosen.shape.text === undefined ? 'This shape holds no text' : null;
+  const typing =
+    editing === null || chosen === null
+      ? undefined
+      : textBlocksOf(chosen.placed, parsed.text).find(({ cell }) =>
+          samePlace(placeOf({ placed: chosen.placed, cell }), editing.place),
+        );
+  const noted = note?.version === version ? note.text : null;
+  const refused = noted === null ? editor.refused : null;
   const status =
-    editor.view?.refused ??
-    note ??
-    exported ??
-    editor.view?.said ??
-    'Click a shape to select it. Drag it, double-click to type in it, or pick its fill or text colour from the toolbar.';
+    noted ??
+    refused ??
+    editor.said ??
+    'Click a shape or a cell of a table to select it. Double-click to type in it, pick its fill or text colour from the toolbar, or drag it.';
 
   return (
     <div ref={wrapper} className="flex flex-col gap-3" onKeyDown={keys}>
@@ -378,7 +360,7 @@ function Editor({ full }: DemoProps) {
                 closeText(true);
                 setAt(index);
                 setSelected(null);
-                setNote(null);
+                say(null);
               }}
               className={`shrink-0 rounded-control border px-2 py-1 font-mono text-[12px] ${
                 index === at
@@ -394,7 +376,7 @@ function Editor({ full }: DemoProps) {
           <Button
             size="sm"
             variant="ghost"
-            disabled={editor.view?.canUndo !== true}
+            disabled={!editor.canUndo}
             onClick={editor.undo}
             title="Undo (Ctrl+Z)"
           >
@@ -403,7 +385,7 @@ function Editor({ full }: DemoProps) {
           <Button
             size="sm"
             variant="ghost"
-            disabled={editor.view?.canRedo !== true}
+            disabled={!editor.canRedo}
             onClick={editor.redo}
             title="Redo (Ctrl+Y)"
           >
@@ -426,51 +408,64 @@ function Editor({ full }: DemoProps) {
           sheet={sheet}
           selected={selected}
           debug={debug}
-          editing={editing?.id ?? null}
+          editing={editing?.place ?? null}
           onSelect={select}
           onDragStart={dragStart}
           onOpenText={openText}
-          onNudge={(id, dx, dy) => chosen !== null && editor.move(sheet, id, chosen.frame, dx, dy)}
-          onDelete={remove}
+          onNudge={(placed, dx, dy) =>
+            editor.move(
+              partName,
+              placed.shape.cNvPrId,
+              placed.frame,
+              stepWithin(drawn.placed, placed, dx, dy),
+            )
+          }
+          onDelete={clear}
           inSlide={
-            editing === null || chosen === null ? null : (
+            editing === null || chosen === null || typing === undefined ? null : (
               <TextBox
-                key={`${String(editing.id)}-${String(at)}`}
-                placed={chosen}
-                sheet={sheet}
-                drawn={editing.drawn}
+                key={`${String(at)} ${nameOf(chosen)} ${String(editing.place.id)}`}
+                name={nameOf(chosen)}
+                text={typing}
+                setting={editing.setting}
+                look={editing.look}
                 initial={editing.initial}
-                onInput={(paragraphs) => {
-                  if (latest.current !== undefined)
-                    editor.retext(latest.current, editing.id, paragraphs);
+                opening={editing.opening}
+                onInput={(paragraphs, after, history) => {
+                  // What the browser takes back has its looks back too, unless it was not typed here.
+                  if (history !== undefined && editor.retrace(history, paragraphs)) return;
+                  editor.retext(partName, editing.place, paragraphs, after);
                 }}
                 onCommit={() => closeText(true)}
                 onCancel={() => closeText(false)}
+                onTab={chosen.cell === null ? undefined : (step) => tabFrom(chosen, step)}
               />
             )
           }
         >
           {chosen === null || editing !== null ? null : (
             <Toolbar
-              key={chosen.shape.cNvPrId}
-              placed={chosen}
+              key={`${nameOf(chosen)} ${String(chosen.placed.shape.cNvPrId)}`}
+              name={nameOf(chosen)}
+              shape={shapeName(chosen.placed.shape)}
+              frame={chosen.placed.frame}
               unit={unit}
               stage={{ width, height: stageHeight }}
               fill={{
-                value: fill === null ? null : hexOf(fill),
-                refused: FILL_REFUSED[chosen.shape.kind] ?? null,
+                value: fillOf(chosen),
+                refused: fillRefused(chosen),
                 onPick: (hex, live) => pick('fill', hex, live),
-                onEnd: () => pickEnd('fill'),
+                onEnd: pickEnd,
               }}
               text={{
-                value: textColourOf(chosen, sheet, document.defaultTextStyle),
-                refused: textRefused,
+                value: textColourOf(chosen, parsed.text),
+                refused: textRefused(chosen),
                 onPick: (hex, live) => pick('text', hex, live),
-                onEnd: () => pickEnd('text'),
+                onEnd: pickEnd,
               }}
-              textRefused={textRefused}
-              onText={() => openText(chosen)}
-              onDelete={() => remove(chosen.shape.cNvPrId)}
+              textRefused={textRefused(chosen)}
+              onText={() => openText(chosen, 'end')}
+              onDelete={() => remove(chosen.placed)}
             />
           )}
         </Stage>
@@ -480,7 +475,7 @@ function Editor({ full }: DemoProps) {
         <p
           role="status"
           aria-live="polite"
-          className={`min-w-0 basis-full sm:flex-1 sm:basis-auto ${editor.view?.refused == null ? 'text-fg-muted' : 'text-warn'}`}
+          className={`min-w-0 basis-full sm:flex-1 sm:basis-auto ${refused === null ? 'text-fg-muted' : 'text-warn'}`}
         >
           {status}
         </p>
@@ -507,7 +502,7 @@ function Editor({ full }: DemoProps) {
           {drawn.error === null ? (
             <SvgSource
               svg={drawn.svg}
-              name={`${(name ?? 'deck').replace(/.ppt[xm]$/, '')}-slide-${String(at + 1)}`}
+              name={`${(name ?? 'deck').replace(/\.ppt[xm]$/, '')}-slide-${String(at + 1)}`}
             />
           ) : null}
           <Panel title="Keys">
@@ -516,25 +511,37 @@ function Editor({ full }: DemoProps) {
                 <Kbd>drag</Kbd>
               </dt>
               <dd>
-                move the shape; the arrow keys nudge it a point, with <Kbd>Shift</Kbd> ten
+                move the shape, and <Kbd>Esc</Kbd> puts it back; the arrow keys nudge it a point,
+                with <Kbd>Shift</Kbd> ten
               </dd>
               <dt>
                 <Kbd>double-click</Kbd> / <Kbd>Enter</Kbd>
               </dt>
               <dd>
-                type in the shape; <Kbd>Enter</Kbd> is a new paragraph, <Kbd>Shift</Kbd>+
-                <Kbd>Enter</Kbd> a line break, <Kbd>Esc</Kbd> puts the text back
+                type in the shape or the cell; <Kbd>Enter</Kbd> is a new paragraph, <Kbd>Shift</Kbd>
+                +<Kbd>Enter</Kbd> a line break, <Kbd>Esc</Kbd> puts the text back
               </dd>
               <dt>
-                <Kbd>toolbar</Kbd>
+                <Kbd>Tab</Kbd> / <Kbd>Shift</Kbd>+<Kbd>Tab</Kbd>
               </dt>
               <dd>
-                Fill and Text each open eight swatches and a picker; a colour is one undo step
+                the next cell of a table, or the one before it; with a cell selected the arrow keys
+                go to the one beside it, and a letter is typed over its text
+              </dd>
+              <dt>
+                <Kbd>Alt</Kbd>+<Kbd>F10</Kbd>
+              </dt>
+              <dd>
+                the toolbar, whose Fill and Text each open eight swatches and a picker; a colour is
+                one undo step, and <Kbd>Esc</Kbd> goes back to the slide
               </dd>
               <dt>
                 <Kbd>Delete</Kbd>
               </dt>
-              <dd>remove the shape</dd>
+              <dd>
+                remove the shape, or empty the cell; <Kbd>Esc</Kbd> first goes from a cell to its
+                table
+              </dd>
               <dt>
                 <Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> / <Kbd>Ctrl</Kbd>+<Kbd>Y</Kbd>
               </dt>
@@ -549,10 +556,12 @@ function Editor({ full }: DemoProps) {
           <Callout kind="honest">
             <p>
               Move, fill, colour the text, type and delete - not yet resize, rotate, add a shape,
-              pick a font, a size or a bullet, which are phases 5 and 6. Typing over a paragraph
-              keeps its first run's formatting and drops the others'. A dragged placeholder gets a
-              position of its own, as PowerPoint writes it; Reset and Change Layout, which take it
-              back, are phase 7. Charts, tables and SmartArt can be moved and deleted but are drawn
+              pick a font, a size or a bullet, which are phases 5 and 6. What you type takes the
+              look of the text it replaces or follows, as in PowerPoint, though the box you type in
+              shows one look until it closes. A table's cells take text and colours one at a time;
+              its rows and columns cannot yet be added, removed or resized. A dragged placeholder
+              gets a position of its own, as PowerPoint writes it; Reset and Change Layout, which
+              take it back, are phase 7. Charts and SmartArt can be moved and deleted but are drawn
               as frames until their phases draw them.
             </p>
           </Callout>

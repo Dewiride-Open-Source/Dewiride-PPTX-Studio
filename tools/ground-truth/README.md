@@ -248,7 +248,7 @@ The measurement is C5's again and cheaper still: a leaf inside a group has no sl
 own, the group's transform gives it one, and `Shape.Left` reports it. Confirmed against PowerPoint's
 own output to four decimal places — a child of a group turned 30 degrees and mirrored reported
 `L=321.2435302734375`, and `x="4079793"` appears in the file once that group is ungrouped. So 46 of
-the 65 probes need no bitmap at all.
+the 67 probes need no bitmap at all.
 
 Four things worth copying:
 
@@ -283,20 +283,20 @@ npx prettier --write corpus/ground-truth/tables.json
 A table cell has four attributes that say the same thing twice: `gridSpan`/`rowSpan` on the cell
 that grows, `hMerge`/`vMerge` on the cells it grows over. The schema ties neither pair to the other,
 so the probes disagree on purpose — a span with no flag, a flag with no span, spans that collide,
-spans past the edge, negative spans, rows with the wrong number of cells — and 82 packages of one
+spans past the edge, negative spans, rows with the wrong number of cells — and 95 packages of one
 table each ask PowerPoint which cell every grid position belongs to.
 
 **The object model answers the occupancy question directly.** `Table.Cell(r, c).Shape` reports a
 rectangle for every position, and a covered position reports its _anchor's_: the second cell of a
 two-column merge answers `216 × 36` at the first cell's left edge. So every candidate rule predicts a
 rectangle per position from the column widths and row heights PowerPoint also reports, and one
-number per position decides — no bitmap, no fitting. Six candidates were scored and one fits all 76
-probes PowerPoint opened as written; the flags-only reading a person writes first fits 52.
+number per position decides — no bitmap, no fitting. Seven candidates were scored and one fits all 89
+probes PowerPoint opened as written; the flags-only reading a person writes first fits 57.
 
 Three more things the same run settled: the frame's `a:ext` says nothing about how big a table is
-drawn (the grid's sums do, 76/76 against 62/76), `a:tr/@h` is a minimum the content grows
-(72/72 against 68/72), and a column is never narrower than its cells' side margins plus two points
-(75/75 against 71/75 for "as written"). The `resaved/` copies are what PowerPoint wrote back: a
+drawn (the grid's sums do, 89/89 against 75/89), `a:tr/@h` is a minimum the content grows
+(85/85 against 81/85), and a column is never narrower than its cells' side margins plus two points
+(88/88 against 84/88 for "as written"). The `resaved/` copies are what PowerPoint wrote back: a
 missing flag added, a stray one dropped, a losing span deleted, a short row padded, a fifth cell
 dropped, an unknown `a:tableStyleId` discarded and a built-in one kept.
 
@@ -306,7 +306,7 @@ scored against the markup PowerPoint's own writer produces — including its can
 block merge, which puts `rowSpan` on every horizontally covered cell of the anchor's row and
 `gridSpan` on every vertically covered cell of its column.
 
-### C8 — the built-in table styles, and which one a table draws _(added in 4.2)_
+### C8 — the built-in table styles, and which style a table draws _(added in 4.2, asked again in 4.4)_
 
 ```bash
 powershell -File tools/ground-truth/model/tables/styles/author.ps1 -Dir <dir> -Discover
@@ -327,11 +327,16 @@ the decks, so `ppt/tableStyles.xml` carries PowerPoint's serialisation of all 74
 in a second PowerPoint process: it re-applies every style in two sweeps, which is the second
 serialisation the analysis compares against.
 
-The probes are one table per package in three themes of our own, each drawn at one pixel per point
-and compared region for region with a control: a built-in's own definition, or direct borders for
-the grid. Every question has one winner and every rival misses: a table draws the built-in its GUID
-names, in any case, whatever the package's part says (230/230, 7/7); anything else draws a 1-pt
-black grid (3/3 against the theme's `dk1` and `tx1`); an inline style resolves by its `@styleId`.
+The probes are 92 packages in three themes of our own, a table to a slide, each drawn at one pixel
+per point and compared region for region with a control: a built-in no file defines, or direct
+borders for the grid. The analysis throws where the picture and PowerPoint's object model name two
+styles. Every question has one winner and every rival misses: a table draws the style its file
+defines under the GUID (11/11 custom, 7/7 redefined), its list's before an inline one's (10/10); else
+the built-in of that GUID, in any case (230/230); anything else draws a 1-pt black grid.
+
+**Never judge a file's own styles or embedded fonts by `Slide.Export`.** It draws a copy of the slide
+that has neither (38 of 79 tables here), while `Presentation.Export`, the screen, a PDF and the
+object model all have both (ADR 0073).
 
 ### C9 — the thirteen-part cascade, cell by cell and edge by edge _(added in 4.3)_
 
@@ -380,6 +385,195 @@ them in. A dash is drawn dashed; a padded position owns its edges as an empty ce
 is the anchor's own, across its span, mirrored in rtl; `a:tblPr`'s effect list replaces `tblBg`'s,
 and both follow the grid. Two full reads in separate sessions agreed byte for byte on the 10,370
 slides both read.
+
+### C10 — how tall a table's rows are, and where a cell's text goes _(added in 4.4)_
+
+```bash
+node tools/ground-truth/render/tables/layout/build-deck.ts <dir>
+powershell -File tools/ground-truth/render/tables/layout/read.ps1 -Dir <dir> [-Decks <id>,<id>]
+node tools/ground-truth/render/tables/layout/analyse.ts <dir> --fixture
+```
+
+127 tables set in Courier New, so every width is arithmetic and a model can say where each line of
+text belongs before PowerPoint is asked. The object model reports every cell's rectangle and the
+EMF export every string's origin, and a probe fits only when all of them do, to 0.13 pt.
+
+A row is as tall as the tallest text in it with its margins, never shorter than `a:tr/@h`, and that
+text is measured as a text box's is but for two things: its last line is trimmed as any last line,
+and the space before its first paragraph and after its last is dropped. What a cell spanning rows
+still lacks goes to the last of them, settled as each row closes. A column is held open by two
+points and the side margins of the cells that start and end there. Vertical text never makes a row
+taller, and a cell with no `a:txBody`, or a position with no `a:tc`, holds one empty line at 18
+points. The frame's own turn, mirror and size are ignored: a table keeps the frame's top corner, the
+right one where it runs right to left, and stands upright at its own size in any group.
+
+`analyse.ts --show <probe>` prints one probe beside its prediction. A question whose probes cannot
+tell a rival from the rule stops `build-deck.ts` before PowerPoint is opened.
+
+### C11 — where a table's borders start and end, and what is painted when _(added in 4.4)_
+
+```bash
+node tools/ground-truth/render/tables/borders/build-deck.ts <dir>
+powershell -File tools/ground-truth/render/tables/borders/read.ps1 -Dir <dir> [-Decks <id>,<id>]
+node tools/ground-truth/render/tables/borders/analyse.ts <dir> --fixture
+```
+
+C9 settled which line each edge of the grid draws. C11 asks what is drawn with it, and reads the
+answer whole: an EMF holds every polygon and stroke in the order it was painted, so a model predicts
+the list of figures, and a probe fits when both lists agree corner for corner and in order. 149
+tables, 17 questions, in two files in `corpus/ground-truth/table-borders/`: `lines.json` for what a
+line is, and `order.json` for what is painted over what.
+
+Neighbouring edges are one stroke only where their pens are _written_ alike: an explicit
+`cap="flat"` beside a pen that leaves it out is a second stroke. A stroke that stops at a grid point
+runs on by half the widest line crossing there; where two widths meet in one line the wider runs on
+and the narrower is cut back. A dash is counted from the stroke's lengthened start, or from under its
+head. An inset pen's dashes, caps and heads are those of a pen twice as wide, as C13 finds of a
+shape's. Inner verticals are painted first, then inner horizontals, the first side, the other, the top,
+the bottom, and the diagonals, with the borders that have a gradient after all of them. The texts come
+last, row by row and the right one first, which in a right-to-left table is the first column's. A
+gradient's angle is the slide's, whichever way its border runs.
+
+Three things about the instrument cost a reading each. **A figure inside a path bracket paints
+nothing**: it is a clip. **Round-capped dashes are filled paths**, not strokes. And **a gradient is
+strips**, which a clip lets run a unit past the figure they fill.
+
+### C12 — what a pixel shows of a table _(added in 4.4)_
+
+```bash
+node tools/ground-truth/render/tables/pixels/build-deck.ts <dir>
+powershell -File tools/ground-truth/render/tables/pixels/read.ps1 -Dir <dir> [-Decks <id>,<id>]
+node tools/ground-truth/render/tables/pixels/analyse.ts <dir> --fixture
+```
+
+Twelve tables to a slide, exported at five widths, which takes ten seconds to read. 284 probes,
+17 questions. `models.ts` draws C11's strokes through `lib/raster.ts`, the PNG export's own way of
+sampling, and a probe fits when **no pixel of any of its pictures** differs by more than rounding.
+Each deck has a fixture of its own in `corpus/ground-truth/table-pixels/`.
+
+A plain pen of a pixel and a half or less is drawn one pixel wide, whatever its cap and rails, with a
+point half a pixel long at each end. One with dashes or heads keeps its own width. A border is
+antialiased where it lies, by eight samples across and four down from the pixel's corner, which is
+the partial coverage C9 left open. A fill takes the pixels whose centre it covers.
+
+A border's heads are sized from its pen as it is written, at every scale: an open arrow whatever the
+pen is, a filled head from two units at least. PowerPoint counts its thinnest pens in that unit, which
+is 2²⁴ ten-thousandths of an EMU or 0.132 pt. Up to one unit a border with dashes or heads is one
+pixel wide at every scale, and its dashes are counted in the unit. A line with a gradient or a
+pattern, and a diagonal, have a shape's heads.
+
+A diagonal is no border but a shape's line: its pen is whole pixels wide, an odd one half a pixel
+down and right, as F3 found of shapes, and its ends lie a whole number of pixels from the table's
+corner. A line with a gradient or a pattern lies the same way, as wide as it is written, so one of
+no width is not drawn, and is painted over every line of one colour. Such a line with an inset pen
+counts its dashes in half its width and has no square caps; under a round one PowerPoint cuts a wedge
+out of it from end to end, which no probe here asks.
+
+A pattern starts at the slide's corner whatever it fills: fourteen tables, shapes and lines, turned,
+mirrored, scaled and grouped, all draw one unmoved grid. That is also how the 54 tiles C3 read at
+each shape's corner became tiles that start at the slide's.
+
+Two ladders of tables a few EMU apart find how a corner is rounded: a line's goes to the nearest
+1/256 of a pixel and then to the sixteenth at or past it, a fill's to the nearest sixteenth. Where a
+corner lies within a few single-precision steps of the turn PowerPoint keeps it either way, so such
+a picture is scored both ways and left out of the fixture.
+
+### C13 — how a line meets its arrowhead, its caps and its dashes _(added in 4.4)_
+
+```bash
+node tools/ground-truth/paint/line-ends/build-deck.ts <dir>
+powershell -File tools/ground-truth/paint/line-ends/read.ps1 -Dir <dir>
+node tools/ground-truth/paint/line-ends/analyse.ts <dir> --fixture
+```
+
+C4 read an arrowhead's width and length off a picture. C13 reads the head itself, as the polygon the
+EMF holds, and the line it was fitted to. 569 lines answer 29 questions. 212 of them are read from the
+EMF, each fitting only when every figure painted of it is where the model puts it, corner for corner
+and in order; 357 are asked of pixels, exported at a pixel to the point, which `pixels.ts` predicts
+through `lib/raster.ts` as C12 does. The fixture is five files in `corpus/ground-truth/line-ends/`:
+`figures.json`, `pixels.json`, `thin.json` for pens of a pixel and less, `inset.json` for a pen of
+`algn="in"`, and `curved.json` for one along a curve.
+
+The line stops **inside** its head, and the head points away from where the line leaves a circle
+about its end whose radius is the head's own reach, which no rival — the tangent, the head's far
+edge, the cut — gets right on more than 6 of 15 bends. Dashes are counted from the cut. The first
+open path of a shape takes the head at its start and the last the one at its end. A closed outline's
+dashes begin with its last edge, not its first point.
+
+**A shape's box is put on whole pixels and its geometry drawn in that**, so a bend inside the box lies
+between them. A shape turned by other than quarters lies where it is turned to, its line as wide as it
+is written. A line under a pixel and a half wide is what a square on its corner sweeps, as C12 finds of
+a table's diagonal, curves and closed outlines too: but not one with a head or dashes, nor one turned
+by other than halves.
+
+**An inset pen is one side of a pen twice as wide**: the right one, by the way the line runs before its
+shape is mirrored, so inside an outline that goes round to the right and outside any other. Its heads,
+dashes and caps are the wider pen's. PowerPoint also draws an outline that turns one way at every
+corner a pixel larger each way under such a pen, which is F3's one pixel up, and leaves any other alone.
+
+**A curve is cut into chords first**, and all of that is done to the chords. PowerPoint goes along it in
+steps, halved until the curve bends a quarter of a pixel or less, and cuts how far a step goes down to
+1/1024 of a sixteenth of a pixel at each halving. A round join has no corner where two chords turn by
+less than 8.11 degrees.
+
+Two traps. **A dash that ends exactly on a corner** is on either side of it by a sum's rounding, so no
+probe may ask it. And **a closed preset of no height** is not flat to PowerPoint, which draws its two
+sides a pixel apart; a custom geometry with the same corners is.
+
+### C14 — what PowerPoint writes when one cell is edited _(added in 4.4)_
+
+```bash
+node tools/ground-truth/model/tables/edits/build-deck.ts <dir>
+powershell -File tools/ground-truth/model/tables/edits/author.ps1 -Dir <dir>
+node tools/ground-truth/model/tables/edits/analyse.ts <dir> --fixture
+```
+
+An editor's answer is markup, so the question is asked in markup: PowerPoint opens a deck of 137
+tables, makes one edit to one cell of each, and saves before and after. `models.ts` says what each
+reading of the edit would have left there, and `analyse.ts` throws where an edit changed anything but
+one cell. The two saves of both passes take thirteen seconds.
+
+`replay.test.ts` holds the site's editor to the same 137 answers, and to the rules on a thousand random
+edits of random cells. `verify-edits.ts` asks the question the other way round: it writes the 137 cells
+as our editor leaves them, `author.ps1 -Deck ours -NoEdit` has PowerPoint open and save them, and each
+table must hold what it holds after PowerPoint's own edit.
+
+### C15 — what a picture's border goes round _(added in 4.4)_
+
+```bash
+node tools/ground-truth/paint/picture-borders/build-deck.ts <dir>
+powershell -File tools/ground-truth/paint/picture-borders/read.ps1 -Dir <dir>
+node tools/ground-truth/paint/picture-borders/analyse.ts <dir> --fixture
+```
+
+A border lies outside its picture, and only a rectangle's was ever measured. C15 cuts 392 pictures to
+every preset and to custom paths, and reads the lines PowerPoint drew its pen along out of the EMF, corner
+for corner and in order. Seven questions. The pen goes along the outline of what the picture holds
+together with its own lines, half the pen to both sides. It needs `packages/geometry/dist`.
+
+Where an arc brings a run back to its start, PowerPoint's arithmetic can leave a side of next to nothing,
+and its pen turns a corner there. Twelve probes have one, and say which way it `leaves`.
+
+### C16 — what an effect is worked out of _(added in 4.4)_
+
+```bash
+node tools/ground-truth/paint/effects/build-deck.ts <dir>
+powershell -File tools/ground-truth/paint/effects/read.ps1 -Dir <dir>
+node tools/ground-truth/paint/effects/analyse.ts <dir> --fixture
+```
+
+C4 blurred one opaque box. C16 puts 28 drawings, each of which paints more or less than its box, under
+one effect or two, and reads the rectangle each is seen in: 241 probes, 13 questions, thirty seconds.
+The effect looked for is red and the rest black, so that one of two can be read alone, and a shadow is
+thrown clear of everything. Two questions are of strength, and read colours along a row.
+
+`growth.ts` works a glow's and a soft edge's edge out pixel by pixel, by ECMA-376's recipe for
+`a:alphaOutset` and by the two rivals: as a disc moves it, and as a square does. **A box cannot tell the
+three apart**, because the rectangle it is seen in is the same by all of them: a diamond, a triangle and
+an oval do.
+
+Six probes are marked `isWider`: PowerPoint cuts a blur that does not grow to more than is painted there,
+and no reading tried says to what.
 
 ### F2 — what the export does at another width _(added in 3.11)_
 
@@ -529,6 +723,7 @@ lib/                     the harness every experiment shares
   bmp.ts                 sample a pixel out of PowerPoint own bitmap export
   png.ts                 the same out of its PNG export, palette images included
   emf.ts                 enough of EMF to read what PowerPoint drew, in text
+  raster.ts              the PNG export's sampling, so a model can say what each pixel is
 
 fonts/                   -> packages/fonts (phase 8)
   format/                sfnt.ts, eot.ts - the containers, read and written
@@ -537,16 +732,23 @@ fonts/                   -> packages/fonts (phase 8)
 paint/                   -> packages/paint
   colour/transforms/     C   - 214 swatches: tint, shade, lumMod, satMod
   colour/bases/          C2  - 259 more: the six bases, alpha, clrMap, percentages
-  fills/                 C3  - 144 probes: gradients, the 54 tiles, 15 hostile
-  lines/                 C4  - 213 probes: dashes, caps, joins, arrowheads
+  fills/                 C3  - 182 probes: gradients, the 54 tiles, 15 hostile
+  lines/                 C4  - 213 probes: dashes, caps, joins, compound lines
+  line-ends/             C13 - 569 probes: heads, the cut, caps, dashes, thin and inset pens, and pixels
+  picture-borders/       C15 - 392 probes: what the border of a picture goes round
+  effects/               C16 - 241 probes: what shadows, glows, blurs and soft edges are worked out of
 
 model/                   -> packages/model
   sheets/                C5  - 114 probes: matching, inheritance
   tables/grid/           C7  - 82 probes: the occupancy grid, row heights, column widths
-  tables/styles/         C8  - the 74 built-in styles, and 84 probes: which one a table draws
+  tables/styles/         C8  - the 74 built-in styles, and 92 probes: which style a table draws
   tables/cascade/        C9  - 10,505 slides: which parts reach a cell, and which wins
+  tables/edits/          C14 - 137 edits of a cell, as PowerPoint saved them
 render/                  -> packages/render-*
-  transforms/            C6  - 65 probes: group maps, turns, compositing
+  transforms/            C6  - 67 probes: group maps, turns, compositing
+  tables/layout/         C10 - 127 probes: row heights, column floors, where a cell's text goes
+  tables/borders/        C11 - 149 probes: a border's ends, dashes, rails, inset pens, and the order of paint
+  tables/pixels/         C12 - 284 probes: thin pens, heads, coverage, corners, diagonals, gradients, fills, patterns
   text/                  T8  - 160 probes: the turn, the baseline, alignment, rules
 
 text/                    -> packages/text
@@ -576,9 +778,11 @@ Every experiment has the same file names for the same roles, and only the ones i
 | `build-fonts.ts`  | writes the probe fonts to a directory, for an experiment on real ones |
 | `author.ps1`      | makes PowerPoint author the same thing, so it names its own values    |
 | `read.ps1`        | reads the decks back over COM, and exports what is needed             |
+| `models.ts`       | the rules and their rivals, as functions of a probe                   |
 | `analyse.ts`      | scores the candidate models and emits the fixture                     |
 | `write-tables.ts` | turns the fixture into a table a package ships                        |
 | `score.ts`        | the verdict as a pure function, where the experiment is also a gate   |
+| `verify-*.ts`     | puts what we made of the same probes to the same question             |
 
 `analyse.ts` throws rather than emitting a fixture it cannot fit perfectly. That is the point of
 the whole directory: a model that scores 46 of 46 is a finding, and one that scores 45 is a

@@ -233,9 +233,6 @@ function sampleTile(bmp: Bitmap, probe: ProbeInput): Tile {
     px.push(row);
   }
 
-  // The two ends of the tile are its darkest and lightest pixels, which keeps
-  // this working for the themed and translucent pattern probes as well as for
-  // the plain black-on-white ones.
   const luma = (p: [number, number, number]): number =>
     0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
   let dark = px[0]![0]!;
@@ -245,6 +242,17 @@ function sampleTile(bmp: Bitmap, probe: ProbeInput): Tile {
       if (luma(p) < luma(dark)) dark = p;
       if (luma(p) > luma(light)) light = p;
     }
+  }
+  // Two plain colours are the tile's ends as written: an antialiased one need not reach either.
+  const written = ['fgClr', 'bgClr'].map(
+    (tag) =>
+      new RegExp(`<a:${tag}><a:srgbClr val="([0-9A-Fa-f]{6})"/></a:${tag}>`).exec(probe.fill)?.[1],
+  );
+  if (written.every((one) => one !== undefined)) {
+    const ends = written.map(
+      (one) => [0, 2, 4].map((i) => parseInt(one.slice(i, i + 2), 16)) as [number, number, number],
+    );
+    [dark, light] = ends.sort((a, b) => luma(a) - luma(b)) as [typeof dark, typeof light];
   }
   // Which end is the foreground comes from the markup, not from the pixels.
   //

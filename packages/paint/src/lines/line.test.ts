@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import pictures from '../../../../corpus/ground-truth/line-ends/pixels.json' with { type: 'json' };
 import lines from '../../../../corpus/ground-truth/lines.json' with { type: 'json' };
 import snap from '../../../../corpus/ground-truth/snap.json' with { type: 'json' };
 import zoom from '../../../../corpus/ground-truth/zoom.json' with { type: 'json' };
 import { PaintError } from '../errors.js';
 import { COMPOUND_RUNS } from './compound-table.js';
 import { PRESET_DASHES, PRESET_DASH_NAMES, isPresetDashName } from './dash-table.js';
-import { MARKERS, MARKER_SIZE } from './marker-table.js';
 import {
   DEFAULT_LINE_CAP,
   DEFAULT_LINE_JOIN,
@@ -16,11 +16,6 @@ import {
   dashArray,
   dashSegments,
   devicePen,
-  deviceStrokeWidth,
-  markerGeometry,
-  markerPen,
-  MIN_MARKER_PEN,
-  markerOvershoot,
   resolveLine,
   svgStroke,
   type Line,
@@ -33,16 +28,20 @@ import {
   anchorPoint,
   blurSigma,
   effectFilter,
-  effectMargin,
+  filterRegion,
   glowGeometry,
-  shadowBox,
+  innerShadowFilter,
+  movedBox,
   shadowMatrix,
   shadowOffset,
   softEdgeGeometry,
   type Box,
   type Effect,
+  type FilterGraph,
+  type FloodColor,
   type OuterShadow,
 } from '../effect.js';
+import { zoomCases } from '../testing/zoom.js';
 import type { Color } from '../types.js';
 
 /* -------------------------------------------------------------------------- */
@@ -201,6 +200,16 @@ describe('the eleven preset dash arrays', () => {
     expect(Object.keys(scaling).sort()).toEqual(['24', '3', '6']);
   });
 
+  it('is none for a line that is solid, however it says so, or has no width to dash by', () => {
+    const dashOf = (line: Partial<Line>) => resolveLine({ ...blankLine(), ...line }).dash;
+    const dash = { kind: 'preset', val: 'dash' } as const;
+    expect(dashOf({ dash: null })).toBeNull();
+    expect(dashOf({ dash: { kind: 'preset', val: 'solid' } })).toBeNull();
+    expect(dashOf({ dash: { kind: 'custom', stops: [] } })).toBeNull();
+    expect(dashOf({ dash, w: 0 })).toBeNull();
+    expect(dashOf({ dash })).toEqual(PRESET_DASHES['dash']);
+  });
+
   it('rejects a name outside the eleven with a typed error', () => {
     expect(isPresetDashName('dotDotDash')).toBe(false);
     try {
@@ -243,28 +252,49 @@ describe('the cap', () => {
     }
   });
 
-  it('compensates a round cap so a dot paints one width and not two', () => {
+  it('puts a round cap inside its dash, so a dot paints one width and not two', () => {
     const w = 12700;
-    const dot = PRESET_DASHES['dot']!;
-    expect(dashArray(dot, w, 'flat')).toEqual([w, 3 * w]);
-    // Shortened by a width and the gap lengthened by one, so the round cap adds
-    // the width back and the period is unchanged.
-    expect(dashArray(dot, w, 'rnd')).toEqual([0, 4 * w]);
-    expect(dashArray(dot, w, 'sq')).toEqual([0, 4 * w]);
-    const period = (a: number[]): number => a.reduce((x, y) => x + y, 0);
-    expect(period(dashArray(dot, w, 'rnd'))).toBe(period(dashArray(dot, w, 'flat')));
-  });
-
-  it('compensates a longer dash the same way', () => {
-    const w = 12700;
+    // Shorter by a width with the gap as much longer: the round cap adds the width back.
     expect(dashArray(PRESET_DASHES['dash']!, w, 'rnd')).toEqual([3 * w, 4 * w]);
     expect(dashArray(PRESET_DASHES['dash']!, w, 'flat')).toEqual([4 * w, 3 * w]);
   });
 
-  it('clamps rather than dropping a segment a cap would make negative', () => {
+  it('draws a round dot along a line a thousandth of its width long, whatever the width', () => {
+    // C13 drew its dots so at two points and at nine; a preset's own dot is as short as its caps.
+    for (const w of [2 * 12700, 9 * 12700]) {
+      const [on, off] = dashArray(PRESET_DASHES['sysDot']!, w, 'rnd');
+      expect(on).toBeCloseTo(w / 1000, 6);
+      expect(off).toBe(2 * w);
+    }
+  });
+
+  it('makes every dash and every gap a thousandth of the width at least (C13, `least`)', () => {
+    const w = 10_000;
+    const none = [{ d: 0, sp: 0 }];
+    expect(dashArray([{ d: 0, sp: 0.5 }], w, 'flat')).toEqual([10, 5000]);
+    expect(dashArray([{ d: 0.5, sp: 0 }], w, 'sq')).toEqual([5000, 10]);
+    expect(dashArray([{ d: 0.0005, sp: 0.002 }], w, 'flat')).toEqual([10, 20]);
+    expect(dashArray(none, w, 'flat')).toEqual([10, 10]);
+    // A round cap's gap is the least of one before it is given the width its caps take.
+    const [on, off] = dashArray(none, w, 'rnd');
+    expect(on).toBe(10);
+    expect(off).toBeCloseTo(10_010, 6);
+  });
+
+  it('leaves the dashes of a square cap flat, and says so to SVG', () => {
     const w = 12700;
-    // sysDot is [1, 1]: with a cap the dash goes to zero and cannot go below.
-    expect(dashArray(PRESET_DASHES['sysDot']!, w, 'rnd')).toEqual([0, 2 * w]);
+    for (const name of ['dot', 'dash', 'sysDot'] as const) {
+      expect(dashArray(PRESET_DASHES[name]!, w, 'sq')).toEqual(
+        dashArray(PRESET_DASHES[name]!, w, 'flat'),
+      );
+    }
+    const line = { ...blankLine(), w, cap: 'sq' as const };
+    expect(svgStroke(resolveLine(line))['stroke-linecap']).toBe('square');
+    const dashed = resolveLine({ ...line, dash: { kind: 'preset', val: 'sysDot' } });
+    expect(svgStroke(dashed)['stroke-linecap']).toBe('butt');
+    // A custom dash with nothing in it is a solid line, its cap with it.
+    const empty = svgStroke(resolveLine({ ...line, dash: { kind: 'custom', stops: [] } }));
+    expect([empty['stroke-linecap'], empty['stroke-dasharray']]).toEqual(['square', null]);
   });
 });
 
@@ -304,7 +334,7 @@ describe('width and alignment', () => {
     expect(resolveLine(blankLine()).algn).toBe('ctr');
   });
 
-  it('puts algn="in" wholly inside the shape', () => {
+  it('puts algn="in" right of the way a path runs, which is wholly inside a rectangle', () => {
     const alignment = finding<Record<string, { outside: number }>>('alignment');
     // Half a point is one pixel of antialiasing at the export resolution; the
     // centred cases are out by ten points, which is half the stroke.
@@ -318,34 +348,9 @@ describe('width and alignment', () => {
 /* the width at another export width (F2)                                     */
 /* -------------------------------------------------------------------------- */
 
-/** F2's measure of one probe at one export width, in pixels of that export. */
-interface ZoomMeasure {
-  readonly inkPx?: number;
-  readonly periodPx?: number | null;
-  readonly coverage?: number;
-  readonly boxH?: number;
-}
-
-/** Every F2 case of a family: the probe, its device scale, and what PowerPoint drew. */
-function zoomCases(
-  family: string,
-): { id: string; widthPt: number; scale: number; seen: ZoomMeasure }[] {
-  const out: { id: string; widthPt: number; scale: number; seen: ZoomMeasure }[] = [];
-  const measured = zoom.measured as Record<string, Record<string, ZoomMeasure>>;
-  for (const probe of zoom.probes) {
-    if (probe.family !== family) continue;
-    for (const width of zoom.widths) {
-      const seen = measured[probe.id]?.[String(width)];
-      if (seen === undefined) continue;
-      out.push({ id: probe.id, widthPt: probe.widthPt ?? 0, scale: width / zoom.slide.w, seen });
-    }
-  }
-  return out;
-}
-
 describe('the width at another export width, re-derived from F2', () => {
   const drawnPx = (widthPt: number, scale: number): number =>
-    (deviceStrokeWidth(widthPt * EMU_PER_POINT, scale) / EMU_PER_POINT) * scale;
+    (devicePen(widthPt * EMU_PER_POINT, scale).width / EMU_PER_POINT) * scale;
 
   it('draws a hairline as one device pixel at every width, 42 of 42', () => {
     const cases = zoomCases('hairline');
@@ -391,7 +396,7 @@ describe('the width at another export width, re-derived from F2', () => {
     expect(cases).toHaveLength(7);
     const dashed = resolveLine({ ...blankLine(), w: 3175, dash: { kind: 'preset', val: 'dash' } });
     for (const c of cases) {
-      const drawn = deviceStrokeWidth(dashed.width, c.scale);
+      const drawn = devicePen(dashed.width, c.scale).width;
       const array = svgStroke(dashed, drawn)['stroke-dasharray'] ?? [];
       const periodPx = (array.reduce((a, b) => a + b, 0) / EMU_PER_POINT) * c.scale;
       expect(Math.abs(periodPx - (c.seen.periodPx ?? 0))).toBeLessThanOrEqual(zoom.tolerancePx);
@@ -410,43 +415,42 @@ describe('the width at another export width, re-derived from F2', () => {
     expect(zoom.findings.dashOnHairline).toBe('D1');
   });
 
-  it('sizes a line end from a two-point pen at or under two points, else the drawn stroke, 49 of 49', () => {
-    const cases = zoomCases('marker');
-    expect(cases).toHaveLength(49);
-    // The probes' heads are lg: five pens across, read as the ink height at the back.
-    const headPx = (widthPt: number, scale: number): number =>
-      (5 * markerPen(widthPt * EMU_PER_POINT, scale) * scale) / EMU_PER_POINT;
-    for (const c of cases) {
-      expect(Math.abs((c.seen.boxH ?? 0) - headPx(c.widthPt, c.scale))).toBeLessThanOrEqual(
-        zoom.boxTolerancePx,
-      );
-    }
-    expect(zoom.findings.markerOnHairline).toBe('M8');
-    // Below two points the pen is two points, not rounded: 12.5 px at 1.25 px/pt, where a
-    // whole-pixel pen says 15 and the export drew 12.
-    expect(headPx(0, 1.25)).toBe(12.5);
-    expect(5 * Math.round(2 * 1.25)).toBe(15);
-    // And never under a device pixel: five pixels at 240 wide, where two points is half of one.
-    expect(headPx(0, 0.25)).toBe(5);
-    // Above two points it is the drawn stroke: 2.5 pt at 960 wide is three pixels, so fifteen.
-    expect(headPx(2.5, 1)).toBe(15);
-    // No device names no rounding: two points, or the width.
-    expect(markerPen(0, null)).toBe(MIN_MARKER_PEN);
-    expect(markerPen(3 * EMU_PER_POINT, null)).toBe(3 * EMU_PER_POINT);
-  });
-
-  it('refutes the seven marker readings that scale from the nominal or the drawn width alone', () => {
-    const losers = zoom.candidates.marker.filter((score) => score.model !== 'M8');
-    expect(losers).toHaveLength(7);
-    for (const score of losers) expect(score.fits).toBeLessThan(score.of);
-  });
-
   it('refuses a device scale under the floor strokes are rounded for', () => {
-    expect(() => deviceStrokeWidth(12700, 0)).toThrow(PaintError);
-    expect(() => deviceStrokeWidth(12700, Number.NaN)).toThrow(PaintError);
-    expect(() => deviceStrokeWidth(12700, 0.04)).toThrow(PaintError);
+    expect(() => devicePen(12700, 0)).toThrow(PaintError);
+    expect(() => devicePen(12700, Number.NaN)).toThrow(PaintError);
+    expect(() => devicePen(12700, 0.04)).toThrow(PaintError);
     // At the floor a hairline is twenty points, the widest one device pixel ever is.
-    expect(deviceStrokeWidth(0, 0.05)).toBe(20 * 12700);
+    expect(devicePen(0, 0.05).width).toBe(20 * 12700);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* the pen of a shape turned by other than quarters (C13)                     */
+/* -------------------------------------------------------------------------- */
+
+describe('the pen of a shape turned by other than quarters', () => {
+  const aslant = (widthPt: number, scale: number): { px: number; shift: number } => {
+    const { width, shift } = devicePen(widthPt * EMU_PER_POINT, scale, true);
+    return { px: (width / EMU_PER_POINT) * scale, shift };
+  };
+
+  it('is as wide as it is written and a pixel at least, and is not moved', () => {
+    expect(aslant(2.4, 1).px).toBeCloseTo(2.4, 12);
+    expect(aslant(2.4, 2).px).toBeCloseTo(4.8, 12);
+    expect(aslant(0.5, 1).px).toBe(1);
+    expect(aslant(0, 4).px).toBe(1);
+    for (const widthPt of [0, 0.5, 1, 2.4, 3]) expect(aslant(widthPt, 1).shift).toBe(0);
+    // Unturned the same pens are whole pixels, the odd ones half a pixel on.
+    expect(devicePen(2.4 * EMU_PER_POINT, 1)).toEqual({ width: 2 * EMU_PER_POINT, shift: 0 });
+    expect(devicePen(3 * EMU_PER_POINT, 1).shift).toBe(EMU_PER_POINT / 2);
+    expect(() => devicePen(12700, 0.04, true)).toThrow(PaintError);
+  });
+
+  it('is what every one of the turned lines was drawn with, and whole pixels are not', () => {
+    const turned = pictures.findings.find(({ question }) => question === 'turned');
+    expect(turned?.winner).toBe('asWritten');
+    expect(turned?.fits).toBe('28/28');
+    expect(turned?.rivals).toMatchObject({ wholePen: '20/28' });
   });
 });
 
@@ -691,127 +695,6 @@ describe('joins', () => {
 });
 
 /* -------------------------------------------------------------------------- */
-/* arrowheads                                                                 */
-/* -------------------------------------------------------------------------- */
-
-describe('arrowheads', () => {
-  interface Head {
-    outline: string;
-    length: number;
-    width: number;
-    notch: number;
-    fillRatio: number;
-  }
-  const HEADS = finding<Record<string, Head>>('arrowheads');
-
-  it('has three sizes, the same three for @len and @w', () => {
-    expect(MARKER_SIZE).toEqual({ sm: 2, med: 3, lg: 5 });
-    for (const [size, expected] of Object.entries(MARKER_SIZE)) {
-      for (const other of ['sm', 'med', 'lg']) {
-        const byLength = HEADS[`triangle-l${size}-w${other}`]!;
-        const byWidth = HEADS[`triangle-l${other}-w${size}`]!;
-        expect(Math.abs(byLength.length - expected), `len ${size}`).toBeLessThan(0.1);
-        expect(Math.abs(byWidth.width - expected), `w ${size}`).toBeLessThan(0.15);
-      }
-    }
-  });
-
-  it('keeps the same size in stroke widths at 4, 8 and 16 points', () => {
-    const scale =
-      finding<Record<string, { w: number; length: number; width: number }>>('headScale');
-    for (const record of Object.values(scale)) {
-      expect(Math.abs(record.length - 3), `w=${String(record.w)}`).toBeLessThan(0.1);
-      expect(Math.abs(record.width - 3), `w=${String(record.w)}`).toBeLessThan(0.1);
-    }
-    expect(Object.keys(scale)).toHaveLength(2);
-  });
-
-  it('centres a diamond and an oval on the endpoint and tips the rest', () => {
-    const anchors = finding<Record<string, string>>('headAnchors');
-    expect(anchors['diamond']).toBe('centre');
-    expect(anchors['oval']).toBe('centre');
-    expect(anchors['triangle']).toBe('tip');
-    expect(anchors['stealth']).toBe('tip');
-    expect(anchors['arrow']).toBe('tip');
-    expect(MARKERS['diamond']!.anchor).toBe('centre');
-    expect(MARKERS['oval']!.anchor).toBe('centre');
-    expect(MARKERS['triangle']!.anchor).toBe('tip');
-  });
-
-  it('puts the endpoint at the right place along the marker', () => {
-    const w = 12700;
-    const triangle = markerGeometry({ type: 'triangle', w: 'med', len: 'med' }, w)!;
-    expect(triangle.length).toBe(3 * w);
-    expect(triangle.width).toBe(3 * w);
-    // A tip-anchored head sits entirely behind the endpoint.
-    expect(triangle.refX).toBe(3 * w);
-    expect(markerOvershoot({ type: 'triangle', w: 'med', len: 'med' }, w)).toBe(0);
-    // A centred one hangs half its length past it, which is what the ah-both
-    // probe measured: an oval head at a line's start reached 40pt before it.
-    const oval = markerGeometry({ type: 'oval', w: 'lg', len: 'lg' }, w)!;
-    expect(oval.refX).toBe(oval.length / 2);
-    expect(markerOvershoot({ type: 'oval', w: 'lg', len: 'lg' }, w)).toBe(oval.length / 2);
-  });
-
-  it('agrees with the both-ends probe about where an oval head reaches', () => {
-    // A 16pt line from 300 to 700 with a large oval at the head: 5 x 16 = 80pt
-    // long, centred, so 40pt before the start.
-    const both = probe('ah-both');
-    const first = both.edges[0]!.at;
-    expect(300 - first).toBeCloseTo(markerOvershoot({ type: 'oval', w: 'lg', len: 'lg' }, 16), 0);
-  });
-
-  it('separates a stealth from the triangle it shares a silhouette with', () => {
-    const triangle = Object.entries(HEADS).filter(([k]) => k.startsWith('triangle-'));
-    const stealth = Object.entries(HEADS).filter(([k]) => k.startsWith('stealth-'));
-    const mean = (rows: [string, Head][], pick: (h: Head) => number): number =>
-      rows.reduce((a, [, h]) => a + pick(h), 0) / rows.length;
-    // Same silhouette...
-    expect(mean(triangle, (h) => h.length)).toBeCloseTo(
-      mean(stealth, (h) => h.length),
-      0,
-    );
-    // ...and a quarter of it not inked.
-    expect(mean(triangle, (h) => h.fillRatio)).toBeGreaterThan(0.97);
-    expect(mean(stealth, (h) => h.fillRatio)).toBeLessThan(0.9);
-    expect(MARKERS['stealth']!.notch).toBeCloseTo(0.25, 2);
-    expect(MARKERS['triangle']!.notch).toBe(0);
-    expect(MARKERS['stealth']!.path).not.toBe(MARKERS['triangle']!.path);
-  });
-
-  it('treats an open arrow as stroked rather than filled', () => {
-    expect(MARKERS['arrow']!.filled).toBe(false);
-    expect(MARKERS['triangle']!.filled).toBe(true);
-    expect(markerGeometry({ type: 'arrow', w: 'med', len: 'med' }, 12700)!.filled).toBe(false);
-    // Its silhouette is wider than its nominal width, because the V is stroked.
-    expect(HEADS['arrow-lmed-wmed']!.width).toBeGreaterThan(MARKER_SIZE['med']!);
-  });
-
-  it('is nothing at all for type="none"', () => {
-    expect(markerGeometry({ type: 'none', w: 'med', len: 'med' }, 12700)).toBeNull();
-    expect(markerGeometry(null, 12700)).toBeNull();
-    for (const [key, head] of Object.entries(HEADS)) {
-      if (key.startsWith('none-')) expect(head.width).toBe(0);
-    }
-  });
-
-  it('rejects a type or a size outside the enumerations', () => {
-    for (const [end, code] of [
-      [{ type: 'chevron', w: 'med', len: 'med' }, 'LINE_END_UNKNOWN'],
-      [{ type: 'triangle', w: 'xl', len: 'med' }, 'LINE_END_SIZE'],
-    ] as const) {
-      try {
-        markerGeometry(end as never, 12700);
-        expect.unreachable();
-      } catch (error) {
-        expect(error).toBeInstanceOf(PaintError);
-        expect((error as PaintError).code).toBe(code);
-      }
-    }
-  });
-});
-
-/* -------------------------------------------------------------------------- */
 /* the blur, and the three things that use it                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -920,6 +803,8 @@ describe('the blur', () => {
 
 describe('the shadow', () => {
   const BOX: Box = { x: 0, y: 0, w: 100, h: 100 };
+  const shadowBox = (shadow: OuterShadow, box: Box): Box =>
+    movedBox(shadowMatrix(shadow, box), box);
 
   it('points dir=0 along +x and turns it toward +y', () => {
     const dirs = finding<Record<string, { dx: number | null; dy: number | null }>>('shadowDirs');
@@ -1000,6 +885,27 @@ describe('the shadow', () => {
     expect(box.h).toBeCloseTo(55, 6);
   });
 
+  it('is in the rectangle round where its matrix moves the corners of its box', () => {
+    const box: Box = { x: 30, y: 20, w: 100, h: 55 };
+    const matrices = [
+      [1, 0.5, 0.25, 1, 7, 9],
+      [1, 0.5, -0.25, 1, 7, 9],
+      [-2, 0.5, -0.75, -1, 7, 9],
+      [0, 3, -2, 0, -7, 11],
+    ] as const;
+    for (const matrix of matrices) {
+      const [a, b, c, d, e, f] = matrix;
+      const corners = [0, 1, 2, 3].map((i) => {
+        const [x, y] = [box.x + (i % 2) * box.w, box.y + (i >> 1) * box.h];
+        return { x: a * x + c * y + e, y: b * x + d * y + f };
+      });
+      const [across, down] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
+      const { x, y, w, h } = movedBox(matrix, box);
+      expect([x, y]).toEqual([Math.min(...across), Math.min(...down)]);
+      expect([x + w, y + h]).toEqual([Math.max(...across), Math.max(...down)]);
+    }
+  });
+
   it('turns with the shape only when rotWithShape says so', () => {
     const rot = finding<Record<string, { centre: [number, number] | null }>>('rotWithShape');
     const still = rot['shdw-rotwith0']!.centre!;
@@ -1030,77 +936,120 @@ describe('the shadow', () => {
 describe('the filter graph', () => {
   const BOX: Box = { x: 0, y: 0, w: 100000, h: 100000 };
   const BLACK: Color = { space: 'rgb', hex: '000000', transforms: [] } as unknown as Color;
-  const colorOf = (): { css: string; alpha: number } => ({ css: '#000000', alpha: 1 });
-
-  it('reserves room for a shadow that lands outside the shape', () => {
-    const shadow = plainShadow({ dist: 50000, dir: 0, blurRad: 30000 });
-    const margin = effectMargin(shadow, BOX);
-    // Thrown 50000 right, blurred with sigma 10000, three sigmas of reach.
-    expect(margin.right).toBeCloseTo(80000, 0);
-    expect(margin.left).toBeCloseTo(0, 0);
-    expect(margin.top).toBeCloseTo(30000, 0);
+  const colorOf = (): FloodColor => ({ css: '#000000', alpha: 1 });
+  const GLOW: Effect = { kind: 'glow', rad: 30000, color: BLACK };
+  const SOFT: Effect = { kind: 'softEdge', rad: 30000 };
+  const SHADOW = plainShadow({ dist: 40000, dir: 0 });
+  const BLUR: Effect = { kind: 'blur', rad: 30000, grow: true };
+  const KEPT: Effect = { kind: 'blur', rad: 30000, grow: false };
+  const innerShadow = (over: Partial<OuterShadow>): Effect => ({
+    ...plainShadow(over),
+    kind: 'innerShdw',
   });
 
-  it('reserves nothing for effects that only paint inside', () => {
-    for (const effect of [
-      { kind: 'softEdge', rad: 30000 },
-      // The spread goes first. Written the other way round, plainShadow's own
-      // `kind` overwrites the one being asked for and this silently tests an
-      // outer shadow instead.
-      { ...plainShadow({ blurRad: 30000 }), kind: 'innerShdw' },
-    ] as unknown as Effect[]) {
-      const margin = effectMargin(effect, BOX);
-      expect(margin.left + margin.top + margin.right + margin.bottom).toBe(0);
-    }
+  /** How far past what it is of a graph's room goes, on each side. */
+  function roomOf(graph: FilterGraph, ink: Box = BOX): Readonly<Record<string, number>> {
+    const { x, y, w, h } = filterRegion(graph, ink);
+    const [right, bottom] = [x + w - ink.x - ink.w, y + h - ink.y - ink.h];
+    const sides = { left: ink.x - x, top: ink.y - y, right, bottom };
+    return Object.fromEntries(Object.entries(sides).map(([side, by]) => [side, Math.round(by)]));
+  }
+  const graphOf = (effects: readonly Effect[], ink = BOX): FilterGraph =>
+    effectFilter(effects, BOX, ink, colorOf);
+  const all = (by: number) => ({ left: by, top: by, right: by, bottom: by });
+
+  it('has room for a shadow wherever it lands, blurred, scaled or neither', () => {
+    // Thrown 50000 right, blurred with sigma 10000, three sigmas of reach.
+    const soft = plainShadow({ dist: 50000, dir: 0, blurRad: 30000 });
+    expect(roomOf(graphOf([soft]))).toEqual({ left: 0, top: 30000, right: 80000, bottom: 30000 });
+    const hard = plainShadow({ dist: 50000, dir: 10800000 });
+    expect(roomOf(graphOf([hard]))).toEqual({ left: 50000, top: 0, right: 0, bottom: 0 });
+    const doubled = plainShadow({ sx: 200000, sy: 200000 });
+    const room = { left: 50000, top: 100000, right: 50000, bottom: 0 };
+    expect(roomOf(graphOf([doubled]))).toEqual(room);
+  });
+
+  it('has room for what an inner shadow is left bare by', () => {
+    const inner = innerShadow({ dist: 20000, dir: 0, blurRad: 30000 });
+    const room = { left: 50000, top: 30000, right: 10000, bottom: 30000 };
+    expect(roomOf(innerShadowFilter([inner], colorOf))).toEqual(room);
+  });
+
+  it('has room for a shadow of all that is painted before it, and of no more', () => {
+    // A glow reaches 28500 out, and its shadow is thrown up with it.
+    const up = plainShadow({ dist: 40000, dir: 16200000 });
+    expect(roomOf(graphOf([GLOW, up]))).toEqual({ ...all(28500), top: 68500 });
+    // A blur reaches 30000 out until it is cut, and its shadow is of what that leaves.
+    const right = plainShadow({ dist: 100000, dir: 0 });
+    expect(roomOf(graphOf([KEPT, right]))).toEqual({ ...all(30000), right: 100000 });
+  });
+
+  it('takes what is left of a picture to paint as far as all of it does', () => {
+    const left: FilterGraph = [
+      { op: 'offset', in: 'SourceGraphic', result: 'e0', dx: 60000, dy: 0 },
+      { op: 'composite', in: 'SourceGraphic', in2: 'e0', operator: 'out', result: 'e1' },
+      { op: 'offset', in: 'e1', result: 'e2', dx: -30000, dy: 0 },
+    ];
+    expect(roomOf(left)).toEqual({ left: 30000, top: 0, right: 60000, bottom: 0 });
+  });
+
+  it('has room for a glow and a blur on every side, and for a soft edge what its blur gives back', () => {
+    expect(roomOf(graphOf([GLOW]))).toEqual(all(28500));
+    expect(roomOf(graphOf([BLUR]))).toEqual(all(30000));
+    expect(roomOf(graphOf([SOFT]))).toEqual(all(3000));
+  });
+
+  it('cuts a blur that does not grow to all that is painted, and no other', () => {
+    const ink: Box = { x: -5000, y: -8000, w: 120000, h: 130000 };
+    const windowsOf = (...effects: readonly Effect[]) =>
+      graphOf(effects, ink).flatMap((step) => (step.op === 'flood' ? [step.within] : []));
+    expect(windowsOf(KEPT)).toEqual([ink]);
+    const window = { op: 'flood', color: '#000000', opacity: 1, within: ink };
+    expect(graphOf([KEPT], ink)).toContainEqual(expect.objectContaining(window));
+    expect(windowsOf(BLUR)).toEqual([]);
+    // A glow of it is flooded with its color, and is not cut itself.
+    expect(windowsOf(KEPT, GLOW)).toEqual([ink, null]);
+    const glow = 'in(ink, gaussian(grown(in(gaussian(SourceGraphic), window))))';
+    const kept = 'in(gaussian(SourceGraphic), window)';
+    expect(written(graphOf([KEPT, GLOW]))).toBe(`[${glow} < ${kept}]`);
+  });
+
+  it('refuses a graph that reads what nothing before it makes', () => {
+    const lost = { op: 'offset', in: 'e7', result: 'e8', dx: 1, dy: 1 } as const;
+    expect(() => filterRegion([lost], BOX)).toThrow(
+      expect.objectContaining({ code: 'EFFECT_INPUT', token: 'e7' }) as Error,
+    );
   });
 
   /**
-   * Which effect each merge input came from, traced back through the graph.
-   *
-   * Asserting only the number of layers and which one is the shape does not
-   * distinguish "glow above shadow" from "shadow above glow" - both give three
-   * layers ending in the shape, and a mutation that swapped them killed no test
-   * at all until this walked the provenance instead.
+   * A graph as nested calls, from the picture it finishes back to what it is of: which effect is an
+   * effect of which, and what lies over what.
    */
-  function layerOrigins(graph: ReturnType<typeof effectFilter>): string[] {
-    const byResult = new Map(
-      graph.primitives
-        .filter((p) => 'result' in p)
-        .map((p) => [(p as { result: string }).result, p]),
-    );
-    const originOf = (name: string, depth = 0): string => {
-      if (name === 'SourceGraphic') return 'shape';
-      if (name === 'SourceAlpha') return 'alpha';
-      if (depth > 12) return 'deep';
-      const node = byResult.get(name);
-      if (node === undefined) return 'unknown';
-      switch (node.op) {
-        case 'morphology':
-          return node.operator === 'dilate' ? 'glow' : 'softEdge';
-        case 'matrix':
-          return 'outerShdw';
+  function written(graph: FilterGraph): string {
+    const steps = new Map(graph.map((step) => [step.result, step]));
+    const of = (name: string): string => {
+      const step = steps.get(name);
+      if (step === undefined) return name;
+      switch (step.op) {
+        case 'merge':
+          return `[${step.inputs.map(of).join(' < ')}]`;
+        case 'flood':
+          return step.within === null ? 'ink' : 'window';
         case 'composite':
-          // A tint takes its shape from in2, so follow that rather than the flood.
-          return originOf(node.in2, depth + 1);
-        case 'gaussian':
-        case 'offset':
-          return originOf(node.in, depth + 1);
+          return `${step.operator}(${of(step.in)}, ${of(step.in2)})`;
+        case 'spread':
+          return `${step.by > 0 ? 'grown' : 'shrunk'}(${of(step.in)})`;
         default:
-          return node.op;
+          return `${step.op}(${of(step.in)})`;
       }
     };
-    return graph.primitives
-      .filter((p) => p.op === 'merge')
-      .flatMap((p) => (p as { inputs: readonly string[] }).inputs)
-      .map((name) => originOf(name));
+    return of(graph.at(-1)?.result ?? '');
   }
-
   it('paints the glow over the outer shadow, which is not the schema order', () => {
-    const glow: Effect = { kind: 'glow', rad: 20000, color: BLACK };
-    const shadow: Effect = plainShadow({ dist: 40000, dir: 0 });
-    const graph = effectFilter([glow, shadow], BOX, colorOf);
-    // Back to front: the shadow, then the glow over it, then the shape on top.
-    expect(layerOrigins(graph)).toEqual(['outerShdw', 'glow', 'shape']);
+    const glow = 'in(ink, gaussian(grown(SourceGraphic)))';
+    const lit = `[${glow} < SourceGraphic]`;
+    // The shadow is of the glow too, as it is of all that is there before it (C16, `turn`).
+    expect(written(graphOf([GLOW, SHADOW]))).toBe(`[in(ink, matrix(${lit})) < ${lit}]`);
     // Which is what the stacking probe saw: green over red in the band where a
     // 16pt glow and a 30pt shadow both fall.
     const stacking = finding<{ sequence: string[] }>('stacking');
@@ -1109,61 +1058,87 @@ describe('the filter graph', () => {
   });
 
   it('keeps that order however the file happens to list them', () => {
-    const glow: Effect = { kind: 'glow', rad: 20000, color: BLACK };
-    const shadow: Effect = plainShadow({ dist: 40000, dir: 0 });
     // a:effectLst is an xsd:sequence, so a file cannot express an order anyway -
     // which is exactly why the order has to come from the renderer and be the
     // same either way round.
-    expect(layerOrigins(effectFilter([shadow, glow], BOX, colorOf))).toEqual(
-      layerOrigins(effectFilter([glow, shadow], BOX, colorOf)),
+    const listed = [GLOW, SOFT, SHADOW, BLUR];
+    expect(written(graphOf([...listed].reverse()))).toBe(written(graphOf(listed)));
+  });
+
+  it('softens the edges before it blurs, and glows and throws a shadow of what that leaves', () => {
+    const rim = 'gaussian(shrunk(SourceGraphic))';
+    const soft = `in(SourceGraphic, ${rim})`;
+    expect(written(graphOf([SOFT]))).toBe(soft);
+    expect(written(graphOf([SOFT, GLOW]))).toBe(`[in(ink, gaussian(grown(${rim}))) < ${soft}]`);
+    expect(written(graphOf([SOFT, BLUR]))).toBe(`gaussian(${soft})`);
+    const lit = `[in(ink, gaussian(grown(gaussian(${soft})))) < gaussian(${soft})]`;
+    expect(written(graphOf([SOFT, BLUR, GLOW]))).toBe(lit);
+    expect(written(graphOf([SOFT, BLUR, GLOW, SHADOW]))).toBe(`[in(ink, matrix(${lit})) < ${lit}]`);
+  });
+
+  it('blurs a shadow that has a radius, and no other', () => {
+    const blursOf = (graph: FilterGraph) => graph.filter(({ op }) => op === 'gaussian').length;
+    for (const [blurRad, blurs] of [
+      [0, 0],
+      [1, 1],
+    ] as const) {
+      const cast = { dist: 20000, blurRad };
+      expect(blursOf(graphOf([plainShadow(cast)]))).toBe(blurs);
+      expect(blursOf(innerShadowFilter([innerShadow(cast)], colorOf))).toBe(blurs);
+    }
+  });
+
+  it('throws a preset shadow as far as dist and dir say, which is all of shdw1 (C4)', () => {
+    const presets = finding<Record<string, { box: Box2 }>>('presetShadows');
+    const block: Box = { x: 20, y: 20, w: 70, h: 60 };
+    const preset: Effect = { kind: 'prstShdw', prst: 'shdw1', dist: 60, dir: 0, color: BLACK };
+    const graph = effectFilter([preset], block, block, colorOf);
+    expect(written(graph)).toBe('[in(ink, offset(SourceGraphic)) < SourceGraphic]');
+    // PowerPoint's is seen from the block's right edge on.
+    const { x, y, w, h } = filterRegion(graph, block);
+    const seen = { x0: block.x + block.w, y0: y, x1: x + w, y1: y + h };
+    expect(seen).toEqual(presets['prst-shdw1']?.box);
+  });
+
+  it('leaves the picture alone where nothing is asked of it', () => {
+    expect(graphOf([])).toEqual([]);
+    expect(graphOf([innerShadow({ dist: 20000 })])).toEqual([]);
+    expect(innerShadowFilter([GLOW, SOFT, SHADOW], colorOf)).toEqual([]);
+  });
+
+  it('moves an edge in for a soft edge and out for a glow, by half the radius, before it blurs it', () => {
+    const [less, rim] = graphOf([SOFT]);
+    expect(less).toMatchObject({ op: 'spread', by: -27000, faded: 0 });
+    expect(rim).toMatchObject({ op: 'gaussian', stdDeviation: 10000 });
+    const [more, halo] = graphOf([GLOW]);
+    expect(more).toMatchObject({ op: 'spread', by: 15000 * 0.9, faded: 0 });
+    expect(halo).toMatchObject({ op: 'gaussian', stdDeviation: 5000 });
+  });
+
+  it('says how far the edge a glow is of is blurred already, which one that is cut is not', () => {
+    const fadedOf = (...before: readonly Effect[]) =>
+      graphOf([...before, GLOW]).findLast((step) => step.op === 'spread')?.faded;
+    expect(fadedOf()).toBe(0);
+    expect(fadedOf(SOFT)).toBe(30000);
+    expect(fadedOf(BLUR)).toBe(30000);
+    expect(fadedOf(SOFT, BLUR)).toBeCloseTo(30000 * Math.SQRT2, 6);
+    expect(fadedOf(KEPT)).toBe(0);
+    expect(fadedOf(SOFT, KEPT)).toBe(0);
+  });
+
+  it('leaves an inner shadow on the edge dir points at, and only within the shape', () => {
+    const inner = innerShadow({ dist: 20000, dir: 5400000, blurRad: 30000 });
+    const graph = innerShadowFilter([inner], colorOf);
+    const moved = graph.find((step) => step.op === 'offset');
+    expect(moved?.dx).toBeCloseTo(0, 6);
+    expect(moved?.dy).toBeCloseTo(-20000, 6);
+    expect(written(graph)).toBe(
+      '[SourceGraphic < in(out(ink, gaussian(offset(SourceAlpha))), SourceAlpha)]',
     );
-  });
-
-  it('builds a soft edge as an erosion followed by a blur', () => {
-    const graph = effectFilter([{ kind: 'softEdge', rad: 30000 }], BOX, colorOf);
-    const ops = graph.primitives.map((p) => p.op);
-    expect(ops).toContain('morphology');
-    const erode = graph.primitives.find((p) => p.op === 'morphology');
-    expect((erode as { operator: string; radius: number }).operator).toBe('erode');
-    expect((erode as { radius: number }).radius).toBeCloseTo(27000, 6);
-    const blur = graph.primitives.find((p) => p.op === 'gaussian');
-    expect((blur as { stdDeviation: number }).stdDeviation).toBeCloseTo(10000, 6);
-  });
-
-  it('builds a glow as a dilation followed by a blur, at half the radius', () => {
-    const graph = effectFilter([{ kind: 'glow', rad: 30000, color: BLACK }], BOX, colorOf);
-    const dilate = graph.primitives.find((p) => p.op === 'morphology');
-    expect((dilate as { operator: string }).operator).toBe('dilate');
-    expect((dilate as { radius: number }).radius).toBeCloseTo(15000 * 0.9, 6);
-    const blur = graph.primitives.find((p) => p.op === 'gaussian');
-    expect((blur as { stdDeviation: number }).stdDeviation).toBeCloseTo(5000, 6);
-  });
-
-  it('offsets an inner shadow along dir and clips it to the shape', () => {
-    const inner = {
-      ...plainShadow({ dist: 20000, dir: 0 }),
-      kind: 'innerShdw',
-    } as unknown as Effect;
-    const graph = effectFilter([inner], BOX, colorOf);
-    const offset = graph.primitives.find((p) => p.op === 'offset');
-    expect((offset as { dx: number; dy: number }).dx).toBeCloseTo(20000, 6);
-    // Clipped back to the shape, which is what makes it inner.
-    const composites = graph.primitives.filter((p) => p.op === 'composite');
-    expect(composites.some((p) => (p as { in2: string }).in2 === 'SourceAlpha')).toBe(true);
-  });
-
-  it('names one result and merges every layer into it', () => {
-    const graph = effectFilter(
-      [
-        plainShadow({ dist: 20000, dir: 0, blurRad: 10000 }),
-        { kind: 'glow', rad: 10000, color: BLACK },
-      ],
-      BOX,
-      colorOf,
-    );
-    const last = graph.primitives.at(-1)!;
-    expect(last.op).toBe('merge');
-    expect((last as { result: string }).result).toBe(graph.result);
+    // C4 saw it there, to the right and to the left of a box 200 points wide.
+    const at = finding<Record<string, { peakAt: number }>>('innerShadow');
+    expect(at['inner-dist']?.peakAt).toBeGreaterThan(100);
+    expect(at['inner-dist180']?.peakAt).toBeLessThan(100);
   });
 });
 

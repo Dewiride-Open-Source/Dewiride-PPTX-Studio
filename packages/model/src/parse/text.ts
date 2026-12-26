@@ -21,6 +21,7 @@ import type { XElement } from '@pptx-studio/xml';
 
 import { ModelError } from '../errors.js';
 import { parseBodyPropsChild } from './body.js';
+import { flagOf } from './flag.js';
 import { parseColorChild, parseEffects, parseFill, parseLine } from './paint.js';
 import {
   type BulletAutoNum,
@@ -48,25 +49,6 @@ import {
 /* -------------------------------------------------------------------------- */
 /* attribute readers                                                          */
 /* -------------------------------------------------------------------------- */
-
-/**
- * `ST_OnOff`, which has four lexical forms and not two.
- *
- * `1`/`true` and `0`/`false`. Anything else is a file that says something we do
- * not understand, and guessing is how an explicit `b="0"` becomes bold.
- */
-function boolOf(element: XElement, name: string, partName: string): boolean | undefined {
-  const raw = attributeValue(element, name);
-  if (raw === undefined) return undefined;
-  if (raw === '1' || raw === 'true') return true;
-  if (raw === '0' || raw === 'false') return false;
-  throw new ModelError(
-    'MODEL_TEXT_ATTR',
-    `${element.qname}/@${name} is "${raw}", which is not a ST_OnOff`,
-    partName,
-    name,
-  );
-}
 
 function intOf(element: XElement, name: string, partName: string): number | undefined {
   const raw = attributeValue(element, name);
@@ -186,15 +168,15 @@ function parseTypeface(parent: XElement, qname: string, partName: string): Typef
 export function parseRunProps(element: XElement, partName: string): RunProps {
   return {
     sz: intOf(element, 'sz', partName),
-    b: boolOf(element, 'b', partName),
-    i: boolOf(element, 'i', partName),
+    b: flagOf(element, 'b', partName),
+    i: flagOf(element, 'i', partName),
     u: enumOf(element, 'u', UNDERLINE, partName),
     strike: enumOf(element, 'strike', STRIKE, partName),
     cap: enumOf(element, 'cap', CAPS, partName),
     spc: intOf(element, 'spc', partName),
     kern: intOf(element, 'kern', partName),
     baseline: intOf(element, 'baseline', partName),
-    noProof: boolOf(element, 'noProof', partName),
+    noProof: flagOf(element, 'noProof', partName),
     lang: attributeValue(element, 'lang'),
     altLang: attributeValue(element, 'altLang'),
     latin: parseTypeface(element, 'a:latin', partName),
@@ -203,7 +185,7 @@ export function parseRunProps(element: XElement, partName: string): RunProps {
     sym: parseTypeface(element, 'a:sym', partName),
     fill: parseFill(element, partName),
     line: parseLine(element, partName),
-    effects: parseEffects(element),
+    effects: parseEffects(element, partName),
     highlight: parseColorChild(firstChild(element, 'a:highlight')) ?? undefined,
     node: element,
   };
@@ -266,11 +248,11 @@ export function parseParaProps(element: XElement, partName: string): ParaProps {
     indent: intOf(element, 'indent', partName),
     algn: enumOf(element, 'algn', ALIGN, partName),
     defTabSz: intOf(element, 'defTabSz', partName),
-    rtl: boolOf(element, 'rtl', partName),
-    eaLnBrk: boolOf(element, 'eaLnBrk', partName),
+    rtl: flagOf(element, 'rtl', partName),
+    eaLnBrk: flagOf(element, 'eaLnBrk', partName),
     fontAlgn: enumOf(element, 'fontAlgn', FONT_ALIGN, partName),
-    latinLnBrk: boolOf(element, 'latinLnBrk', partName),
-    hangingPunct: boolOf(element, 'hangingPunct', partName),
+    latinLnBrk: flagOf(element, 'latinLnBrk', partName),
+    hangingPunct: flagOf(element, 'hangingPunct', partName),
     lnSpc: parseSpacing(element, 'a:lnSpc', partName),
     spcBef: parseSpacing(element, 'a:spcBef', partName),
     spcAft: parseSpacing(element, 'a:spcAft', partName),

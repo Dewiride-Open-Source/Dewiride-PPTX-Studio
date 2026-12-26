@@ -157,42 +157,49 @@ that declared nothing.
 A `p:graphicFrame` whose `a:graphicData` is a table carries `shape.table`: the `a:tblPr` flags and
 style source, every `a:gridCol`, every `a:tr` with its cells, and each cell's spans (absent reads
 as 1), flags (absent reads as false), body and `a:tcPr`. `tableGrid(table)` is what PowerPoint draws
-from it, and the rule was measured in C7 (`corpus/ground-truth/tables.json`) on 82 tables, 52 of them
+from it, and the rule was measured in C7 (`corpus/ground-truth/tables.json`) on 95 tables, 65 of them
 built to disagree with themselves:
 
 - Each `a:tc` takes the next column. A short row is padded with empty positions; a fifth cell in a
   four-column grid is dropped.
-- `gridSpan` and `rowSpan` on the anchor are the whole story, 76 of 76. A position an earlier span
-  claimed is covered whatever its own attributes say; a span stops at the grid edge or at the
-  first claimed position; zero is one and a negative runs to the edge.
-- `hMerge` and `vMerge` change nothing. The flags-only reading a person writes first fits 52 of 76,
+- `gridSpan` and `rowSpan` on the anchor are the whole story, 89 of 89. A position an earlier span
+  claimed is covered whatever its own attributes say; a span stops at the first claimed position or
+  at the last cell its row writes; zero is one and a negative runs to the end.
+- `hMerge` and `vMerge` change nothing. The flags-only reading a person writes first fits 57 of 89,
   and PowerPoint rewrites the flags from the spans on save.
-- `a:tr/@h` is the least a row is drawn at, never the most (72/72 against 68/72 for a fixed height);
+- `a:tr/@h` is the least a row is drawn at, never the most (85/85 against 81/85 for a fixed height);
   a column is never narrower than its cells' side margins plus 2 pt; and the frame's `a:ext` says
-  nothing about the drawn size, which is the grid's sums (76/76 against 62/76).
+  nothing about the drawn size, which is the grid's sums (89/89 against 75/89).
 
 Cell text is a `TextBody` like any other.
 
-## A table draws the built-in its GUID names, or none
+## A table is drawn in the style its GUID names, the file's own first
 
 `BUILTIN_TABLE_STYLES` is PowerPoint's own Table Styles gallery: the 74 styles, in gallery order,
 each with its GUID, its name and the `a:tblStyle` PowerPoint writes for it, byte for byte. They were
 enumerated by driving the gallery itself and read back as PowerPoint serialised them (C8,
 `corpus/ground-truth/table-styles.json`); nothing was transcribed from another implementation.
 
-`tableStyleOf(table)` is the style PowerPoint draws a table with, and C8 found one rule for it
-across 84 packages in three themes:
+`tableStyleOf(table, sheet.tableStyles)` is the style PowerPoint draws a table with, and C8 found
+one rule for it across 92 packages in three themes. The GUID is the `a:tableStyleId`, or an inline
+`a:tableStyle`'s `@styleId`, in any case:
 
-- The `a:tableStyleId` - or an inline `a:tableStyle`'s `@styleId` - names one of the 74, in any
-  case, and that built-in is drawn (230/230 across every style in two themes).
-- Nothing in `ppt/tableStyles.xml` changes the drawing: a redefined built-in draws PowerPoint's own
-  (7/7), a custom style defined there draws nothing of itself, and `@def` is never applied.
-- Any other id, or none, returns `null`: PowerPoint draws a 1-pt black grid with no fill, whatever
-  the theme (3/3 against the theme's `dk1` and `tx1`).
+- A style the file defines under it is drawn, a redefined built-in (7/7) as much as a custom one
+  (11/11). The file's styles are one list: the part the presentation relates to, then the inline
+  styles of its tables, which style the tables of other slides too. Of two that share a GUID the
+  first counts (2/2, and 10/10 with inline styles).
+- Else PowerPoint's own of the 74, whether or not the file has a list (230/230 across every style in
+  two themes).
+- An id neither defines, or none, returns `null`: PowerPoint draws a 1-pt black grid with no fill,
+  whatever the theme and whatever the list's `@def` names.
 
-`builtinTableStyle(id)` parses one of the 74 afresh; `parseTableStyle` reads any `CT_TableStyle`,
-defaulting nothing the file did not say. A GUID without braces or with padding, an edge with neither
-`a:ln` nor `a:lnRef`, and an empty `a:fill` throw: PowerPoint repairs each.
+`loadDocument` reads the list into `Document.tableStyles` and hands the same one to every `Sheet`. A
+list PowerPoint would repair is empty, as it is after the repair, and `Document.problems` says why.
+
+`builtinTableStyle(id)` parses one of the 74 afresh; `parseTableStyle` reads any `CT_TableStyle` and
+`parseTableStyleList` an `a:tblStyleLst`, defaulting nothing the file did not say. A GUID without
+braces or with padding, an edge with neither `a:ln` nor `a:lnRef`, and an empty `a:fill` throw:
+PowerPoint repairs each.
 
 ## The thirteen parts compose in schema order, property by property
 
@@ -228,8 +235,9 @@ object model reported for each cell and what it drew at 4 px a point:
 
 ## What is not here
 
-- Nothing is painted. The renderers are 2.10.
-- Table drawing and editing are 4.4; SmartArt is 4.5.
+- Nothing is painted: that is `render-svg`'s and `render-dom`'s. So is how tall a table's rows are,
+  which depends on its text (ADR 0070).
+- SmartArt is 4.5.
 - Commands, undo and history are Phase 5; Change Layout is 7.4. What PowerPoint rewrites when a
   layout changes is recorded in the fixture and not acted on.
 - `a:effectDag` is not modelled — a directed graph of effect primitives PowerPoint has never been
@@ -239,8 +247,8 @@ object model reported for each cell and what it drew at 4 px a point:
 ## Fixtures
 
 `corpus/ground-truth/sheets.json` — 114 probes in 37 packages, sub-phase 2.9.
-`corpus/ground-truth/tables.json` — 82 tables, one package each, and 21 slides PowerPoint authored, sub-phase 4.1.
-`corpus/ground-truth/table-styles.json` — the 74 built-in table styles and 84 probe packages, sub-phase 4.2.
+`corpus/ground-truth/tables.json` — 95 tables, one package each, and 21 slides PowerPoint authored, sub-phases 4.1 and 4.4.
+`corpus/ground-truth/table-styles.json` — the 74 built-in table styles and 92 probe packages, sub-phases 4.2 and 4.4.
 `corpus/ground-truth/table-cascade.json` and its five `table-cascade-*.json` siblings — 250 packages of
 tables in three themes, every cell and edge PowerPoint reported and drew, sub-phase 4.3.
 
@@ -257,7 +265,8 @@ parent it matched — one number, no fitting, no error bars.
 against a summary of them, so a rule that drifts fails on the measurements.
 
 See `docs/adr/phase-0-foundation/0007-ground-truth.md`, `docs/adr/phase-2-geometry-and-paint/0021-colour.md`, `docs/adr/phase-2-geometry-and-paint/0022-fills.md`,
-`docs/adr/phase-2-geometry-and-paint/0023-lines.md`, `docs/adr/phase-2-geometry-and-paint/0024-model-parse-and-resolve.md`
+`docs/adr/phase-2-geometry-and-paint/0023-lines.md`, `docs/adr/phase-2-geometry-and-paint/0024-model-parse-and-resolve.md`,
 `docs/adr/phase-4-tables-and-smartart/0056-the-spans-are-the-merge.md`,
-`docs/adr/phase-4-tables-and-smartart/0063-a-table-draws-the-built-in-its-guid-names.md` and
-`docs/adr/phase-4-tables-and-smartart/0064-the-parts-compose-in-schema-order.md`.
+`docs/adr/phase-4-tables-and-smartart/0063-a-table-draws-the-built-in-its-guid-names.md`,
+`docs/adr/phase-4-tables-and-smartart/0064-the-parts-compose-in-schema-order.md` and
+`docs/adr/phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md`.

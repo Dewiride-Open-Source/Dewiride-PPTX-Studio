@@ -505,6 +505,12 @@ green.
 
 ## Open questions
 
+> Question 1 is answered in
+> [0067](../phase-3-text/0067-every-baseline-follows-from-the-face.md): the grids are packed, and the
+> cap stays. Question 2 is answered in [0070](0070-a-tables-borders-are-strokes-of-its-grid.md): the
+> export weighs a pixel by eight samples across and four down, and a third of a pixel covers three of
+> the eight and two of the four.
+
 Both are 4.4's, and its row in `docs/plan/phases.json` carries them.
 
 1. **The corpus is full.** 16.0 of 16 MiB, 14 KB free. 4.4's rendering fixtures will not fit without

@@ -1,9 +1,9 @@
 'use client';
 
 import { Baseline, PaintBucket, Pencil, Trash } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-import type { Frame, Placed } from '@pptx-studio/render-svg';
+import type { Frame } from '@pptx-studio/render-svg';
 
 const SWATCHES = [
   '#E8453C',
@@ -30,16 +30,21 @@ function above(frame: Frame): { top: number; bottom: number; centre: number } {
   return { top: Math.min(...ys), bottom: Math.max(...ys), centre: cx };
 }
 
-/** One colour the shape carries, as drawn, and why it cannot be changed when it cannot. */
+/** One colour a shape or a cell carries, as drawn, and why it cannot be changed when it cannot. */
 export interface Colour {
   readonly value: string | null;
   readonly refused: string | null;
+  /** A colour picked; `live` while the browser's own picker is open and may give another. */
   readonly onPick: (hex: string, live: boolean) => void;
+  /** That picker has closed. */
   readonly onEnd: () => void;
 }
 
 export interface ToolbarProps {
-  readonly placed: Placed;
+  /** What the colours and the text are of, and the shape that Delete removes. */
+  readonly name: string;
+  readonly shape: string;
+  readonly frame: Frame;
   /** EMU per stage pixel. */
   readonly unit: number;
   readonly stage: { readonly width: number; readonly height: number };
@@ -61,9 +66,36 @@ interface SwatchesProps {
   readonly onClose: () => void;
 }
 
-/** Eight swatches and the native picker; a drag in the picker is one gesture. */
+/** The browser's own picker, whose `change` says it has closed; React's `onChange` is its `input`. */
+function AnyColour({ label, colour }: { readonly label: string; readonly colour: Colour }) {
+  const input = useRef<HTMLInputElement>(null);
+  const onEnd = useRef(colour.onEnd);
+  useEffect(() => {
+    onEnd.current = colour.onEnd;
+  }, [colour.onEnd]);
+  useEffect(() => {
+    const element = input.current;
+    const end = (): void => onEnd.current();
+    element?.addEventListener('change', end);
+    return () => {
+      element?.removeEventListener('change', end);
+      end();
+    };
+  }, []);
+  return (
+    <input
+      ref={input}
+      type="color"
+      aria-label={label}
+      defaultValue={colour.value ?? '#0B62B0'}
+      className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0"
+      onInput={(event) => colour.onPick(event.currentTarget.value, true)}
+    />
+  );
+}
+
+/** Eight swatches and the browser's own picker. */
 function Swatches({ what, name, colour, onClose }: SwatchesProps) {
-  const picking = useRef(false);
   const current = colour.value?.toUpperCase() ?? null;
   return (
     <div
@@ -88,21 +120,7 @@ function Swatches({ what, name, colour, onClose }: SwatchesProps) {
       ))}
       <label className="ml-auto inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control border border-line-strong px-2 text-[12px] text-fg-muted hover:text-fg">
         Any
-        <input
-          type="color"
-          aria-label={`Any ${what.toLowerCase()} colour for ${name}`}
-          defaultValue={current ?? '#0B62B0'}
-          className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0"
-          onInput={(event) => {
-            picking.current = true;
-            colour.onPick(event.currentTarget.value, true);
-          }}
-          onChange={() => {
-            if (!picking.current) return;
-            picking.current = false;
-            colour.onEnd();
-          }}
-        />
+        <AnyColour label={`Any ${what.toLowerCase()} colour for ${name}`} colour={colour} />
       </label>
     </div>
   );
@@ -144,9 +162,13 @@ function ColourButton({ what, name, colour, icon, open, onToggle, onClose }: Col
   );
 }
 
-/** Four controls over the selected shape: its fill, its text colour, its text, and delete. */
+/**
+ * Four controls over the selected shape or cell: its fill, its text colour, its text, and delete.
+ */
 export function Toolbar({
-  placed,
+  name,
+  shape,
+  frame,
   unit,
   stage,
   fill,
@@ -157,7 +179,7 @@ export function Toolbar({
 }: ToolbarProps) {
   const [open, setOpen] = useState<'fill' | 'text' | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const { top, bottom, centre } = above(placed.frame);
+  const { top, bottom, centre } = above(frame);
   const gap = 10;
   const wanted = top / unit - HEIGHT - gap;
   const y = wanted >= 4 ? wanted : Math.min(bottom / unit + gap, stage.height - HEIGHT - 4);
@@ -172,12 +194,21 @@ export function Toolbar({
     return () => window.removeEventListener('pointerdown', away);
   }, [open]);
 
-  const name = placed.shape.name === '' ? 'this shape' : placed.shape.name;
   const toggle = (which: 'fill' | 'text') => () => setOpen((was) => (was === which ? null : which));
-  // A picked swatch unmounts under the pointer; focus goes back to the slide so the keys still work.
-  const picked = (): void => {
+  // The slide has the keys, which a control that unmounts under the focus would leave to nobody.
+  const toSlide = (): void => root.current?.closest<HTMLElement>('.stage-surface')?.focus();
+  const close = (): void => {
     setOpen(null);
-    root.current?.closest<HTMLElement>('.stage-surface')?.focus();
+    toSlide();
+  };
+
+  /** Escape goes one step out: of the swatches to their button, and of the toolbar to the slide. */
+  const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (open === null) toSlide();
+    else root.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+    setOpen(null);
   };
 
   return (
@@ -188,6 +219,7 @@ export function Toolbar({
       className="absolute z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-control border border-line-strong bg-surface p-1 shadow-panel"
       style={{ left: x, top: y, height: HEIGHT }}
       onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={keys}
     >
       <ColourButton
         what="Fill"
@@ -196,7 +228,7 @@ export function Toolbar({
         icon={<PaintBucket size={15} aria-hidden />}
         open={open === 'fill'}
         onToggle={toggle('fill')}
-        onClose={picked}
+        onClose={close}
       />
       <ColourButton
         what="Text"
@@ -205,11 +237,11 @@ export function Toolbar({
         icon={<Baseline size={15} aria-hidden />}
         open={open === 'text'}
         onToggle={toggle('text')}
-        onClose={picked}
+        onClose={close}
       />
       <button
         type="button"
-        title={textRefused ?? 'Edit the text (or double-click the shape)'}
+        title={textRefused ?? 'Edit the text (or double-click it)'}
         aria-label={textRefused ?? `Edit the text of ${name}`}
         disabled={textRefused !== null}
         onClick={onText}
@@ -220,8 +252,8 @@ export function Toolbar({
       </button>
       <button
         type="button"
-        title="Delete (Delete key)"
-        aria-label={`Delete ${name}`}
+        title={name === shape ? 'Delete (Delete key)' : `Delete ${shape}`}
+        aria-label={`Delete ${shape}`}
         onClick={onDelete}
         className="inline-flex h-7 items-center rounded-control px-2 text-[12px] text-fg hover:bg-bad/10 hover:text-bad"
       >

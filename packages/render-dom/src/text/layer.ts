@@ -25,10 +25,16 @@ export interface LayerSize {
   readonly heightPt: number;
 }
 
-/** One shape's text, with the frame it is drawn in. */
+/** A table's cell, by the row and the column of the grid it starts at. */
+export interface CellPlace {
+  readonly row: number;
+  readonly col: number;
+}
+
+/** One shape's text or one cell's, with the box it is drawn in. */
 export interface LayerBlock {
   readonly block: TextBlock;
-  /** The shape's frame, in points on the slide. */
+  /** The shape's frame or the cell's, in points on the slide. */
   readonly leftPt: number;
   readonly topPt: number;
   readonly widthPt: number;
@@ -36,6 +42,8 @@ export interface LayerBlock {
   /** `p:cNvPr/@id`, so a caller can find the element for a shape. */
   readonly cNvPrId: number;
   readonly name?: string | undefined;
+  /** The cell it is the text of, in a table. */
+  readonly cell?: CellPlace | null | undefined;
 }
 
 export interface TextLayerOptions {
@@ -48,8 +56,8 @@ export interface TextLayerOptions {
 
 export interface MountedTextLayer {
   readonly root: HTMLElement;
-  /** The element holding one shape's text. */
-  element(cNvPrId: number): HTMLElement | null;
+  /** The element holding one shape's text, or that of one cell of a table. */
+  element(cNvPrId: number, cell?: CellPlace): HTMLElement | null;
   /** Rescale without re-laying anything out. */
   resize(scale: number): void;
   unmount(): void;
@@ -203,6 +211,8 @@ function lineElement(document: Document, line: TextLine): HTMLElement {
   return el;
 }
 
+const cellKey = ({ row, col }: CellPlace): string => `${String(row)},${String(col)}`;
+
 function blockElement(document: Document, entry: LayerBlock): HTMLElement {
   const el = document.createElement('div');
   const style = el.style;
@@ -210,6 +220,7 @@ function blockElement(document: Document, entry: LayerBlock): HTMLElement {
   style.width = px(entry.widthPt);
   style.height = px(entry.heightPt);
   el.setAttribute('data-text', String(entry.cNvPrId));
+  if (entry.cell) el.setAttribute('data-cell', cellKey(entry.cell));
   if (entry.name !== undefined && entry.name !== '') el.setAttribute('data-name', entry.name);
   for (const line of entry.block.lines) el.appendChild(lineElement(document, line));
   return el;
@@ -254,11 +265,13 @@ export function mountTextLayer(
   style.pointerEvents = options.interactive === true ? 'auto' : 'none';
   root.setAttribute('data-role', 'text-layer');
 
-  const byId = new Map<number, HTMLElement>();
+  const keyOf = (cNvPrId: number, cell: CellPlace | null | undefined): string =>
+    `${String(cNvPrId)} ${cell ? cellKey(cell) : ''}`;
+  const elements = new Map<string, HTMLElement>();
   for (const entry of blocks) {
     if (entry.block.lines.length === 0) continue;
     const el = blockElement(document, entry);
-    byId.set(entry.cNvPrId, el);
+    elements.set(keyOf(entry.cNvPrId, entry.cell), el);
     root.appendChild(el);
   }
 
@@ -270,8 +283,8 @@ export function mountTextLayer(
 
   return {
     root,
-    element(cNvPrId: number): HTMLElement | null {
-      return byId.get(cNvPrId) ?? null;
+    element(cNvPrId: number, cell?: CellPlace): HTMLElement | null {
+      return elements.get(keyOf(cNvPrId, cell)) ?? null;
     },
     resize(scale: number): void {
       apply(scale);

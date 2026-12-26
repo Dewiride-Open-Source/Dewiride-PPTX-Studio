@@ -537,6 +537,64 @@ const COUNT: Probe[] = [
     row([plain(), plain(), plain()]),
     row([plain(), plain(), plain(), plain()]),
   ]),
+  ...(
+    [
+      [
+        'span-past-row',
+        'gridSpan="2" on the last cell of a row two columns short',
+        [{ gridSpan: 2 }],
+      ],
+      ['span-past-row-wide', 'gridSpan="3" on the last cell of that row', [{ gridSpan: 3 }]],
+      ['span-past-row-edge', 'gridSpan="-1" on the last cell of that row', [{ gridSpan: -1 }]],
+      [
+        'span-past-row-part',
+        'gridSpan="3" over one cell the row writes and one it does not',
+        [{ gridSpan: 3 }, { hMerge: true }],
+      ],
+      ['span-past-row-bare', 'the same over a cell without a flag', [{ gridSpan: 3 }, plain()]],
+      [
+        'span-past-row-block',
+        'a 2x2 block on the last cell of a row, over a whole row',
+        [{ gridSpan: 2, rowSpan: 2 }],
+      ],
+      [
+        'span-past-row-block-part',
+        'a 3x2 block over one cell its row writes and one it does not',
+        [{ gridSpan: 3, rowSpan: 2 }, { hMerge: true }],
+      ],
+    ] as const
+  ).map(([id, question, cells]) =>
+    probe(id, 'count', question, [row([plain(), ...cells]), ...grid().slice(1)]),
+  ),
+  probe('span-past-row-last', 'count', 'gridSpan="2" on the last cell of a short last row', [
+    ...grid().slice(1),
+    row([plain(), { gridSpan: 2 }]),
+  ]),
+  probe('rowspan-past-row', 'count', 'rowSpan="2" over a row that ends before its column', [
+    row([plain(), plain(), { rowSpan: 2 }, plain()]),
+    row([plain()]),
+    row([plain(), plain(), plain(), plain()]),
+  ]),
+  probe('rowspan-past-rows', 'count', 'rowSpan="3" over two rows that end before its column', [
+    row([plain(), { rowSpan: 3 }, plain(), plain()]),
+    row([plain()]),
+    row([plain()]),
+  ]),
+  probe('block-past-row', 'count', 'a 2x2 block over a row that ends before its columns', [
+    row([plain(), { gridSpan: 2, rowSpan: 2 }, { hMerge: true }, plain()]),
+    row([plain()]),
+    row([plain(), plain(), plain(), plain()]),
+  ]),
+  probe('block-past-row-part', 'count', 'a 2x2 block over a row that ends between its columns', [
+    row([plain(), { gridSpan: 2, rowSpan: 2 }, { hMerge: true }, plain()]),
+    row([plain(), { vMerge: true }]),
+    row([plain(), plain(), plain(), plain()]),
+  ]),
+  probe('span-past-row-under', 'count', 'a gridSpan past its row, under a rowSpan from above', [
+    row([plain(), plain(), { rowSpan: 2 }, plain()]),
+    row([plain(), { gridSpan: 3 }]),
+    row([plain(), plain(), plain(), plain()]),
+  ]),
   probe('row-empty', 'count', 'a row with no cells at all', [row([]), ...grid().slice(1)], {
     hostile: true,
   }),

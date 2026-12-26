@@ -634,7 +634,7 @@ describe('V030 and V031 tables, against what PowerPoint wrote back in C7', () =>
       }
     }
     expect(disagreements).toEqual([]);
-    expect(asWritten.length).toBe(76);
+    expect(asWritten.length).toBe(89);
   });
 
   it('V030 names the disagreement', () => {
@@ -643,13 +643,19 @@ describe('V030 and V031 tables, against what PowerPoint wrote back in C7', () =>
       'cell (1, 2) is covered by the span of cell (1, 1) and does not say hMerge="1"',
     );
     expect(broken('V030', withTable(probe('flag-no-span-h'))).join('\n')).toContain(
-      'cell (1, 2) says hMerge="1" and no span covers it',
+      'cell (1, 2) says hMerge="1" and no span covers it. The flag changes nothing: PowerPoint ' +
+        'reads the spans alone, 89 of 89 in C7, and drops the flag on save.',
     );
     expect(broken('V030', withTable(probe('cross'))).join('\n')).toContain(
       'cell (2, 1) says gridSpan="2" and covers 1',
     );
     expect(broken('V030', withTable(probe('row-short'))).join('\n')).toContain(
       'row 1 holds 3 cell(s) for 4 column(s)',
+    );
+    expect(broken('V030', withTable(probe('span-past-row-wide'))).join('\n')).toContain(
+      'cell (1, 2) says gridSpan="3" and covers 1. A span stops at the last cell of its row or ' +
+        'at a position an earlier span claimed, zero is one and a negative runs to the edge; ' +
+        'PowerPoint writes the span it drew - measured in C7.',
     );
     expect(broken('V030', withTable(probe('no-cols'))).join('\n')).toContain(
       '0 column(s) and 3 row(s)',
@@ -715,96 +721,124 @@ describe('V030 and V031 tables, against what PowerPoint wrote back in C7', () =>
 });
 
 describe('V032 and V033 table styles, against what PowerPoint drew and wrote back in C8', () => {
-  type StyleProbe = (typeof tableStyles.probes)[number];
-  const single = tableStyles.probes.filter(
-    (p) => !(p.markup.tblPr ?? '').includes('slides, one per'),
-  );
-  /** The controls a single-table probe's picture matched. */
-  const matchesOf = (probe: StyleProbe): readonly string[] => {
-    const drawn: unknown = probe.drawn;
-    if (typeof drawn !== 'object' || drawn === null || !('matches' in drawn)) return [];
-    const matches: unknown = drawn.matches;
-    return Array.isArray(matches) ? matches.filter((m): m is string => typeof m === 'string') : [];
-  };
-  interface Markup {
-    readonly markup: {
-      readonly tblPr: string | null;
-      readonly tableStyles: string | null;
-      readonly partName: string | null;
+  interface StyleProbe {
+    readonly id: string;
+    readonly theme: string;
+    readonly repaired: boolean;
+    readonly part: {
+      readonly name: string | null;
       readonly rel: boolean;
+      readonly xml: string | null;
     };
+    /** One to a slide. */
+    readonly tables: readonly {
+      readonly tblPr: string | null;
+      readonly drawn: { readonly matches: readonly string[] };
+    }[];
   }
-  /** The minimal deck with the probe's table on its slide and its table-style part beside it. */
-  const withStyles = (probe: Markup): Record<string, string> => {
-    const parts = minimalDeck();
-    const table =
-      '<a:tbl>' +
-      (probe.markup.tblPr ?? '') +
-      '<a:tblGrid><a:gridCol w="1371600"/></a:tblGrid><a:tr h="457200"><a:tc><a:txBody>' +
-      '<a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>';
+  const all: readonly StyleProbe[] = tableStyles.probes;
+  const probes = all.filter((p) => p.tables.length > 0);
+  const clean = probes.filter((p) => !p.repaired);
+  const repaired = probes.filter((p) => p.repaired);
+  const probe = (id: string): StyleProbe => probes.find((p) => p.id === id)!;
+
+  const frame = (tblPr: string | null): string =>
+    '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="table"/><p:cNvGraphicFramePr>' +
+    '<a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' +
+    '<p:xfrm><a:off x="914400" y="914400"/><a:ext cx="1371600" cy="457200"/></p:xfrm><a:graphic>' +
+    '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
+    `<a:tbl>${tblPr ?? ''}<a:tblGrid><a:gridCol w="1371600"/></a:tblGrid><a:tr h="457200"><a:tc>` +
+    '<a:txBody><a:bodyPr/><a:lstStyle/><a:p/></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>' +
+    '</a:graphicData></a:graphic></p:graphicFrame>';
+
+  /** The minimal deck with the probe's tables on its slides and its table-style part beside them. */
+  const withStyles = ({ part, tables }: StyleProbe): Record<string, string> => {
+    const plain = minimalDeck();
+    const list = (part.name ?? '/ppt/tableStyles.xml').slice('/ppt/'.length);
+    const added = tables.slice(1).map((_, k) => [`slides/slide${String(k + 2)}.xml`, 'slide']);
+    if (part.xml !== null) added.push([list, 'tableStyles']);
     const out: Record<string, string> = {
-      'ppt/slides/slide1.xml': parts['ppt/slides/slide1.xml']!.replace(
-        '</p:spTree>',
-        '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="table"/>' +
-          '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/>' +
-          '</p:nvGraphicFramePr><p:xfrm><a:off x="914400" y="914400"/>' +
-          '<a:ext cx="1371600" cy="457200"/></p:xfrm><a:graphic>' +
-          '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
-          table +
-          '</a:graphicData></a:graphic></p:graphicFrame></p:spTree>',
+      '[Content_Types].xml': plain['[Content_Types].xml']!.replace(
+        '</Types>',
+        added
+          .map(
+            ([at, type]) => `<Override PartName="/ppt/${at!}" ContentType="${PML}${type!}+xml"/>`,
+          )
+          .join('') + '</Types>',
+      ),
+      'ppt/presentation.xml': plain['ppt/presentation.xml']!.replace(
+        '<p:sldId id="256" r:id="rId2"/>',
+        tables
+          .map((_, k) => `<p:sldId id="${String(256 + k)}" r:id="rId${String(k + 2)}"/>`)
+          .join(''),
+      ),
+      'ppt/_rels/presentation.xml.rels': relsPart(
+        rel('rId1', OD + 'slideMaster', 'slideMasters/slideMaster1.xml') +
+          tables
+            .map((_, k) =>
+              rel(`rId${String(k + 2)}`, OD + 'slide', `slides/slide${String(k + 1)}.xml`),
+            )
+            .join('') +
+          (part.rel ? rel('styles', OD + 'tableStyles', list) : ''),
       ),
     };
-    const name = (probe.markup.partName ?? '/ppt/tableStyles.xml').slice(1);
-    if (probe.markup.tableStyles !== null) {
-      out[name] = probe.markup.tableStyles;
-      out['[Content_Types].xml'] = parts['[Content_Types].xml']!.replace(
-        '</Types>',
-        '<Override PartName="/' + name + '" ContentType="' + PML + 'tableStyles+xml"/></Types>',
+    if (part.xml !== null) out[`ppt/${list}`] = part.xml;
+    tables.forEach(({ tblPr }, k) => {
+      const slide = `slide${String(k + 1)}.xml`;
+      out[`ppt/slides/${slide}`] = plain['ppt/slides/slide1.xml']!.replace(
+        '</p:spTree>',
+        frame(tblPr) + '</p:spTree>',
       );
-    }
-    if (probe.markup.rel) {
-      out['ppt/_rels/presentation.xml.rels'] = relsPart(
-        rel('rId1', OD + 'slideMaster', 'slideMasters/slideMaster1.xml') +
-          rel('rId2', OD + 'slide', 'slides/slide1.xml') +
-          rel('rId3', OD + 'tableStyles', name.slice('ppt/'.length)),
-      );
-    }
+      out[`ppt/slides/_rels/${slide}.rels`] = plain['ppt/slides/_rels/slide1.xml.rels']!;
+    });
     return out;
   };
-  /** What PowerPoint drew for a table naming no built-in, in each theme C8 drew in. */
+  /** What PowerPoint drew for a table without a style, in each theme C8 drew in. */
   const DEFAULT_GRID: Readonly<Record<string, string>> = {
     s1: 'sweep-ctl#7',
     s2: 'ctl2-black-grid',
     s3: 'ctl3-black-grid',
   };
-  const clean = single.filter((p) => p.repaired === false);
-  const repaired = single.filter((p) => p.repaired === true);
 
-  it('V032 fires on exactly the tables that name an id and draw the default grid', () => {
-    const disagreements: string[] = [];
-    for (const probe of clean) {
-      const names = /<a:tableStyle(Id>|\s)/.test(probe.markup.tblPr ?? '');
-      const grid = matchesOf(probe).includes(DEFAULT_GRID[probe.theme] ?? '');
-      const fired = broken('V032', withStyles(probe)).length > 0;
-      if (fired !== (names && grid)) disagreements.push(probe.id + (fired ? ' fired' : ' silent'));
+  it('V032 fires on exactly the tables that name a style and that PowerPoint drew as its grid', () => {
+    let fired = 0;
+    for (const one of clean) {
+      const styleless = one.tables.filter(
+        ({ tblPr, drawn }) =>
+          /<a:tableStyle(Id>|\s)/.test(tblPr ?? '') &&
+          drawn.matches.includes(DEFAULT_GRID[one.theme] ?? ''),
+      );
+      const found = broken('V032', withStyles(one));
+      expect(found, one.id).toHaveLength(styleless.length);
+      fired += found.length;
     }
-    expect(disagreements).toEqual([]);
-    expect(clean.filter((p) => broken('V032', withStyles(p)).length > 0).length).toBeGreaterThan(
-      20,
-    );
+    expect(fired).toBe(10);
   });
 
-  it('V032 names the id, and is silent on a built-in written in lower case', () => {
-    const probe = (id: string) => single.find((p) => p.id === id)!;
-    expect(broken('V032', withStyles(probe('custom-X'))).join('\n')).toContain(
-      "names {C8000000-0000-4000-8000-00000000A001}, none of PowerPoint's 74 built-in table styles",
-    );
-    expect(broken('V032', withStyles(probe('lex-lower-G2')))).toEqual([]);
-    expect(broken('V032', withStyles(probe('inline-X'))).join('\n')).toContain('<a:tableStyle>');
+  it('V032 reads the list a relationship to a table-style part leads to, and no other', () => {
+    const at = 'ppt/_rels/presentation.xml.rels';
+    const parts = withStyles(probe('custom-X'));
+    expect(broken('V032', parts)).toEqual([]);
+    for (const [from, to] of [
+      [`${OD}tableStyles`, `${OD}theme`],
+      ['Target="tableStyles.xml"', 'Target="../../tableStyles.xml"'],
+    ] as const) {
+      const rels = parts[at]!.replace(from, to);
+      expect(rels).toContain(to);
+      expect(broken('V032', { ...parts, [at]: rels }), to).toHaveLength(1);
+    }
+  });
+
+  it('V032 names the id and says what PowerPoint draws', () => {
+    expect(broken('V032', withStyles(probe('unknown-empty-U1')))).toEqual([
+      '/ppt/slides/slide1.xml /p:sld/p:cSld/p:spTree/p:graphicFrame/a:graphic/a:graphicData/a:tbl/' +
+        'a:tblPr/a:tableStyleId - <a:tableStyleId> names {00000000-0000-0000-0000-00000000C700}, ' +
+        "which is none of PowerPoint's 74 built-in table styles and which nothing in the file " +
+        'defines. PowerPoint draws a 1-pt black grid instead (C8).',
+    ]);
   });
 
   it('V033 fires on the table-style forms PowerPoint repaired, and on nothing it opened as written', () => {
-    const probe = (id: string) => single.find((p) => p.id === id)!;
     for (const [id, text] of [
       ['lex-nobrace-G2', 'which is not a GUID in braces'],
       ['lex-space-G2', 'which is not a GUID in braces'],
@@ -820,31 +854,42 @@ describe('V032 and V033 table styles, against what PowerPoint drew and wrote bac
       expect(found[0], id).toContain(text);
     }
     // ST_Guid wants both braces; the nobrace probe measured the pair, this holds each alone.
-    const g2 = probe('lex-nobrace-G2');
+    const { part, tables, ...g2 } = probe('lex-nobrace-G2');
     for (const id of [
       'E8034E78-7F5D-4C2E-B375-FC64B27BC917}',
       '{E8034E78-7F5D-4C2E-B375-FC64B27BC917',
     ]) {
-      const oneBrace = {
-        ...g2,
-        markup: {
-          ...g2.markup,
-          tblPr: `<a:tblPr><a:tableStyleId>${id}</a:tableStyleId></a:tblPr>`,
-        },
-      };
+      const tblPr = `<a:tblPr><a:tableStyleId>${id}</a:tableStyleId></a:tblPr>`;
+      const oneBrace = { ...g2, part, tables: [{ ...tables[0]!, tblPr }] };
       expect(broken('V033', withStyles(oneBrace)), id).toHaveLength(1);
     }
     for (const p of clean) expect(broken('V033', withStyles(p)), p.id).toEqual([]);
   });
 
-  it('refuses every package PowerPoint repaired', () => {
-    const unrefused: string[] = [];
-    for (const probe of repaired) {
-      const { bytes, store } = deck({ parts: withStyles(probe) });
-      const fatal = report({ bytes, store }).findings.filter((f) => f.severity === 'fatal');
-      if (fatal.length === 0) unrefused.push(probe.id);
-    }
-    expect(unrefused).toEqual([]);
+  it('V012 passes over an a:extLst in the list of styles, and over nothing else there', () => {
+    const one = probe('custom-by-ext');
+    const measured = one.part.xml ?? '';
+    expect(measured).toContain('<a:extLst/></a:tblStyleLst>');
+    const found = (child: string): string => {
+      const xml = measured.replace('<a:extLst/>', child);
+      return broken('V012', withStyles({ ...one, part: { ...one.part, xml } })).join('\n');
+    };
+    expect(found('<a:extLst/>')).toBe('');
+    expect(found('<a:solidFill/>')).toContain(
+      '<a:solidFill> is not a child <a:tblStyleLst> admits',
+    );
+    expect(found('<a:tblStyle><a:tblBg><a:extLst/></a:tblBg></a:tblStyle>')).toContain(
+      '<a:extLst> is not a child <a:tblBg> admits',
+    );
+  });
+
+  it('refuses every package PowerPoint repaired, and none it opened as written', () => {
+    const fatalIn = (one: StyleProbe): number => {
+      const { bytes, store } = deck({ parts: withStyles(one) });
+      return report({ bytes, store }).findings.filter((f) => f.severity === 'fatal').length;
+    };
+    expect(repaired.filter((p) => fatalIn(p) === 0).map((p) => p.id)).toEqual([]);
+    expect(clean.filter((p) => fatalIn(p) > 0).map((p) => p.id)).toEqual([]);
     expect(repaired.length).toBe(11);
   });
 });

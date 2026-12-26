@@ -78,8 +78,8 @@ describe('the rule table', () => {
   });
 
   it('has four warnings, and they are the ones PowerPoint opens without a word', () => {
-    // An unmatched placeholder, a table that disagrees with itself, one naming no built-in style, and
-    // a border the cell that draws the edge does not write.
+    // An unmatched placeholder, a table that disagrees with itself, one naming a style nothing
+    // defines, and a border the cell that draws the edge does not write.
     const warnings = RULES.filter((rule) => rule.severity === 'warning').map((rule) => rule.id);
     expect(warnings).toEqual(['V021', 'V030', 'V032', 'V034']);
   });

@@ -64,7 +64,7 @@ npm run check-export  # serve out/ and walk it in Chromium
 
 ## The decks
 
-Eleven, in [`public/decks/`](./public/decks/), copied byte for byte from the project's corpus. All
+Thirteen, in [`public/decks/`](./public/decks/), copied byte for byte from the project's corpus. All
 are **CC0-1.0 and self-authored**; `public/decks/manifest.json` records each one's digest and
 `pnpm corpus` refuses a copy that differs from its original. The `b*` decks were authored in real
 PowerPoint; the `a*` decks are generated probes. `a46-hundred-slides.pptx` is the default, because

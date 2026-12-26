@@ -6,7 +6,7 @@
  * ```
  *
  * Throws unless exactly one candidate fits every informative row of each question, and unless the
- * roster, the serialisations, the determinism and the contamination guards all hold.
+ * roster, the serialisations, the determinism, the contamination guards and both instruments hold.
  */
 
 import { createHash } from 'node:crypto';
@@ -105,9 +105,18 @@ interface FullAuthorLog extends AuthorLog {
 interface SlideReading {
   readonly styleId: string | null;
   readonly styleName: string | null;
+  readonly fills: readonly {
+    readonly r: number;
+    readonly c: number;
+    readonly visible: number;
+    readonly rgb: number;
+    readonly transparency: number;
+  }[];
   readonly error: string | null;
   readonly a: string;
   readonly b: string | null;
+  /** The slide exported by itself, with `Slide.Export`. */
+  readonly alone: string | null;
 }
 
 interface ProbeReading {
@@ -288,6 +297,8 @@ interface Seen {
   readonly bare: boolean;
   /** The one colour all sixteen cell centres share, or null. */
   readonly flat: string | null;
+  /** The one colour each row's four cell centres share, or null. */
+  readonly rows: readonly (string | null)[];
 }
 
 const hexOf = ([r, g, b]: readonly [number, number, number]): string =>
@@ -311,16 +322,15 @@ function see(path: string): Seen {
     }
     hash.update(row);
   }
-  const centres = new Set<string>();
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) centres.add(hexOf(b.pixel(x + 54 + 108 * c, y + 18 + 36 * r)));
-  }
-  return {
-    region: hash.digest('hex'),
-    bare,
-    flat: centres.size === 1 ? ([...centres][0] ?? null) : null,
-  };
+  const only = (colours: readonly (string | null)[]): string | null =>
+    new Set(colours).size === 1 ? (colours[0] ?? null) : null;
+  const rows = [0, 1, 2, 3].map((r) => only([1, 2, 3, 4].map((c) => centreOf(path, r + 1, c))));
+  return { region: hash.digest('hex'), bare, flat: only(rows), rows };
 }
+
+/** The colour at the centre of a cell, counted from one as the object model counts. */
+const centreOf = (path: string, r: number, c: number): string =>
+  hexOf(bitmap(path).pixel(TABLE_RECT.x + 108 * c - 54, TABLE_RECT.y + 36 * r - 18));
 
 /** Every slide of every control, by the name predictions use. */
 const controls = new Map<string, Seen>();
@@ -360,9 +370,10 @@ function holds(observation: Observation, seen: Seen): boolean {
   if (observation === 'bare') return seen.bare;
   if (observation.startsWith('signature:'))
     return seen.flat === observation.slice('signature:'.length);
-  const control =
-    controls.get(observation.slice('control:'.length)) ?? fail(`no control ${observation}`);
-  return seen.region === control.region;
+  const [name = '', fill] = observation.slice(observation.indexOf(':') + 1).split('/');
+  const control = controls.get(name) ?? fail(`no control ${observation}`);
+  if (fill === undefined) return seen.region === control.region;
+  return seen.rows.every((colour, r) => colour === (r % 2 === 0 ? control.rows[r] : fill));
 }
 
 /** Two predictions no picture could tell apart, judged from the controls alone. */
@@ -533,7 +544,7 @@ function writtenBack(probe: Probe, path: string, asWritten: string | null) {
 const probeRecords = probes.map((probe) => {
   const reading = readingOf.get(probe.id) ?? fail(probe.id);
   const markup = markupOf(`style-${probe.id}.pptx`);
-  const sweep = probe.slides.length > 1;
+  const sweep = probe.sweep === true;
   const drawn = reading.opened
     ? reading.slides.map((slide) => {
         const seen = see(slide.a);
@@ -543,7 +554,7 @@ const probeRecords = probes.map((probe) => {
           .filter(([name]) => !sweep || name.startsWith('sweep'))
           .filter(([, control]) => control.region === seen.region)
           .map(([name]) => name);
-        return { matches, bare: seen.bare, flat: seen.flat };
+        return { matches, bare: seen.bare, flat: seen.flat, rows: seen.rows };
       })
     : [];
   const back = reading.resaved === null ? null : writtenBack(probe, reading.resaved, markup.part);
@@ -566,28 +577,35 @@ const probeRecords = probes.map((probe) => {
     hostile: probe.hostile === true,
     opened: reading.opened,
     repaired: reading.repaired,
-    markup: sweep
-      ? {
-          tblPr: `${String(probe.slides.length)} slides, one per built-in in gallery order: ${markup.tblPr[0] ?? ''}`,
-          tableStyles: probe.part === null ? null : 'every definition in gallery order',
-          partName: markup.partName,
-          rel: markup.rel,
-        }
-      : {
-          tblPr: markup.tblPr[0] ?? null,
-          tableStyles: markup.part,
-          partName: markup.partName,
-          rel: markup.rel,
-        },
-    predict: sweep ? null : (probe.slides[0]?.predict ?? null),
-    drawn: sweep ? summariseSweep(drawn) : (drawn[0] ?? null),
-    comStyle: reading.slides
-      .slice(0, sweep ? 0 : 1)
-      .map((s) => ({ id: s.styleId, name: s.styleName })),
+    part: {
+      name: markup.partName,
+      rel: markup.rel,
+      xml: sweep && probe.part !== null ? 'every definition in gallery order' : markup.part,
+    },
+    /** One per slide; a sweep's are one per built-in in gallery order, and only counted. */
+    tables: sweep
+      ? []
+      : probe.slides.map((slide, k) => ({
+          tblPr: slide.tblPr,
+          predict: slide.predict,
+          drawn: drawn[k] ?? null,
+          com: {
+            id: reading.slides[k]?.styleId ?? null,
+            name: reading.slides[k]?.styleName ?? null,
+          },
+          sameAlone: isSameAlone(reading.slides[k]),
+        })),
+    swept: sweep ? summariseSweep(drawn) : null,
     resaved: back === null ? null : sweep ? summariseWriteBack(back) : back,
     reread: sweep ? null : { same: reread.every((r) => r.same), resaved2Identical },
   };
 });
+
+/** Whether `Slide.Export` draws a slide's table as the whole deck's export does. */
+function isSameAlone(slide: SlideReading | undefined): boolean | null {
+  if (slide === undefined || slide.alone === null) return null;
+  return see(slide.alone).region === see(slide.a).region;
+}
 
 function summariseSweep(drawn: readonly { matches: string[]; bare: boolean }[]) {
   return {
@@ -639,6 +657,64 @@ for (const deckName of ['pp-styles-off.pptx', 'pp-styles-on.pptx']) {
         );
     }
   }
+}
+
+// The object model and the picture must agree on every probe too, or the picture is of something else.
+let probeRows = 0;
+for (const probe of probes) {
+  readingOf.get(probe.id)?.slides.forEach((slide, k) => {
+    for (const cell of slide.fills) {
+      if (cell.visible !== -1 || cell.transparency !== 0) continue;
+      const com = hexOf([cell.rgb & 0xff, (cell.rgb >> 8) & 0xff, (cell.rgb >> 16) & 0xff]);
+      const pixel = centreOf(slide.a, cell.r, cell.c);
+      if (com !== pixel) {
+        fail(
+          `${probe.id}#${String(k)} (${String(cell.r)},${String(cell.c)}): the object model says ${com}, the picture ${pixel}`,
+        );
+      }
+      probeRows += 1;
+    }
+  });
+}
+
+/** Whether the file itself says how a slide's table looks, in other words than PowerPoint's own. */
+function saysItself(probe: Probe, k: number): boolean {
+  const tblPr = probe.slides[k]?.tblPr ?? '';
+  const id = (/<a:tableStyle styleId="([^"]+)"/.exec(tblPr) ??
+    /<a:tableStyleId>([^<]+)</.exec(tblPr))?.[1]?.toUpperCase();
+  if (id === undefined) return false;
+  const listed = [
+    ...(probe.part === null || probe.part.rel === false ? [] : stylesIn(probe.part.xml)),
+    ...stylesIn(
+      probe.slides
+        .map((s) =>
+          (s.tblPr ?? '')
+            .replaceAll('a:tableStyle>', 'a:tblStyle>')
+            .replaceAll('<a:tableStyle ', '<a:tblStyle '),
+        )
+        .join(''),
+    ),
+  ];
+  const own = listed.find(([styleId]) => styleId.toUpperCase() === id)?.[1];
+  return own !== undefined && own !== catalogue.definitions.get(id);
+}
+
+// `Slide.Export` draws a copy of the slide without the file's own table styles.
+const alone = { same: 0, without: 0 };
+for (const probe of probes) {
+  const reading = readingOf.get(probe.id);
+  if (probe.sweep === true || reading === undefined || reading.repaired === true) continue;
+  reading.slides.forEach((slide, k) => {
+    const same = isSameAlone(slide);
+    if (same === null) fail(`${probe.id}#${String(k)} was not exported by itself`);
+    if (same === saysItself(probe, k)) {
+      fail(
+        `${probe.id}#${String(k)}: Slide.Export ${same ? 'kept' : 'lost'} what the file ${same ? 'defines' : 'does not define'}`,
+      );
+    }
+    if (same) alone.same += 1;
+    else alone.without += 1;
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -755,7 +831,10 @@ const fixture = {
       fits: comFits,
       of: comRows,
       wrong: comWrong.slice(0, 10),
+      probes: probeRows,
     },
+    /** Tables drawn alike by `Slide.Export`, and those it drew without the style the file defines. */
+    slideExport: alone,
     determinism: { pairs: determinism },
     ...Object.fromEntries(
       Object.entries(results).map(([q, r]) => [
@@ -796,7 +875,7 @@ console.log(
   `serialisation      ${serialWinner.name} ${String(serialWinner.fits)}/${String(serialWinner.of)} over ${String(serialSources.length)} sources`,
 );
 console.log(
-  `instrument         COM fill = pixel ${String(comFits)}/${String(comRows)}; determinism ${String(determinism)} pairs`,
+  `instrument         COM fill = pixel ${String(comFits)}/${String(comRows)} and ${String(probeRows)} in the probes; determinism ${String(determinism)} pairs; Slide.Export the same ${String(alone.same)}, without the file's style ${String(alone.without)}`,
 );
 console.log(
   `templates          ${templates.map((t) => `${t.family} ${t.accents ?? '-'}`).join('; ')}`,

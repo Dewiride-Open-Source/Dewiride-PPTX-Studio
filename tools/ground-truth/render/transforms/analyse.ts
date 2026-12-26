@@ -600,13 +600,17 @@ const groupRight = sampleColor('f-grad-ref-right');
 /**
  * What a group actually contains, in slide points.
  *
- * The union of every leaf shape's composed frame. Groups themselves contribute
- * nothing of their own, which is the point: a group's declared rectangle turns
- * out not to be what its fill is laid out over.
+ * The union of every leaf shape's composed frame, a hidden one's only where
+ * `hiddenToo`. Groups themselves contribute nothing of their own, which is the
+ * point: a group's declared rectangle is not what its fill is laid out over.
  */
-function contentBounds(probe: TransformProbe): { x0: number; x1: number; y0: number; y1: number } {
+function contentBounds(
+  probe: TransformProbe,
+  hiddenToo: boolean,
+): { x0: number; x1: number; y0: number; y1: number } {
   const rects: Rect[] = [composeFrame(probe, REFERENCE)];
   for (const sibling of probe.siblings ?? []) {
+    if (sibling.hidden !== undefined && !hiddenToo) continue;
     rects.push(composeFrame({ ...probe, leaf: sibling.rect }, REFERENCE));
   }
   return {
@@ -627,27 +631,27 @@ function declaredBox(probe: TransformProbe, vertical: boolean): { x0: number; x1
 }
 
 /**
- * The four probes that can name the rectangle outright.
- *
- * Two samples of one ramp solve for its span, so each of these pairs a reading
- * near one end with a reading near the other. The pairs are named rather than
- * taken from the ends of the sample list, because two of these slides also
- * sample the reference shape and a reference reading would solve for the
- * reference's own rectangle - which is a different, and trivially true, answer.
+ * The probes that name the rectangle outright: two samples of one ramp, near its two ends, solve for its
+ * span. The pairs are written out, as some of these slides sample the reference shape too.
  */
 const SPAN_PAIRS: readonly (readonly [string, string, string])[] = [
   ['f-gradient', 'f-grad-left', 'f-grad-right'],
   ['g-one', 'g-one-a', 'g-one-c'],
+  ['g-hidden-1', 'g-hid-1-a', 'g-hid-1-c'],
+  ['g-hidden-2', 'g-hid-2-a', 'g-hid-2-c'],
   ['g-deep', 'g-deep-a', 'g-deep-c'],
   ['g-vert', 'g-vert-top', 'g-vert-bot'],
 ];
 
 const spanChecks = SPAN_PAIRS.map(([id, first, last]) => {
   const probe = inputs.probes.find((p) => p.id === id)!;
-  const bounds = contentBounds(probe);
   const vertical = probe.reference?.vertical === true;
   const measured = span(first, last);
-  const content = vertical ? { x0: bounds.y0, x1: bounds.y1 } : { x0: bounds.x0, x1: bounds.x1 };
+  const along = (hiddenToo: boolean): { x0: number; x1: number } => {
+    const bounds = contentBounds(probe, hiddenToo);
+    return vertical ? { x0: bounds.y0, x1: bounds.y1 } : { x0: bounds.x0, x1: bounds.x1 };
+  };
+  const content = along(false);
   const declared = declaredBox(probe, vertical);
   const matches = (box: { x0: number; x1: number } | null): boolean =>
     measured !== null &&
@@ -662,8 +666,17 @@ const spanChecks = SPAN_PAIRS.map(([id, first, last]) => {
     declaredBox: declared,
     matchesContent: matches(content),
     matchesDeclared: matches(declared),
+    /** The rival reading: a hidden member counts as well. */
+    matchesHiddenToo: matches(along(true)),
   };
 });
+
+if (!spanChecks.every((check) => check.matchesContent)) {
+  throw new Error('a group’s fill is not laid over what the group shows');
+}
+if (spanChecks.every((check) => check.matchesHiddenToo)) {
+  throw new Error('no probe tells a hidden member that counts from one that does not');
+}
 
 const groupFill = {
   /** A `grpFill` child over a solid group fill reads that colour. */
@@ -708,6 +721,8 @@ const groupFill = {
     solidSiblingT: rampById.get('g-sib-a')?.t ?? null,
     outsideSiblingT: rampById.get('g-out-a')?.t ?? null,
     onlyChildT: rampById.get('g-one-b')?.t ?? null,
+    /** The reference ramp's own fraction where a hidden sibling is, so it is not drawn. */
+    hiddenSiblingT: ['g-hid-1-b', 'g-hid-2-b'].map((id) => rampById.get(id)?.t ?? null),
   },
   ramps,
   /** Ink density, because a single pixel cannot see a half-tone tile. */

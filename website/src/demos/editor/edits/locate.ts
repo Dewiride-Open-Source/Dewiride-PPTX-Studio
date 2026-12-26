@@ -1,5 +1,5 @@
 /**
- * Finding the pieces of a shape the editor writes to.
+ * Finding the pieces of a shape, or of a table's cell, that the editor writes to.
  *
  * Everything is matched by namespace URI and local name, never by the prefix in
  * the file: `p:` and `a:` are conventions PowerPoint happens to use and a
@@ -12,7 +12,6 @@ import {
   namespaceOf,
   textContent,
   type XElement,
-  type XText,
 } from '@pptx-studio/xml';
 
 export const NS_P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
@@ -30,30 +29,6 @@ export function attributeOf(element: XElement, qname: string): string | undefine
   return element.attributes.find((attr) => attr.qname === qname)?.value;
 }
 
-/**
- * The `p:sp` / `p:pic` / `p:grpSp` / `p:graphicFrame` / `p:cxnSp` whose
- * `p:cNvPr/@id` is this one: two hops up from the id, whichever kind it is.
- */
-export function shapeElement(root: XElement, cNvPrId: number): XElement | undefined {
-  for (const element of descendantElements(root)) {
-    if (!is(element, NS_P, 'cNvPr')) continue;
-    const id = attributeOf(element, 'id');
-    if (id === undefined || Number(id) !== cNvPrId) continue;
-    return element.parent?.parent;
-  }
-  return undefined;
-}
-
-/** `p:cNvPr/@name`, or the id when the name is empty. */
-export function nameOf(shape: XElement): string {
-  for (const element of descendantElements(shape)) {
-    if (!is(element, NS_P, 'cNvPr')) continue;
-    const name = attributeOf(element, 'name');
-    return name === undefined || name === '' ? `shape #${attributeOf(element, 'id') ?? '?'}` : name;
-  }
-  return 'the shape';
-}
-
 /** `p:spPr` or `p:grpSpPr`, where geometry and paint live. A graphic frame has neither. */
 export function shapeProperties(shape: XElement): XElement | undefined {
   return child(shape, NS_P, 'spPr') ?? child(shape, NS_P, 'grpSpPr');
@@ -63,30 +38,6 @@ export function shapeProperties(shape: XElement): XElement | undefined {
 export function transformElement(shape: XElement): XElement | undefined {
   const properties = shapeProperties(shape);
   return properties === undefined ? child(shape, NS_P, 'xfrm') : child(properties, NS_A, 'xfrm');
-}
-
-/**
- * The scale between a shape's `a:off` and slide EMU: the product of every
- * enclosing group's `ext / chExt`, per axis, with a zero read as one.
- */
-export function childScale(shape: XElement): { readonly sx: number; readonly sy: number } {
-  let sx = 1;
-  let sy = 1;
-  for (let group = shape.parent; group !== undefined; group = group.parent) {
-    if (!is(group, NS_P, 'grpSp')) continue;
-    const xfrm = transformElement(group);
-    const ext = xfrm === undefined ? undefined : child(xfrm, NS_A, 'ext');
-    const chExt = xfrm === undefined ? undefined : child(xfrm, NS_A, 'chExt');
-    if (ext === undefined || chExt === undefined) continue;
-    const ratio = (name: string): number => {
-      const outer = Number(attributeOf(ext, `c${name}`) ?? '0');
-      const inner = Number(attributeOf(chExt, `c${name}`) ?? '0');
-      return outer === 0 || inner === 0 ? 1 : outer / inner;
-    };
-    sx *= ratio('x');
-    sy *= ratio('y');
-  }
-  return { sx, sy };
 }
 
 const FILL_KINDS: ReadonlySet<string> = new Set([
@@ -122,37 +73,28 @@ export function graphicKind(frame: XElement): string {
   return 'graphic';
 }
 
-export function textBody(shape: XElement): XElement | undefined {
-  return child(shape, NS_P, 'txBody');
+/** A shape's `p:txBody`, or a cell's `a:txBody`. */
+export function textBody(holder: XElement): XElement | undefined {
+  return child(holder, NS_P, 'txBody') ?? child(holder, NS_A, 'txBody');
 }
 
 export function paragraphElements(body: XElement): XElement[] {
   return childElements(body).filter((one) => is(one, NS_A, 'p'));
 }
 
-/** `a:r`, `a:br` and `a:fld`, in order: what a paragraph is made of besides its properties. */
+/** The text of a run or a field, or nothing where it holds none. */
+export function textIn(holder: XElement): string {
+  const t = child(holder, NS_A, 't');
+  return t === undefined ? '' : textContent(t);
+}
+
+/**
+ * The runs, breaks and fields of a paragraph in order, less a run of no text, which PowerPoint takes
+ * for nothing at all (C14, `textless`).
+ */
 export function contentElements(paragraph: XElement): XElement[] {
   return childElements(paragraph).filter(
     (one) =>
-      namespaceOf(one) === NS_A && (one.local === 'r' || one.local === 'br' || one.local === 'fld'),
+      is(one, NS_A, 'br') || is(one, NS_A, 'fld') || (is(one, NS_A, 'r') && textIn(one) !== ''),
   );
-}
-
-/** The text node of an `a:t`, which may be an empty element. */
-export function textNodeOf(t: XElement): XText | undefined {
-  return t.children.find((one): one is XText => one.type === 'text');
-}
-
-/** A paragraph's text between its `a:br`s; a field contributes the text PowerPoint cached for it. */
-export function segmentsOf(paragraph: XElement): string[] {
-  const segments = [''];
-  for (const one of contentElements(paragraph)) {
-    if (one.local === 'br') {
-      segments.push('');
-      continue;
-    }
-    const t = child(one, NS_A, 't');
-    segments[segments.length - 1] += t === undefined ? '' : textContent(t);
-  }
-  return segments;
 }

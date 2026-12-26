@@ -142,6 +142,7 @@ export const CUSTOM = {
   C: '{C8000000-0000-4000-8000-00000000C003}',
   F: '{C8000000-0000-4000-8000-00000000F006}',
   B: '{C8000000-0000-4000-8000-00000000B002}',
+  R: '{C8000000-0000-4000-8000-000000000A1D}',
   M1: '{C8000000-0000-4000-8000-0000000000E1}',
   M2: '{C8000000-0000-4000-8000-0000000000E2}',
   M3: '{C8000000-0000-4000-8000-0000000000E3}',
@@ -157,12 +158,7 @@ export const REFERENCE = {
 } as const;
 
 /** Questions whose drawing cannot separate their candidates, so each probe's result is recorded. */
-export const RECORD_ONLY: ReadonlySet<string> = new Set([
-  'custom-banded',
-  'lexical-custom',
-  'location',
-  'form',
-]);
+export const RECORD_ONLY: ReadonlySet<string> = new Set(['form']);
 
 export type Theme = 's1' | 's2' | 's3';
 
@@ -184,9 +180,10 @@ export const SCHEME_THREE = {
 
 /**
  * What a slide shows, as a candidate predicts it: a named control's pixels, all sixteen cell
- * centres one exact colour, or nothing but the background.
+ * centres one exact colour, the control's own only in the first and third row, or the background.
  */
-export type Observation = `control:${string}` | `signature:${string}` | 'bare';
+export type Observation =
+  `control:${string}` | `signature:${string}` | `banded:${string}/${string}` | 'bare';
 
 export interface SlideSpec {
   /** The whole `a:tblPr`; `null` writes none. */
@@ -212,6 +209,8 @@ export interface Probe {
   readonly control?: true;
   /** Schema-invalid or a duplicate; expected to be repaired or refused, and alone in its package. */
   readonly hostile?: true;
+  /** One slide per built-in, in gallery order. */
+  readonly sweep?: true;
   readonly slides: readonly SlideSpec[];
   readonly part: StylesPartSpec | null;
 }
@@ -271,6 +270,23 @@ export function flatStyle(
     wholeTbl ??
     `<a:wholeTbl><a:tcStyle><a:fill><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill></a:fill></a:tcStyle></a:wholeTbl>`;
   return `<a:tblStyle${attr} styleName="${name}">${whole}</a:tblStyle>`;
+}
+
+/** A style that rules its cells in one line and says nothing in its other parts. */
+export function ruledStyle(id: string, name: string, line: string): string {
+  const edges = ['left', 'right', 'top', 'bottom', 'insideH', 'insideV'];
+  const others = ['band1H', 'band2H', 'band1V', 'band2V', 'lastCol', 'firstCol', 'lastRow'];
+  return (
+    `<a:tblStyle styleId="${id}" styleName="${name}"><a:wholeTbl>` +
+    '<a:tcTxStyle b="off" i="off"><a:font><a:latin typeface="Arial"/><a:ea typeface="Arial"/>' +
+    '<a:cs typeface="Arial"/></a:font><a:srgbClr val="000000"/></a:tcTxStyle><a:tcStyle><a:tcBdr>' +
+    edges.map((edge) => `<a:${edge}><a:ln ${line}</a:ln></a:${edge}>`).join('') +
+    '</a:tcBdr></a:tcStyle></a:wholeTbl>' +
+    others
+      .map((part) => `<a:${part}><a:tcTxStyle/><a:tcStyle><a:tcBdr/></a:tcStyle></a:${part}>`)
+      .join('') +
+    '</a:tblStyle>'
+  );
 }
 
 /** The same style under another id. */
@@ -486,18 +502,25 @@ export function allProbes(catalogue: Catalogue): Probe[] {
       slides: one(banded(id), {}),
       part: { xml: styleList(id, V(id)) },
     });
+    const parts: Record<string, Observation> = {
+      package: `banded:ctl-${k}-banded/${S.B}`,
+      wholeTblOnly: `signature:${S.B}`,
+      builtin: `control:ctl-${k}-banded`,
+      defaultGrid: grid,
+      bare: 'bare',
+    };
     add({
       id: `ctl-merge-${k}-B-banded`,
       question: 'custom-banded',
       theme: 's1',
-      slides: one(banded(merge), { defaultGrid: grid, bare: 'bare' }),
+      slides: one(banded(merge), parts),
       part: { xml: styleList(merge, renamed(withWholeFill(V(id), S.B), merge)) },
     });
     add({
       id: `ctl-partmerge-${k}-B-banded`,
       question: 'custom-banded',
       theme: 's1',
-      slides: one(banded(part), { defaultGrid: grid, bare: 'bare' }),
+      slides: one(banded(part), parts),
       part: { xml: styleList(part, renamed(withWholeReplaced(V(id), S.B), part)) },
     });
   }
@@ -509,6 +532,7 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     question: 'control',
     theme: 's1',
     control: true,
+    sweep: true,
     slides: sweepSlides(() => ({})),
     part: { xml: styleList(G1, ...every) },
   });
@@ -517,6 +541,7 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     question: 'control',
     theme: 's2',
     control: true,
+    sweep: true,
     slides: sweepSlides(() => ({})),
     part: { xml: styleList(G1, ...every) },
   });
@@ -573,6 +598,7 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     id: 'sweep-nopart',
     question: UNDEF,
     theme: 's1',
+    sweep: true,
     slides: sweepSlides((k) => ({
       builtin: `control:sweep-ctl#${String(k)}`,
       bare: 'bare',
@@ -586,6 +612,7 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     id: 'sweep-empty',
     question: UNDEF,
     theme: 's1',
+    sweep: true,
     slides: sweepSlides((k) => ({
       builtin: `control:sweep-ctl#${String(k)}`,
       bare: 'bare',
@@ -599,6 +626,7 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     id: 'sweep2-nopart',
     question: UNDEF,
     theme: 's2',
+    sweep: true,
     slides: sweepSlides((k) => ({
       builtin: `control:sweep2-ctl#${String(k)}`,
       bare: 'bare',
@@ -690,6 +718,55 @@ export function allProbes(catalogue: Catalogue): Probe[] {
       defaultGrid: grid,
     }),
     part: { xml: styleList(G3, V(G3), flatStyle(X.A2, 'C8 Custom Two', S.A)) },
+  });
+  // The schema has nothing in a list but `a:tblStyle`.
+  for (const [id, child] of [
+    ['custom-by-ext', '<a:extLst/>'],
+    ['custom-by-foreign', '<x:note xmlns:x="urn:example:note"/>'],
+  ] as const) {
+    add({
+      id,
+      question: CUSTOM_Q,
+      theme: 's1',
+      slides: one(off(X.A), {
+        package: `signature:${S.A}`,
+        bare: 'bare',
+        def: 'control:ctl-G2',
+        fixedG1: 'control:ctl-G1',
+        defaultGrid: grid,
+      }),
+      part: { xml: styleList(G2, V(G2), flatStyle(X.A, 'C8 Beside', S.A), child) },
+    });
+  }
+  const GREY =
+    'w="9525" cap="flat" cmpd="sng"><a:solidFill><a:srgbClr val="9E9E9E"/></a:solidFill>' +
+    '<a:prstDash val="solid"/><a:round/>';
+  add({
+    id: 'ctl-grey-grid',
+    question: 'control',
+    theme: 's1',
+    control: true,
+    slides: [
+      {
+        tblPr: off(null),
+        tcPr: `<a:tcPr>${['lnL', 'lnR', 'lnT', 'lnB'].map((edge) => `<a:${edge} ${GREY}</a:${edge}>`).join('')}</a:tcPr>`,
+        predict: {},
+      },
+    ],
+    part: null,
+  });
+  add({
+    id: 'custom-ruled',
+    question: CUSTOM_Q,
+    theme: 's1',
+    slides: one(off(X.R), {
+      package: 'control:ctl-grey-grid',
+      bare: 'bare',
+      def: 'control:ctl-G2',
+      fixedG1: 'control:ctl-G1',
+      defaultGrid: grid,
+    }),
+    part: { xml: styleList(G2, V(G2), ruledStyle(X.R, 'C8 Ruled', GREY)) },
   });
   add({
     id: 'custom-name-X',
@@ -918,9 +995,15 @@ export function allProbes(catalogue: Catalogue): Probe[] {
   });
   add({
     id: 'custom-X-s2',
-    question: FALLBACK,
+    question: CUSTOM_Q,
     theme: 's2',
-    slides: one(off(X.A), fallback),
+    slides: one(off(X.A), {
+      package: `signature:${S.A}`,
+      bare: 'bare',
+      def: `signature:${S.A}`,
+      fixedG1: 'control:ctl2-G1',
+      defaultGrid: 'control:ctl2-black-grid',
+    }),
     part: { xml: styleList(X.A, flatStyle(X.A, 'C8 Custom', S.A)) },
   });
 
@@ -965,10 +1048,24 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     part: null,
   });
   add({
-    id: 'custom-X-s3',
-    question: COLOUR,
+    id: 'ctl3-G1',
+    question: 'control',
     theme: 's3',
-    slides: one(off(X.A), colour),
+    control: true,
+    slides: one(off(G1), {}),
+    part: { xml: styleList(G1, V(G1)) },
+  });
+  add({
+    id: 'custom-X-s3',
+    question: CUSTOM_Q,
+    theme: 's3',
+    slides: one(off(X.A), {
+      package: `signature:${S.A}`,
+      bare: 'bare',
+      def: `signature:${S.A}`,
+      fixedG1: 'control:ctl3-G1',
+      defaultGrid: 'control:ctl3-black-grid',
+    }),
     part: { xml: styleList(X.A, flatStyle(X.A, 'C8 Custom', S.A)) },
   });
 
@@ -1003,65 +1100,91 @@ export function allProbes(catalogue: Catalogue): Probe[] {
     `<a:tblPr>${ref}${flatStyle(id, 'C8 Inline', fill)
       .replace(/^<a:tblStyle/, '<a:tableStyle')
       .replace(/<\/a:tblStyle>$/, '</a:tableStyle>')}</a:tblPr>`;
+  /** `listed`: every inline style joins the file's list, whose first of an id counts. */
+  const readings = (
+    content: Observation,
+    listed: Observation,
+    others: Partial<Record<'inOrder' | 'part' | 'byStyleId' | 'ignored', Observation>> = {},
+  ): Record<string, Observation> => ({
+    content,
+    listed,
+    inOrder: listed,
+    part: grid,
+    byStyleId: grid,
+    ignored: grid,
+    ...others,
+  });
+  const [A, B, C, D] = [S.A, S.B, S.C, S.D].map((fill): Observation => `signature:${fill}`) as [
+    Observation,
+    Observation,
+    Observation,
+    Observation,
+  ];
   add({
     id: 'inline-X',
     question: INLINE,
     theme: 's1',
-    slides: one(inline(X.A, S.A), {
-      content: `signature:${S.A}`,
-      part: grid,
-      byStyleId: grid,
-      ignored: grid,
-    }),
+    slides: one(inline(X.A, S.A), readings(A, A)),
     part: null,
   });
-  add({
-    id: 'inline-G1-mod',
-    question: INLINE,
-    theme: 's1',
-    slides: one(inline(G1, S.B), {
-      content: `signature:${S.B}`,
-      part: grid,
-      byStyleId: 'control:ctl-G1',
-      ignored: grid,
-    }),
-    part: null,
-  });
-  add({
-    id: 'inline-G2-mod',
-    question: INLINE,
-    theme: 's1',
-    slides: one(inline(G2, S.B), {
-      content: `signature:${S.B}`,
-      part: grid,
-      byStyleId: 'control:ctl-G2',
-      ignored: grid,
-    }),
-    part: null,
-  });
+  for (const [k, id] of [
+    ['G1', G1],
+    ['G2', G2],
+  ] as const) {
+    add({
+      id: `inline-${k}-mod`,
+      question: INLINE,
+      theme: 's1',
+      slides: one(inline(id, S.B), readings(B, B, { byStyleId: `control:ctl-${k}` })),
+      part: null,
+    });
+  }
   add({
     id: 'inline-vs-part',
     question: INLINE,
     theme: 's1',
-    slides: one(inline(X.A, S.A), {
-      content: `signature:${S.A}`,
-      part: `signature:${S.C}`,
-      byStyleId: grid,
-      ignored: grid,
-    }),
+    slides: one(inline(X.A, S.A), readings(A, C, { part: C })),
     part: { xml: styleList(X.A, flatStyle(X.A, 'C8 Part', S.C)) },
+  });
+  add({
+    id: 'inline-twice',
+    question: INLINE,
+    theme: 's1',
+    slides: [
+      { tblPr: inline(X.A, S.A), predict: readings(A, A) },
+      { tblPr: inline(X.A, S.D), predict: readings(D, A) },
+    ],
+    part: null,
+  });
+  add({
+    id: 'inline-then-ref',
+    question: INLINE,
+    theme: 's1',
+    slides: [
+      { tblPr: inline(X.A, S.A), predict: readings(A, A) },
+      { tblPr: off(X.A), predict: readings(grid, A) },
+    ],
+    part: null,
+  });
+  add({
+    id: 'ref-then-inline',
+    question: INLINE,
+    theme: 's1',
+    slides: [
+      { tblPr: off(X.A), predict: readings(grid, A, { inOrder: grid }) },
+      { tblPr: inline(X.A, S.A), predict: readings(A, A) },
+    ],
+    part: null,
   });
   add({
     id: 'inline-and-id',
     question: INLINE,
     theme: 's1',
     hostile: true,
-    slides: one(inline(X.A, S.A, `<a:tableStyleId>${G2}</a:tableStyleId>`), {
-      content: `signature:${S.A}`,
-      part: grid,
-      byStyleId: grid,
-      ignored: 'control:ctl-G2',
-    }),
+    slides: one(
+      inline(X.A, S.A, `<a:tableStyleId>${G2}</a:tableStyleId>`),
+      readings(A, A, { ignored: 'control:ctl-G2' }),
+    ),
     part: null,
   });
 

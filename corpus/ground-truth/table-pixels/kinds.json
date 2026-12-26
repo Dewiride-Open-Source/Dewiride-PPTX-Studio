@@ -1,0 +1,1308 @@
+{
+  "$comment": "C12, \"kinds\": tables with thin borders that are dashed, compound, half clear or a gradient, as written and as PowerPoint drew them at five export widths. \"scans\" has the greys across each edge of a table half way along a cell: where the edge lies, the first pixel read, then a grey for each pixel. \"tips\" has the pixels about six of its lines' ends, or about the start of its level line and the end of its upright one where those are all it has, \"ends\" those about each end of each diagonal, the falling one from its start and then the rising one, and \"patches\" the middle of everything with a pattern, 1280 pixels wide. A square of pixels is its left, its top and its side, then its greys row by row in hex, a run of one as the grey, a star and how many. A width is left out where a corner lies so near where its keeping turns that PowerPoint may keep it either way. tools/ground-truth/render/tables/pixels.",
+  "measuredOn": "PowerPoint 16.0 build 20625",
+  "slideWidth": 960,
+  "findings": [
+    {
+      "question": "kinds",
+      "winner": "solid",
+      "fits": "67/67",
+      "rivals": {
+        "oneRail": "63/67",
+        "dashedToo": "63/67",
+        "brushedToo": "65/67",
+        "headedToo": "47/67"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "k-dash-0.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dash-0.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"6350\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 24, 255, 255],
+            [80.4, 84, 255, 255],
+            [142.1, 146, 255, 255],
+            [202, 206, 255, 255]
+          ],
+          "down": [
+            [14.2, 13, 255, 127, 255],
+            [52.5, 51, 255, 127, 255],
+            [92.2, 91, 255, 127, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 31, 255, 255],
+            [107.2, 112, 255, 255],
+            [189.467, 194, 255, 255],
+            [269.333, 274, 255, 255]
+          ],
+          "down": [
+            [18.933, 17, 255, 191, 127, 255],
+            [70, 68, 255, 191, 127, 255],
+            [122.933, 121, 255, 191, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 47, 255, 255],
+            [160.8, 167, 255, 255],
+            [284.2, 291, 255, 255],
+            [404, 411, 255, 255]
+          ],
+          "down": [
+            [28.4, 27, 255, 0, 255],
+            [105, 103, 255, 127, 127, 255],
+            [184.4, 183, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 63, 255, 255],
+            [214.4, 224, 255, 255],
+            [378.933, 388, 255, 255],
+            [538.667, 548, 255, 255]
+          ],
+          "down": [
+            [37.867, 36, 255, 64, 64, 255],
+            [140, 138, 255, 127, 64, 255],
+            [245.867, 244, 255, 64, 64, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 94, 255, 255],
+            [321.6, 335, 255, 255],
+            [568.4, 582, 255, 255],
+            [808, 822, 255, 255]
+          ],
+          "down": [
+            [56.8, 55, 255, 0, 0, 255],
+            [210, 208, 255, 0, 0, 255],
+            [368.8, 367, 255, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dash-1",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dash-1\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"12700\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 327, 255, 159, 96, 255],
+            [389.4, 388, 255, 0, 255],
+            [451.1, 449, 255, 159, 96, 255],
+            [511, 509, 255, 127, 127, 255]
+          ],
+          "down": [
+            [14.2, 12, 255, 191, 64, 255],
+            [52.5, 51, 255, 0, 255],
+            [92.2, 90, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 437, 255, 64, 127, 255],
+            [519.2, 517, 255, 159, 32, 255],
+            [601.467, 599, 255, 223, 0, 191, 255],
+            [681.333, 679, 255, 191, 0, 255]
+          ],
+          "down": [
+            [18.933, 17, 255, 127, 64, 255],
+            [70, 68, 255, 127, 64, 255],
+            [122.933, 121, 255, 127, 64, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 656, 255, 64, 0, 191, 255],
+            [778.8, 776, 255, 223, 0, 32, 255],
+            [902.2, 900, 255, 64, 0, 191, 255],
+            [1022, 1020, 255, 0, 0, 255]
+          ],
+          "down": [
+            [28.4, 26, 255, 127, 0, 127, 255],
+            [105, 103, 255, 0, 0, 255],
+            [184.4, 182, 255, 127, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 875, 255, 96, 0, 0, 255],
+            [1038.4, 1036, 255, 32, 0, 64, 255],
+            [1202.933, 1200, 255, 159, 0, 0, 159, 255],
+            [1362.667, 1360, 255, 96, 0, 0, 255]
+          ],
+          "down": [
+            [37.867, 35, 255, 191, 0, 0, 191, 255],
+            [140, 137, 255, 191, 0, 0, 127, 255],
+            [245.867, 243, 255, 191, 0, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1313, 255, 127, 0, 0, 0, 127, 255],
+            [1557.6, 1554, 255, 159, 0, 0, 0, 96, 255],
+            [1804.4, 1801, 255, 127, 0, 0, 0, 127, 255],
+            [2044, 2041, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [56.8, 54, 255, 0, 0, 0, 0, 255],
+            [210, 207, 255, 0, 0, 0, 0, 255],
+            [368.8, 366, 255, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dash-1.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dash-1.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 642, 255, 255],
+            [698.4, 702, 255, 255],
+            [760.1, 764, 255, 255],
+            [820, 824, 255, 255]
+          ],
+          "down": [
+            [14.2, 18, 255, 255],
+            [52.5, 56, 255, 255],
+            [92.2, 96, 255, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 855, 255, 255],
+            [931.2, 936, 255, 255],
+            [1013.467, 1018, 255, 255],
+            [1093.333, 1098, 255, 255]
+          ],
+          "down": [
+            [18.933, 23, 255, 255],
+            [70, 75, 255, 255],
+            [122.933, 127, 255, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1283, 255, 255],
+            [1396.8, 1403, 255, 255],
+            [1520.2, 1527, 255, 255],
+            [1640, 1647, 255, 255]
+          ],
+          "down": [
+            [28.4, 35, 255, 255],
+            [105, 112, 255, 255],
+            [184.4, 191, 255, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.6, 1711, 255, 255],
+            [1862.4, 1872, 255, 255],
+            [2026.933, 2036, 255, 255],
+            [2186.667, 2196, 255, 255]
+          ],
+          "down": [
+            [37.867, 47, 255, 255],
+            [140, 150, 255, 255],
+            [245.867, 255, 255, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dot-0.75",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dot-0.75\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"sysDot\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 18, 255, 223, 191, 255],
+            [80.4, 79, 255, 159, 255],
+            [142.1, 140, 255, 223, 191, 255],
+            [202, 200, 255, 207, 207, 255]
+          ],
+          "down": [
+            [143.2, 142, 255, 112, 255],
+            [181.5, 180, 255, 112, 255],
+            [221.2, 220, 255, 112, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 25, 255, 175, 207, 255],
+            [107.2, 105, 255, 223, 159, 255],
+            [189.467, 188, 255, 127, 255],
+            [269.333, 267, 255, 239, 143, 255]
+          ],
+          "down": [
+            [190.933, 189, 255, 175, 175, 255],
+            [242, 240, 255, 175, 175, 255],
+            [294.933, 293, 255, 175, 175, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 38, 255, 223, 191, 255],
+            [160.8, 159, 255, 199, 215, 255],
+            [284.2, 282, 255, 223, 191, 255],
+            [404, 402, 255, 207, 207, 255]
+          ],
+          "down": [
+            [286.4, 284, 255, 223, 127, 223, 255],
+            [363, 361, 255, 159, 159, 255],
+            [442.4, 440, 255, 223, 127, 223, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 63, 255, 255],
+            [214.4, 224, 255, 255],
+            [378.933, 388, 255, 255],
+            [538.667, 548, 255, 255]
+          ],
+          "down": [
+            [381.867, 380, 255, 159, 159, 255],
+            [484, 482, 255, 159, 159, 255],
+            [589.867, 588, 255, 159, 159, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 78, 255, 127, 127, 127, 255],
+            [321.6, 319, 255, 143, 127, 127, 239, 255],
+            [568.4, 566, 255, 127, 127, 127, 255],
+            [808, 805, 255, 191, 127, 127, 191, 255]
+          ],
+          "down": [
+            [572.8, 570, 255, 127, 0, 0, 127, 255],
+            [726, 723, 255, 127, 0, 0, 127, 255],
+            [884.8, 882, 255, 127, 0, 0, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dbl-0.75",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dbl-0.75\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"9525\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 327, 255, 159, 96, 255],
+            [389.4, 388, 255, 0, 255],
+            [451.1, 449, 255, 159, 96, 255],
+            [511, 509, 255, 127, 127, 255]
+          ],
+          "down": [
+            [143.2, 141, 255, 191, 64, 255],
+            [181.5, 180, 255, 0, 255],
+            [221.2, 219, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 437, 255, 96, 159, 255],
+            [519.2, 517, 255, 191, 64, 255],
+            [601.467, 600, 255, 0, 255],
+            [681.333, 679, 255, 223, 32, 255]
+          ],
+          "down": [
+            [190.933, 189, 255, 127, 127, 255],
+            [242, 240, 255, 127, 127, 255],
+            [294.933, 293, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 656, 255, 191, 64, 255],
+            [778.8, 777, 255, 96, 159, 255],
+            [902.2, 900, 255, 191, 64, 255],
+            [1022, 1020, 255, 127, 127, 255]
+          ],
+          "down": [
+            [286.4, 285, 255, 0, 255],
+            [363, 361, 255, 127, 127, 255],
+            [442.4, 441, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 875, 255, 159, 159, 96, 255],
+            [1038.4, 1036, 255, 127, 159, 127, 255],
+            [1202.933, 1201, 255, 96, 96, 255],
+            [1362.667, 1360, 255, 191, 159, 64, 255]
+          ],
+          "down": [
+            [381.867, 380, 255, 64, 64, 255],
+            [484, 482, 255, 64, 127, 255],
+            [589.867, 588, 255, 64, 64, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1314, 255, 0, 255, 0, 255],
+            [1557.6, 1555, 255, 32, 223, 32, 223, 255],
+            [1804.4, 1802, 255, 0, 255, 0, 255],
+            [2044, 2041, 255, 127, 127, 127, 127, 255]
+          ],
+          "down": [
+            [572.8, 570, 255, 127, 127, 127, 127, 255],
+            [726, 723, 255, 127, 127, 127, 127, 255],
+            [884.8, 882, 255, 127, 127, 127, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dbl-1.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dbl-1.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"19050\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 636, 255, 159, 96, 255],
+            [698.4, 697, 255, 0, 255],
+            [760.1, 758, 255, 159, 96, 255],
+            [820, 818, 255, 127, 127, 255]
+          ],
+          "down": [
+            [143.2, 141, 255, 191, 64, 255],
+            [181.5, 180, 255, 0, 255],
+            [221.2, 219, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 848, 255, 223, 127, 96, 255],
+            [931.2, 929, 255, 96, 159, 191, 255],
+            [1013.467, 1011, 255, 127, 159, 127, 255],
+            [1093.333, 1091, 255, 96, 191, 159, 255]
+          ],
+          "down": [
+            [190.933, 189, 255, 64, 127, 255],
+            [242, 240, 255, 64, 127, 255],
+            [294.933, 293, 255, 64, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1273, 255, 191, 64, 191, 64, 255],
+            [1396.8, 1394, 255, 96, 159, 96, 159, 255],
+            [1520.2, 1517, 255, 191, 64, 191, 64, 255],
+            [1640, 1637, 255, 127, 127, 127, 127, 255]
+          ],
+          "down": [
+            [286.4, 284, 255, 0, 255, 0, 255],
+            [363, 360, 255, 127, 127, 127, 127, 255],
+            [442.4, 440, 255, 0, 255, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dbl-3",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dbl-3\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"3456940\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 17, 255, 159, 96, 159, 96, 255],
+            [80.4, 78, 255, 0, 255, 0, 255],
+            [142.1, 139, 255, 159, 96, 159, 96, 255],
+            [202, 199, 255, 127, 127, 127, 127, 255]
+          ],
+          "down": [
+            [272.2, 269, 255, 191, 64, 191, 64, 255],
+            [310.5, 308, 255, 0, 255, 0, 255],
+            [350.2, 347, 255, 191, 64, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 23, 255, 223, 0, 191, 127, 32, 255],
+            [107.2, 104, 255, 64, 96, 223, 0, 191, 255],
+            [189.467, 186, 255, 127, 32, 255, 64, 127, 255],
+            [269.333, 266, 255, 96, 64, 255, 0, 159, 255]
+          ],
+          "down": [
+            [362.933, 360, 255, 0, 127, 191, 0, 255],
+            [414, 411, 255, 0, 127, 191, 0, 255],
+            [466.933, 464, 255, 0, 127, 191, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 36, 255, 64, 0, 191, 255, 64, 0, 191, 255],
+            [160.8, 156, 255, 223, 0, 32, 255, 223, 0, 32, 255],
+            [284.2, 280, 255, 64, 0, 191, 255, 64, 0, 191, 255],
+            [404, 400, 255, 0, 0, 255, 255, 0, 0, 255]
+          ],
+          "down": [
+            [544.4, 540, 255, 127, 0, 127, 255, 127, 0, 127, 255],
+            [621, 617, 255, 0, 0, 255, 255, 0, 0, 255],
+            [700.4, 696, 255, 127, 0, 127, 255, 127, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 48, 255, 159, 0, 0, 159, 255, 255, 0, 0, 96, 255],
+            [214.4, 209, 255, 127, 0, 0, 223, 255, 191, 0, 0, 127, 255],
+            [378.933, 374, 255, 0, 0, 96, 255, 255, 96, 0, 0, 255],
+            [538.667, 533, 255, 191, 0, 0, 159, 255, 255, 0, 0, 64, 255]
+          ],
+          "down": [
+            [725.867, 721, 255, 0, 0, 64, 255, 255, 64, 0, 0, 255],
+            [828, 823, 255, 0, 0, 64, 255, 255, 127, 0, 0, 255],
+            [933.867, 929, 255, 0, 0, 64, 255, 255, 64, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 73, 255, 127, 0, 0, 0, 127, 255, 255, 255, 127, 0, 0, 0, 127, 255],
+            [321.6, 314, 255, 159, 0, 0, 0, 96, 255, 255, 255, 159, 0, 0, 0, 96, 255],
+            [568.4, 561, 255, 127, 0, 0, 0, 127, 255, 255, 255, 127, 0, 0, 0, 127, 255],
+            [808, 801, 255, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [1088.8, 1082, 255, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 255],
+            [1242, 1235, 255, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 255],
+            [1400.8, 1394, 255, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-tri-3",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-tri-3\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"3456940\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"38100\" cmpd=\"tri\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 326, 255, 159, 127, 96, 127, 255],
+            [389.4, 387, 255, 127, 0, 127, 255],
+            [451.1, 448, 255, 159, 127, 96, 127, 255],
+            [511, 508, 255, 127, 127, 127, 127, 255]
+          ],
+          "down": [
+            [272.2, 269, 255, 191, 127, 64, 127, 255],
+            [310.5, 308, 255, 127, 0, 127, 255],
+            [350.2, 347, 255, 191, 127, 64, 127, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 435, 255, 223, 127, 64, 127, 96, 255],
+            [519.2, 516, 255, 96, 159, 32, 159, 191, 255],
+            [601.467, 598, 255, 127, 159, 0, 159, 127, 255],
+            [681.333, 678, 255, 96, 191, 0, 191, 159, 255]
+          ],
+          "down": [
+            [362.933, 360, 255, 64, 127, 64, 127, 255],
+            [414, 411, 255, 64, 127, 64, 127, 255],
+            [466.933, 464, 255, 64, 127, 64, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 654, 255, 64, 191, 64, 0, 191, 64, 191, 255],
+            [778.8, 774, 255, 223, 32, 223, 0, 32, 223, 32, 255],
+            [902.2, 898, 255, 64, 191, 64, 0, 191, 64, 191, 255],
+            [1022, 1018, 255, 0, 255, 0, 0, 255, 0, 255]
+          ],
+          "down": [
+            [544.4, 540, 255, 127, 127, 127, 0, 127, 127, 127, 255],
+            [621, 617, 255, 0, 255, 0, 0, 255, 0, 255],
+            [700.4, 696, 255, 127, 127, 127, 0, 127, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 872, 255, 159, 0, 255, 96, 0, 0, 255, 96, 96, 255],
+            [1038.4, 1033, 255, 127, 64, 255, 32, 0, 64, 255, 32, 127, 255],
+            [1202.933, 1198, 255, 0, 159, 159, 0, 0, 159, 159, 0, 255],
+            [1362.667, 1357, 255, 191, 0, 255, 96, 0, 0, 255, 96, 64, 255]
+          ],
+          "down": [
+            [725.867, 721, 255, 0, 191, 191, 0, 0, 191, 191, 0, 255],
+            [828, 823, 255, 0, 127, 191, 0, 0, 127, 191, 0, 255],
+            [933.867, 929, 255, 0, 191, 191, 0, 0, 191, 191, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-clear-0.75",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-clear-0.75\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"3456940\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 636, 255, 207, 175, 255],
+            [698.4, 697, 255, 127, 255],
+            [760.1, 758, 255, 207, 175, 255],
+            [820, 818, 255, 191, 191, 255]
+          ],
+          "down": [
+            [272.2, 270, 255, 223, 159, 255],
+            [310.5, 309, 255, 127, 255],
+            [350.2, 348, 255, 223, 159, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 849, 255, 175, 207, 255],
+            [931.2, 929, 255, 223, 159, 255],
+            [1013.467, 1012, 255, 127, 255],
+            [1093.333, 1091, 255, 239, 143, 255]
+          ],
+          "down": [
+            [362.933, 361, 255, 191, 191, 255],
+            [414, 412, 255, 191, 191, 255],
+            [466.933, 465, 255, 191, 191, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1274, 255, 223, 159, 255],
+            [1396.8, 1395, 255, 175, 207, 255],
+            [1520.2, 1518, 255, 223, 159, 255],
+            [1640, 1638, 255, 191, 191, 255]
+          ],
+          "down": [
+            [544.4, 543, 255, 127, 255],
+            [621, 619, 255, 191, 191, 255],
+            [700.4, 699, 255, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.6, 1699, 255, 207, 127, 175, 255],
+            [1862.4, 1860, 255, 191, 127, 191, 255],
+            [2026.933, 2025, 255, 127, 127, 255],
+            [2186.667, 2184, 255, 223, 127, 159, 255]
+          ],
+          "down": [
+            [725.867, 724, 255, 127, 127, 255],
+            [828, 826, 255, 127, 127, 255],
+            [933.867, 932, 255, 127, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-ramp-0.75",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-ramp-0.75\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"5095240\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"9525\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 19, 255, 64, 255],
+            [80.4, 79, 255, 64, 255],
+            [142.1, 141, 255, 64, 255],
+            [202, 201, 255, 64, 255]
+          ],
+          "down": [
+            [401.2, 400, 255, 127, 191, 255],
+            [439.5, 438, 255, 127, 191, 255],
+            [479.2, 478, 255, 127, 191, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 25, 255, 223, 32, 255],
+            [107.2, 105, 255, 223, 32, 255],
+            [189.467, 188, 255, 223, 32, 255],
+            [269.333, 268, 255, 223, 32, 255]
+          ],
+          "down": [
+            [534.933, 534, 255, 0, 255],
+            [586, 585, 255, 0, 255],
+            [638.933, 638, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 38, 255, 127, 0, 255],
+            [160.8, 159, 255, 127, 0, 255],
+            [284.2, 282, 255, 127, 0, 255],
+            [404, 402, 255, 127, 0, 255]
+          ],
+          "down": [
+            [802.4, 800, 255, 191, 0, 191, 255],
+            [879, 877, 255, 191, 0, 191, 255],
+            [958.4, 956, 255, 191, 0, 191, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 51, 255, 159, 0, 96, 255],
+            [214.4, 212, 255, 159, 0, 96, 255],
+            [378.933, 376, 255, 159, 0, 96, 255],
+            [538.667, 536, 255, 159, 0, 96, 255]
+          ],
+          "down": [
+            [1069.867, 1068, 255, 0, 0, 255],
+            [1172, 1170, 255, 0, 0, 255],
+            [1277.867, 1276, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 78, 255, 127, 0, 0, 127, 255],
+            [321.6, 319, 255, 127, 0, 0, 127, 255],
+            [568.4, 566, 255, 127, 0, 0, 127, 255],
+            [808, 806, 255, 127, 0, 0, 127, 255]
+          ],
+          "down": [
+            [1604.8, 1603, 255, 0, 0, 0, 255],
+            [1758, 1756, 255, 0, 0, 0, 255],
+            [1916.8, 1915, 255, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-clear-1.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-clear-1.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"5095240\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"19050\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 327, 255, 207, 175, 255],
+            [389.4, 388, 255, 127, 255],
+            [451.1, 449, 255, 207, 175, 255],
+            [511, 509, 255, 191, 191, 255]
+          ],
+          "down": [
+            [401.2, 399, 255, 223, 159, 255],
+            [439.5, 438, 255, 127, 255],
+            [479.2, 477, 255, 223, 159, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 436, 255, 239, 127, 143, 255],
+            [519.2, 517, 255, 159, 127, 223, 255],
+            [601.467, 599, 255, 191, 127, 191, 255],
+            [681.333, 679, 255, 175, 127, 207, 255]
+          ],
+          "down": [
+            [534.933, 533, 255, 127, 127, 255],
+            [586, 584, 255, 127, 127, 255],
+            [638.933, 637, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 655, 255, 223, 127, 127, 159, 255],
+            [778.8, 776, 255, 175, 127, 127, 207, 255],
+            [902.2, 899, 255, 223, 127, 127, 159, 255],
+            [1022, 1019, 255, 191, 127, 127, 191, 255]
+          ],
+          "down": [
+            [802.4, 800, 255, 127, 127, 127, 255],
+            [879, 876, 255, 191, 127, 127, 191, 255],
+            [958.4, 956, 255, 127, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 874, 255, 207, 127, 127, 127, 175, 255],
+            [1038.4, 1035, 255, 191, 127, 127, 127, 191, 255],
+            [1202.933, 1200, 255, 127, 127, 127, 127, 255],
+            [1362.667, 1359, 255, 223, 127, 127, 127, 159, 255]
+          ],
+          "down": [
+            [1069.867, 1067, 255, 127, 127, 127, 127, 255],
+            [1172, 1169, 255, 127, 127, 127, 127, 255],
+            [1277.867, 1275, 255, 127, 127, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1312, 255, 191, 127, 127, 127, 127, 127, 191, 255],
+            [1557.6, 1553, 255, 207, 127, 127, 127, 127, 127, 175, 255],
+            [1804.4, 1800, 255, 191, 127, 127, 127, 127, 127, 191, 255],
+            [2044, 2040, 255, 127, 127, 127, 127, 127, 127, 255]
+          ],
+          "down": [
+            [1604.8, 1601, 255, 127, 127, 127, 127, 127, 127, 255],
+            [1758, 1754, 255, 127, 127, 127, 127, 127, 127, 255],
+            [1916.8, 1913, 255, 127, 127, 127, 127, 127, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-ramp-1.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-ramp-1.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"5095240\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnL><a:lnR w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnR><a:lnT w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnT><a:lnB w=\"19050\"><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"000000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"000000\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 636, 255, 96, 32, 255],
+            [698.4, 696, 255, 96, 32, 255],
+            [760.1, 758, 255, 96, 32, 255],
+            [820, 818, 255, 96, 32, 255]
+          ],
+          "down": [
+            [401.2, 399, 255, 127, 0, 255],
+            [439.5, 437, 255, 127, 0, 255],
+            [479.2, 477, 255, 127, 0, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 848, 255, 223, 0, 32, 255],
+            [931.2, 928, 255, 223, 0, 32, 255],
+            [1013.467, 1011, 255, 223, 0, 32, 255],
+            [1093.333, 1091, 255, 223, 0, 32, 255]
+          ],
+          "down": [
+            [534.933, 533, 255, 0, 0, 255],
+            [586, 584, 255, 0, 0, 255],
+            [638.933, 637, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1274, 255, 64, 0, 0, 191, 255],
+            [1396.8, 1395, 255, 64, 0, 0, 191, 255],
+            [1520.2, 1518, 255, 64, 0, 0, 191, 255],
+            [1640, 1638, 255, 64, 0, 0, 191, 255]
+          ],
+          "down": [
+            [802.4, 800, 255, 127, 0, 0, 127, 255],
+            [879, 877, 255, 127, 0, 0, 127, 255],
+            [958.4, 956, 255, 127, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.6, 1698, 255, 159, 0, 0, 0, 96, 255],
+            [1862.4, 1859, 255, 159, 0, 0, 0, 96, 255],
+            [2026.933, 2023, 255, 159, 0, 0, 0, 96, 255],
+            [2186.667, 2183, 255, 159, 0, 0, 0, 96, 255]
+          ],
+          "down": [
+            [1069.867, 1067, 255, 0, 0, 0, 0, 255],
+            [1172, 1169, 255, 0, 0, 0, 0, 255],
+            [1277.867, 1275, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [2552.4, 2548, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [2793.6, 2789, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [3040.4, 3036, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [3280, 3276, 255, 127, 0, 0, 0, 0, 0, 127, 255]
+          ],
+          "down": [
+            [1604.8, 1601, 255, 0, 0, 0, 0, 0, 0, 255],
+            [1758, 1754, 255, 0, 0, 0, 0, 0, 0, 255],
+            [1916.8, 1913, 255, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dash-0",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dash-0\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnL><a:lnR w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnR><a:lnT w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnT><a:lnB w=\"0\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"dash\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 18, 255, 159, 96, 255],
+            [80.4, 79, 255, 0, 255],
+            [142.1, 140, 255, 159, 96, 255],
+            [202, 200, 255, 127, 127, 255]
+          ],
+          "down": [
+            [14.2, 12, 255, 191, 64, 255],
+            [52.5, 51, 255, 0, 255],
+            [92.2, 90, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 25, 255, 96, 159, 255],
+            [107.2, 105, 255, 191, 64, 255],
+            [189.467, 188, 255, 0, 255],
+            [269.333, 267, 255, 223, 32, 255]
+          ],
+          "down": [
+            [18.933, 17, 255, 127, 127, 255],
+            [70, 68, 255, 127, 127, 255],
+            [122.933, 121, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 38, 255, 191, 64, 255],
+            [160.8, 159, 255, 96, 159, 255],
+            [284.2, 282, 255, 191, 64, 255],
+            [404, 402, 255, 127, 127, 255]
+          ],
+          "down": [
+            [28.4, 27, 255, 0, 255],
+            [105, 103, 255, 127, 127, 255],
+            [184.4, 183, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 52, 255, 32, 223, 255],
+            [214.4, 213, 255, 0, 255],
+            [378.933, 377, 255, 127, 127, 255],
+            [538.667, 537, 255, 64, 191, 255]
+          ],
+          "down": [
+            [37.867, 36, 255, 127, 127, 255],
+            [140, 138, 255, 127, 127, 255],
+            [245.867, 244, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 79, 255, 0, 255],
+            [321.6, 320, 255, 32, 223, 255],
+            [568.4, 567, 255, 0, 255],
+            [808, 806, 255, 127, 127, 255]
+          ],
+          "down": [
+            [56.8, 55, 255, 127, 127, 255],
+            [210, 208, 255, 127, 127, 255],
+            [368.8, 367, 255, 127, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-dbl-0",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-dbl-0\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 327, 255, 159, 96, 255],
+            [389.4, 388, 255, 0, 255],
+            [451.1, 449, 255, 159, 96, 255],
+            [511, 509, 255, 127, 127, 255]
+          ],
+          "down": [
+            [14.2, 12, 255, 191, 64, 255],
+            [52.5, 51, 255, 0, 255],
+            [92.2, 90, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 437, 255, 96, 159, 255],
+            [519.2, 517, 255, 191, 64, 255],
+            [601.467, 600, 255, 0, 255],
+            [681.333, 679, 255, 223, 32, 255]
+          ],
+          "down": [
+            [18.933, 17, 255, 127, 127, 255],
+            [70, 68, 255, 127, 127, 255],
+            [122.933, 121, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 656, 255, 191, 64, 255],
+            [778.8, 777, 255, 96, 159, 255],
+            [902.2, 900, 255, 191, 64, 255],
+            [1022, 1020, 255, 127, 127, 255]
+          ],
+          "down": [
+            [28.4, 27, 255, 0, 255],
+            [105, 103, 255, 127, 127, 255],
+            [184.4, 183, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 876, 255, 32, 223, 255],
+            [1038.4, 1037, 255, 0, 255],
+            [1202.933, 1201, 255, 127, 127, 255],
+            [1362.667, 1361, 255, 64, 191, 255]
+          ],
+          "down": [
+            [37.867, 36, 255, 127, 127, 255],
+            [140, 138, 255, 127, 127, 255],
+            [245.867, 244, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1315, 255, 0, 255],
+            [1557.6, 1556, 255, 32, 223, 255],
+            [1804.4, 1803, 255, 0, 255],
+            [2044, 2042, 255, 127, 127, 255]
+          ],
+          "down": [
+            [56.8, 55, 255, 127, 127, 255],
+            [210, 208, 255, 127, 127, 255],
+            [368.8, 367, 255, 127, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-clear-dbl-0",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-clear-dbl-0\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"180340\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnL><a:lnR w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnR><a:lnT w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnT><a:lnB w=\"0\" cmpd=\"dbl\"><a:solidFill><a:srgbClr val=\"000000\"><a:alpha val=\"50000\"/></a:srgbClr></a:solidFill></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 636, 255, 207, 175, 255],
+            [698.4, 697, 255, 127, 255],
+            [760.1, 758, 255, 207, 175, 255],
+            [820, 818, 255, 191, 191, 255]
+          ],
+          "down": [
+            [14.2, 12, 255, 223, 159, 255],
+            [52.5, 51, 255, 127, 255],
+            [92.2, 90, 255, 223, 159, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 849, 255, 175, 207, 255],
+            [931.2, 929, 255, 223, 159, 255],
+            [1013.467, 1012, 255, 127, 255],
+            [1093.333, 1091, 255, 239, 143, 255]
+          ],
+          "down": [
+            [18.933, 17, 255, 191, 191, 255],
+            [70, 68, 255, 191, 191, 255],
+            [122.933, 121, 255, 191, 191, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1274, 255, 223, 159, 255],
+            [1396.8, 1395, 255, 175, 207, 255],
+            [1520.2, 1518, 255, 223, 159, 255],
+            [1640, 1638, 255, 191, 191, 255]
+          ],
+          "down": [
+            [28.4, 27, 255, 127, 255],
+            [105, 103, 255, 191, 191, 255],
+            [184.4, 183, 255, 127, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.6, 1700, 255, 143, 239, 255],
+            [1862.4, 1861, 255, 127, 255],
+            [2026.933, 2025, 255, 191, 191, 255],
+            [2186.667, 2185, 255, 159, 223, 255]
+          ],
+          "down": [
+            [37.867, 36, 255, 191, 191, 255],
+            [140, 138, 255, 191, 191, 255],
+            [245.867, 244, 255, 191, 191, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-in-full-0.75",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-in-full-0.75\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"255270\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [20.1, 18, 255, 159, 96, 255],
+            [80.4, 79, 255, 0, 255],
+            [142.1, 140, 255, 159, 96, 255],
+            [202, 200, 255, 127, 127, 255]
+          ],
+          "down": [
+            [143.2, 141, 255, 191, 64, 255],
+            [181.5, 180, 255, 0, 255],
+            [221.2, 219, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [26.8, 25, 255, 96, 159, 255],
+            [107.2, 105, 255, 191, 64, 255],
+            [189.467, 188, 255, 0, 255],
+            [269.333, 267, 255, 223, 32, 255]
+          ],
+          "down": [
+            [190.933, 189, 255, 127, 127, 255],
+            [242, 240, 255, 127, 127, 255],
+            [294.933, 293, 255, 127, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [40.2, 38, 255, 191, 64, 255],
+            [160.8, 159, 255, 96, 159, 255],
+            [284.2, 282, 255, 191, 64, 255],
+            [404, 402, 255, 127, 127, 255]
+          ],
+          "down": [
+            [286.4, 285, 255, 0, 255],
+            [363, 361, 255, 127, 127, 255],
+            [442.4, 441, 255, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [53.6, 51, 255, 159, 0, 96, 255],
+            [214.4, 212, 255, 127, 0, 127, 255],
+            [378.933, 377, 255, 0, 0, 255],
+            [538.667, 536, 255, 191, 0, 64, 255]
+          ],
+          "down": [
+            [381.867, 380, 255, 0, 0, 255],
+            [484, 482, 255, 0, 0, 255],
+            [589.867, 588, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [80.4, 78, 255, 0, 0, 0, 255],
+            [321.6, 319, 255, 32, 0, 0, 223, 255],
+            [568.4, 566, 255, 0, 0, 0, 255],
+            [808, 805, 255, 127, 0, 0, 127, 255]
+          ],
+          "down": [
+            [572.8, 570, 255, 127, 0, 0, 127, 255],
+            [726, 723, 255, 127, 0, 0, 127, 255],
+            [884.8, 882, 255, 127, 0, 0, 127, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-in-full-1.5",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-in-full-1.5\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4179570\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [329.1, 327, 255, 159, 96, 255],
+            [389.4, 388, 255, 0, 255],
+            [451.1, 449, 255, 159, 96, 255],
+            [511, 509, 255, 127, 127, 255]
+          ],
+          "down": [
+            [143.2, 141, 255, 191, 64, 255],
+            [181.5, 180, 255, 0, 255],
+            [221.2, 219, 255, 191, 64, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [438.8, 436, 255, 223, 0, 32, 255],
+            [519.2, 517, 255, 64, 0, 191, 255],
+            [601.467, 599, 255, 127, 0, 127, 255],
+            [681.333, 679, 255, 96, 0, 159, 255]
+          ],
+          "down": [
+            [190.933, 189, 255, 0, 0, 255],
+            [242, 240, 255, 0, 0, 255],
+            [294.933, 293, 255, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [658.2, 655, 255, 191, 0, 0, 64, 255],
+            [778.8, 776, 255, 96, 0, 0, 159, 255],
+            [902.2, 899, 255, 191, 0, 0, 64, 255],
+            [1022, 1019, 255, 127, 0, 0, 127, 255]
+          ],
+          "down": [
+            [286.4, 284, 255, 0, 0, 0, 255],
+            [363, 360, 255, 127, 0, 0, 127, 255],
+            [442.4, 440, 255, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [877.6, 874, 255, 159, 0, 0, 0, 96, 255],
+            [1038.4, 1035, 255, 127, 0, 0, 0, 127, 255],
+            [1202.933, 1200, 255, 0, 0, 0, 0, 255],
+            [1362.667, 1359, 255, 191, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [381.867, 379, 255, 0, 0, 0, 0, 255],
+            [484, 481, 255, 0, 0, 0, 0, 255],
+            [589.867, 587, 255, 0, 0, 0, 0, 255]
+          ]
+        },
+        {
+          "width": 3840,
+          "across": [
+            [1316.4, 1312, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [1557.6, 1553, 255, 159, 0, 0, 0, 0, 0, 96, 255],
+            [1804.4, 1800, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [2044, 2040, 255, 0, 0, 0, 0, 0, 0, 255]
+          ],
+          "down": [
+            [572.8, 569, 255, 0, 0, 0, 0, 0, 0, 255],
+            [726, 722, 255, 0, 0, 0, 0, 0, 0, 255],
+            [884.8, 881, 255, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k-in-full-2.25",
+      "asks": "kinds",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"k-in-full-2.25\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8103870\" y=\"1818640\"/><a:ext cx=\"2310130\" cy=\"990600\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"765810\"/><a:gridCol w=\"783590\"/><a:gridCol w=\"760730\"/></a:tblGrid><a:tr h=\"486410\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504190\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnL><a:lnR w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnR><a:lnT w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnT><a:lnB w=\"28575\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:prstDash val=\"solid\"/><a:round/><a:headEnd type=\"none\" w=\"med\" len=\"med\"/><a:tailEnd type=\"none\" w=\"med\" len=\"med\"/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "scans": [
+        {
+          "width": 960,
+          "across": [
+            [638.1, 636, 255, 0, 0, 191, 255],
+            [698.4, 696, 255, 96, 0, 96, 255],
+            [760.1, 758, 255, 0, 0, 191, 255],
+            [820, 817, 255, 223, 0, 0, 223, 255]
+          ],
+          "down": [
+            [143.2, 141, 255, 64, 0, 127, 255],
+            [181.5, 179, 255, 127, 0, 64, 255],
+            [221.2, 219, 255, 64, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 1280,
+          "across": [
+            [850.8, 848, 255, 96, 0, 0, 159, 255],
+            [931.2, 928, 255, 191, 0, 0, 64, 255],
+            [1013.467, 1011, 255, 0, 0, 0, 255],
+            [1093.333, 1090, 255, 223, 0, 0, 32, 255]
+          ],
+          "down": [
+            [190.933, 188, 255, 127, 0, 0, 127, 255],
+            [242, 239, 255, 127, 0, 0, 127, 255],
+            [294.933, 292, 255, 127, 0, 0, 127, 255]
+          ]
+        },
+        {
+          "width": 1920,
+          "across": [
+            [1276.2, 1273, 255, 0, 0, 0, 0, 127, 255],
+            [1396.8, 1393, 255, 159, 0, 0, 0, 0, 223, 255],
+            [1520.2, 1517, 255, 0, 0, 0, 0, 127, 255],
+            [1640, 1636, 255, 191, 0, 0, 0, 0, 191, 255]
+          ],
+          "down": [
+            [286.4, 283, 255, 64, 0, 0, 0, 64, 255],
+            [363, 359, 255, 191, 0, 0, 0, 0, 191, 255],
+            [442.4, 439, 255, 64, 0, 0, 0, 64, 255]
+          ]
+        },
+        {
+          "width": 2560,
+          "across": [
+            [1701.6, 1697, 255, 159, 0, 0, 0, 0, 0, 96, 255],
+            [1862.4, 1858, 255, 127, 0, 0, 0, 0, 0, 127, 255],
+            [2026.933, 2023, 255, 0, 0, 0, 0, 0, 0, 255],
+            [2186.667, 2182, 255, 191, 0, 0, 0, 0, 0, 64, 255]
+          ],
+          "down": [
+            [381.867, 378, 255, 0, 0, 0, 0, 0, 0, 255],
+            [484, 480, 255, 0, 0, 0, 0, 0, 0, 255],
+            [589.867, 586, 255, 0, 0, 0, 0, 0, 0, 255]
+          ]
+        }
+      ]
+    }
+  ]
+}

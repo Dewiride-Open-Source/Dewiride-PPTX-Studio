@@ -39,22 +39,24 @@ date.
 
 ## Phase 2 — geometry and paint
 
-| #                                                                       | decision                                               |
-| ----------------------------------------------------------------------- | ------------------------------------------------------ |
-| [0016](phase-2-geometry-and-paint/0016-preset-geometry-codegen.md)      | The 187 preset shapes, and how they get here           |
-| [0017](phase-2-geometry-and-paint/0017-the-formula-evaluator.md)        | The formula evaluator                                  |
-| [0018](phase-2-geometry-and-paint/0018-arc-math.md)                     | Arc math                                               |
-| [0019](phase-2-geometry-and-paint/0019-path-emit-and-custgeom.md)       | Path emit, and `custGeom` as the same thing            |
-| [0020](phase-2-geometry-and-paint/0020-adjust-handles.md)               | Adjust handles, and the inverse of a shape             |
-| [0021](phase-2-geometry-and-paint/0021-colour.md)                       | Colour, and the second time we asked PowerPoint        |
-| [0022](phase-2-geometry-and-paint/0022-fills.md)                        | Gradients and pattern fills                            |
-| [0023](phase-2-geometry-and-paint/0023-lines.md)                        | Strokes and effects                                    |
-| [0024](phase-2-geometry-and-paint/0024-model-parse-and-resolve.md)      | Model: parse and resolve                               |
-| [0025](phase-2-geometry-and-paint/0025-renderers-geometry.md)           | Renderers, geometry only                               |
-| [0026](phase-2-geometry-and-paint/0026-debug-overlay-preset-gallery.md) | Debug overlay and preset gallery                       |
-| [0036](phase-2-geometry-and-paint/0036-image-fills.md)                  | Image fills, and the two readings everybody gets wrong |
-| [0037](phase-2-geometry-and-paint/0037-picture-shapes.md)               | Picture shapes, and the border that is drawn outside   |
-| [0038](phase-2-geometry-and-paint/0038-gate-2.md)                       | Gate 2, and the two features the corpus never had      |
+| #                                                                                         | decision                                               |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [0016](phase-2-geometry-and-paint/0016-preset-geometry-codegen.md)                        | The 187 preset shapes, and how they get here           |
+| [0017](phase-2-geometry-and-paint/0017-the-formula-evaluator.md)                          | The formula evaluator                                  |
+| [0018](phase-2-geometry-and-paint/0018-arc-math.md)                                       | Arc math                                               |
+| [0019](phase-2-geometry-and-paint/0019-path-emit-and-custgeom.md)                         | Path emit, and `custGeom` as the same thing            |
+| [0020](phase-2-geometry-and-paint/0020-adjust-handles.md)                                 | Adjust handles, and the inverse of a shape             |
+| [0021](phase-2-geometry-and-paint/0021-colour.md)                                         | Colour, and the second time we asked PowerPoint        |
+| [0022](phase-2-geometry-and-paint/0022-fills.md)                                          | Gradients and pattern fills                            |
+| [0023](phase-2-geometry-and-paint/0023-lines.md)                                          | Strokes and effects                                    |
+| [0024](phase-2-geometry-and-paint/0024-model-parse-and-resolve.md)                        | Model: parse and resolve                               |
+| [0025](phase-2-geometry-and-paint/0025-renderers-geometry.md)                             | Renderers, geometry only                               |
+| [0026](phase-2-geometry-and-paint/0026-debug-overlay-preset-gallery.md)                   | Debug overlay and preset gallery                       |
+| [0036](phase-2-geometry-and-paint/0036-image-fills.md)                                    | Image fills, and the two readings everybody gets wrong |
+| [0037](phase-2-geometry-and-paint/0037-picture-shapes.md)                                 | Picture shapes, and the border that is drawn outside   |
+| [0038](phase-2-geometry-and-paint/0038-gate-2.md)                                         | Gate 2, and the two features the corpus never had      |
+| [0071](phase-2-geometry-and-paint/0071-a-line-stops-inside-its-head.md)                   | A line stops inside its head                           |
+| [0072](phase-2-geometry-and-paint/0072-an-effect-is-worked-out-of-all-that-is-painted.md) | An effect is worked out of all that is painted         |
 
 ## Phase 3 — text
 
@@ -105,3 +107,5 @@ date.
 | [0066](phase-4-tables-and-smartart/0066-node-26-and-a-clean-audit.md)                 | Node 26, and a clean audit                |
 | [0068](phase-4-tables-and-smartart/0068-chromium-161-obeys-the-harness-flag.md)       | Chromium 161 obeys the harness's flag     |
 | [0069](phase-4-tables-and-smartart/0069-no-run-is-red-by-design.md)                   | No run is red by design                   |
+| [0070](phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md)  | A table's borders are strokes of its grid |
+| [0073](phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md)  | A table draws the style its file defines  |

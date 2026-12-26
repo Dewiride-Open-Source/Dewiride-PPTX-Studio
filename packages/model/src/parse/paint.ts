@@ -48,6 +48,7 @@ import {
 import { attributeValue, childElements, firstChild, type XElement } from '@pptx-studio/xml';
 
 import { ModelError } from '../errors.js';
+import { flagOf } from './flag.js';
 
 /* -------------------------------------------------------------------------- */
 /* small readers                                                              */
@@ -72,12 +73,13 @@ const FILL_ELEMENTS = new Set([
 ]);
 
 /** An integer attribute, or `fallback` when absent. Throws on a non-integer. */
-function intAttr(element: XElement, name: string, fallback: number, what: string): number {
+function intAttr(element: XElement, name: string, fallback: number, partName: string): number {
   const raw = attributeValue(element, name);
   if (raw === undefined) return fallback;
   const value = Number(raw);
   if (!Number.isInteger(value)) {
-    throw new ModelError('MODEL_XFRM_NUMBER', `${what}/@${name} is "${raw}"`, null, raw);
+    const what = `${element.qname}/@${name}`;
+    throw new ModelError('MODEL_XFRM_NUMBER', `${what} is "${raw}"`, partName, raw);
   }
   return value;
 }
@@ -93,12 +95,6 @@ function percentAttr(element: XElement, name: string, fallback: number): number 
   const raw = attributeValue(element, name);
   if (raw === undefined) return fallback;
   return parsePercentage(raw);
-}
-
-function boolAttr(element: XElement, name: string, fallback: boolean): boolean {
-  const raw = attributeValue(element, name);
-  if (raw === undefined) return fallback;
-  return raw === '1' || raw === 'true';
 }
 
 /* -------------------------------------------------------------------------- */
@@ -195,13 +191,13 @@ function parseRelativeRect(element: XElement | undefined): RelativeRect {
   };
 }
 
-function parseGradientShade(element: XElement): GradientShade | null {
+function parseGradientShade(element: XElement, partName: string): GradientShade | null {
   const lin = firstChild(element, 'a:lin');
   if (lin !== undefined) {
     return {
       kind: 'linear',
       ang: Number(attributeValue(lin, 'ang') ?? '0'),
-      scaled: boolAttr(lin, 'scaled', false),
+      scaled: flagOf(lin, 'scaled', partName) ?? false,
     };
   }
   const path = firstChild(element, 'a:path');
@@ -220,7 +216,6 @@ function parseGradientShade(element: XElement): GradientShade | null {
 const TILE_ALIGNS = new Set<string>(['tl', 't', 'tr', 'l', 'ctr', 'r', 'bl', 'b', 'br']);
 const TILE_FLIPS = new Set<string>(['none', 'x', 'y', 'xy']);
 
-/** `a:blip`'s colour effects, in document order, which is the order they apply. */
 /** The `{96DAC541-...}` extension PowerPoint writes on a blip with an SVG original. */
 const SVG_BLIP_EXT = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}';
 
@@ -239,7 +234,9 @@ function svgBlipEmbed(blip: XElement): string | null {
   }
   return null;
 }
-function parseBlipEffects(blip: XElement): BlipEffect[] {
+
+/** `a:blip`'s colour effects, in document order, which is the order they apply. */
+function parseBlipEffects(blip: XElement, partName: string): BlipEffect[] {
   const effects: BlipEffect[] = [];
   for (const child of childElements(blip)) {
     switch (child.qname) {
@@ -262,7 +259,12 @@ function parseBlipEffects(blip: XElement): BlipEffect[] {
           .map(parseColorElement);
         const [from, to] = colors;
         if (from === undefined || to === undefined) {
-          throw new ModelError('BLIP_DUOTONE', 'a:duotone needs two colours', 'a:duotone');
+          throw new ModelError(
+            'BLIP_DUOTONE',
+            'a:duotone needs two colours',
+            partName,
+            'a:duotone',
+          );
         }
         effects.push({ kind: 'duotone', from, to });
         break;
@@ -274,9 +276,15 @@ function parseBlipEffects(blip: XElement): BlipEffect[] {
         const from = parseColorChild(firstChild(child, 'a:clrFrom'));
         const to = parseColorChild(firstChild(child, 'a:clrTo'));
         if (from === null || to === null) {
-          throw new ModelError('BLIP_CLR_CHANGE', 'a:clrChange needs both colours', 'a:clrChange');
+          throw new ModelError(
+            'BLIP_CLR_CHANGE',
+            'a:clrChange needs both colours',
+            partName,
+            'a:clrChange',
+          );
         }
-        effects.push({ kind: 'clrChange', from, to, useAlpha: boolAttr(child, 'useA', true) });
+        const useAlpha = flagOf(child, 'useA', partName) ?? true;
+        effects.push({ kind: 'clrChange', from, to, useAlpha });
         break;
       }
       default:
@@ -296,14 +304,14 @@ function parseBlipEffects(blip: XElement): BlipEffect[] {
 function parseBlipFill(element: XElement, partName: string): Fill {
   const blip = firstChild(element, 'a:blip');
   if (blip === undefined) {
-    throw new ModelError('BLIP_NO_EMBED', 'a:blipFill has no a:blip', 'a:blipFill');
+    throw new ModelError('BLIP_NO_EMBED', 'a:blipFill has no a:blip', partName, 'a:blipFill');
   }
   const embed = attributeValue(blip, 'r:embed') ?? null;
   const svgEmbed = svgBlipEmbed(blip);
   // A blip naming neither a raster nor an SVG resolves to no image at all,
   // which is markup PowerPoint does not write.
   if (embed === null && svgEmbed === null) {
-    throw new ModelError('BLIP_NO_EMBED', 'a:blip names no image to resolve', 'a:blip');
+    throw new ModelError('BLIP_NO_EMBED', 'a:blip names no image to resolve', partName, 'a:blip');
   }
 
   const tile = firstChild(element, 'a:tile');
@@ -313,15 +321,15 @@ function parseBlipFill(element: XElement, partName: string): Fill {
     const algn = attributeValue(tile, 'algn') ?? 'tl';
     const flip = attributeValue(tile, 'flip') ?? 'none';
     if (!TILE_ALIGNS.has(algn)) {
-      throw new ModelError('BLIP_TILE_ALIGN', `a:tile/@algn is "${algn}"`, 'a:tile');
+      throw new ModelError('BLIP_TILE_ALIGN', `a:tile/@algn is "${algn}"`, partName, algn);
     }
     if (!TILE_FLIPS.has(flip)) {
-      throw new ModelError('BLIP_TILE_FLIP', `a:tile/@flip is "${flip}"`, 'a:tile');
+      throw new ModelError('BLIP_TILE_FLIP', `a:tile/@flip is "${flip}"`, partName, flip);
     }
     mode = {
       kind: 'tile',
-      tx: intAttr(tile, 'tx', 0, 'a:tile'),
-      ty: intAttr(tile, 'ty', 0, 'a:tile'),
+      tx: intAttr(tile, 'tx', 0, partName),
+      ty: intAttr(tile, 'ty', 0, partName),
       sx: percentAttr(tile, 'sx', 100000),
       sy: percentAttr(tile, 'sy', 100000),
       flip: flip as TileFlipMode,
@@ -344,9 +352,9 @@ function parseBlipFill(element: XElement, partName: string): Fill {
     part: partName,
     srcRect: parseRelativeRect(firstChild(element, 'a:srcRect')),
     mode,
-    effects: parseBlipEffects(blip),
-    dpi: intAttr(element, 'dpi', 0, 'a:blipFill'),
-    rotWithShape: boolAttr(element, 'rotWithShape', true),
+    effects: parseBlipEffects(blip, partName),
+    dpi: intAttr(element, 'dpi', 0, partName),
+    rotWithShape: flagOf(element, 'rotWithShape', partName) ?? true,
   };
 }
 
@@ -402,13 +410,13 @@ export function parseFillElement(element: XElement, partName: string): Fill {
       return {
         type: 'gradient',
         stops,
-        shade: parseGradientShade(element),
+        shade: parseGradientShade(element, partName),
         tileRect:
           firstChild(element, 'a:tileRect') === undefined
             ? null
             : parseRelativeRect(firstChild(element, 'a:tileRect')),
         flip,
-        rotWithShape: boolAttr(element, 'rotWithShape', true),
+        rotWithShape: flagOf(element, 'rotWithShape', partName) ?? true,
       };
     }
     default:
@@ -447,7 +455,20 @@ function parseLineEnd(element: XElement | undefined): LineEnd | null {
   return { type: attributeValue(element, 'type') ?? 'none', w: size('w'), len: size('len') };
 }
 
-function parseDash(element: XElement): LineDash | null {
+/** How long a dash or its gap is in pens: PowerPoint opens no file with one missing or under nought. */
+function dashLength(ds: XElement, name: 'd' | 'sp', partName: string): number {
+  const raw = attributeValue(ds, name);
+  const pens = raw === undefined ? NaN : parsePercentage(raw) / 100000;
+  if (pens >= 0) return pens;
+  throw new ModelError(
+    'MODEL_LINE_DASH',
+    `a:ds/@${name} is ${raw === undefined ? 'missing' : `"${raw}"`}, which is no length`,
+    partName,
+    name,
+  );
+}
+
+function parseDash(element: XElement, partName: string): LineDash | null {
   const preset = firstChild(element, 'a:prstDash');
   if (preset !== undefined) {
     return { kind: 'preset', val: attributeValue(preset, 'val') ?? 'solid' };
@@ -457,9 +478,7 @@ function parseDash(element: XElement): LineDash | null {
   const stops: DashSegment[] = [];
   for (const ds of childElements(custom)) {
     if (ds.qname !== 'a:ds') continue;
-    // `@d` and `@sp` are percentages of the line width, so a `1000` is ten
-    // widths and not a thousand of anything.
-    stops.push({ d: percentAttr(ds, 'd', 0) / 100000, sp: percentAttr(ds, 'sp', 0) / 100000 });
+    stops.push({ d: dashLength(ds, 'd', partName), sp: dashLength(ds, 'sp', partName) });
   }
   return { kind: 'custom', stops };
 }
@@ -480,12 +499,12 @@ export function parseLineElement(element: XElement, partName: string): Line {
   const w = attributeValue(element, 'w');
 
   return {
-    w: w === undefined ? null : intAttr(element, 'w', 0, 'a:ln'),
+    w: w === undefined ? null : intAttr(element, 'w', 0, partName),
     cap: cap === 'flat' || cap === 'sq' || cap === 'rnd' ? (cap satisfies LineCap) : null,
     cmpd: attributeValue(element, 'cmpd') ?? null,
     algn: algn === 'ctr' || algn === 'in' ? (algn satisfies PenAlignment) : null,
     fill: parseFill(element, partName) ?? null,
-    dash: parseDash(element),
+    dash: parseDash(element, partName),
     join,
     headEnd: parseLineEnd(firstChild(element, 'a:headEnd')),
     tailEnd: parseLineEnd(firstChild(element, 'a:tailEnd')),
@@ -508,19 +527,19 @@ function alignAttr(element: XElement, fallback: RectAlignment): RectAlignment {
   return raw !== undefined && RECT_ALIGNMENTS.has(raw) ? (raw as RectAlignment) : fallback;
 }
 
-function shadowGeometry(element: XElement): ShadowGeometry {
+function shadowGeometry(element: XElement, partName: string): ShadowGeometry {
   return {
-    blurRad: intAttr(element, 'blurRad', 0, element.qname),
-    dist: intAttr(element, 'dist', 0, element.qname),
-    dir: intAttr(element, 'dir', 0, element.qname),
+    blurRad: intAttr(element, 'blurRad', 0, partName),
+    dist: intAttr(element, 'dist', 0, partName),
+    dir: intAttr(element, 'dir', 0, partName),
     sx: percentAttr(element, 'sx', 100000),
     sy: percentAttr(element, 'sy', 100000),
-    kx: intAttr(element, 'kx', 0, element.qname),
-    ky: intAttr(element, 'ky', 0, element.qname),
+    kx: intAttr(element, 'kx', 0, partName),
+    ky: intAttr(element, 'ky', 0, partName),
     // Measured in 2.8: bottom-centre, not the centre. `sy="-100000"` mirrors
     // about the bottom edge, which is what a floor reflection wants.
     algn: alignAttr(element, 'b'),
-    rotWithShape: boolAttr(element, 'rotWithShape', true),
+    rotWithShape: flagOf(element, 'rotWithShape', partName) ?? true,
   };
 }
 
@@ -537,55 +556,59 @@ function requireColor(element: XElement): Color {
 }
 
 /** One member of `a:effectLst`, or `null` for an element this does not model. */
-function parseEffectElement(element: XElement): Effect | null {
+function parseEffectElement(element: XElement, partName: string): Effect | null {
   switch (element.qname) {
     case 'a:outerShdw':
-      return { kind: 'outerShdw', color: requireColor(element), ...shadowGeometry(element) };
+      return {
+        kind: 'outerShdw',
+        color: requireColor(element),
+        ...shadowGeometry(element, partName),
+      };
     case 'a:innerShdw':
       return {
         kind: 'innerShdw',
         color: requireColor(element),
-        ...shadowGeometry(element),
+        ...shadowGeometry(element, partName),
       };
     case 'a:prstShdw':
       return {
         kind: 'prstShdw',
         prst: attributeValue(element, 'prst') ?? '',
-        dist: intAttr(element, 'dist', 0, 'a:prstShdw'),
-        dir: intAttr(element, 'dir', 0, 'a:prstShdw'),
+        dist: intAttr(element, 'dist', 0, partName),
+        dir: intAttr(element, 'dir', 0, partName),
         color: requireColor(element),
       };
     case 'a:glow':
       return {
         kind: 'glow',
-        rad: intAttr(element, 'rad', 0, 'a:glow'),
+        rad: intAttr(element, 'rad', 0, partName),
         color: requireColor(element),
       };
     case 'a:softEdge':
-      return { kind: 'softEdge', rad: intAttr(element, 'rad', 0, 'a:softEdge') };
+      return { kind: 'softEdge', rad: intAttr(element, 'rad', 0, partName) };
     case 'a:blur':
       return {
         kind: 'blur',
-        rad: intAttr(element, 'rad', 0, 'a:blur'),
-        grow: boolAttr(element, 'grow', true),
+        rad: intAttr(element, 'rad', 0, partName),
+        grow: flagOf(element, 'grow', partName) ?? true,
       };
     case 'a:reflection':
       return {
         kind: 'reflection',
-        blurRad: intAttr(element, 'blurRad', 0, 'a:reflection'),
+        blurRad: intAttr(element, 'blurRad', 0, partName),
         stA: percentAttr(element, 'stA', 100000),
         stPos: percentAttr(element, 'stPos', 0),
         endA: percentAttr(element, 'endA', 0),
         endPos: percentAttr(element, 'endPos', 100000),
-        dist: intAttr(element, 'dist', 0, 'a:reflection'),
-        dir: intAttr(element, 'dir', 0, 'a:reflection'),
-        fadeDir: intAttr(element, 'fadeDir', 5400000, 'a:reflection'),
+        dist: intAttr(element, 'dist', 0, partName),
+        dir: intAttr(element, 'dir', 0, partName),
+        fadeDir: intAttr(element, 'fadeDir', 5400000, partName),
         sx: percentAttr(element, 'sx', 100000),
         sy: percentAttr(element, 'sy', 100000),
-        kx: intAttr(element, 'kx', 0, 'a:reflection'),
-        ky: intAttr(element, 'ky', 0, 'a:reflection'),
+        kx: intAttr(element, 'kx', 0, partName),
+        ky: intAttr(element, 'ky', 0, partName),
         algn: alignAttr(element, 'b'),
-        rotWithShape: boolAttr(element, 'rotWithShape', true),
+        rotWithShape: flagOf(element, 'rotWithShape', partName) ?? true,
       };
     default:
       return null;
@@ -603,12 +626,12 @@ function parseEffectElement(element: XElement): Effect | null {
  * rather than approximated. PowerPoint writes none but does render one:
  * measured on `a04-effects-03`, where it composites a glow over the fill.
  */
-export function parseEffects(parent: XElement): readonly Effect[] | undefined {
+export function parseEffects(parent: XElement, partName: string): readonly Effect[] | undefined {
   const list = firstChild(parent, 'a:effectLst');
   if (list === undefined) return undefined;
   const out: Effect[] = [];
   for (const child of childElements(list)) {
-    const effect = parseEffectElement(child);
+    const effect = parseEffectElement(child, partName);
     if (effect !== null) out.push(effect);
   }
   return out;

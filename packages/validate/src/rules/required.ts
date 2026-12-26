@@ -330,19 +330,20 @@ function flagged(cell: XElement, name: string): boolean {
 
 /**
  * The occupancy `@pptx-studio/model` ships, over attributes: each cell takes the next column, a
- * claimed position is covered whatever it says, a span stops at the edge or at a claimed position.
+ * claimed position is covered whatever it says, a span stops at a claim or its row's last cell.
  */
 function owners(cells: readonly (readonly XElement[])[], cols: number): (Owner | null)[][] {
   const grid: (Owner | null)[][] = cells.map(() =>
     Array.from<Owner | null>({ length: cols }).fill(null),
   );
   cells.forEach((line, r) => {
+    const written = Math.min(cols, line.length);
     line.forEach((cell, c) => {
       if (c >= cols || grid[r]![c] !== null) return;
       const wide = spanOf(attribute(cell, 'gridSpan')?.value);
       const tall = spanOf(attribute(cell, 'rowSpan')?.value);
       const owner: Owner = { row: r, col: c, rows: 1, cols: 1 };
-      while (c + owner.cols < cols && owner.cols < wide && grid[r]![c + owner.cols] === null) {
+      while (c + owner.cols < written && owner.cols < wide && grid[r]![c + owner.cols] === null) {
         owner.cols += 1;
       }
       owner.rows = Math.min(tall, cells.length - r);
@@ -414,9 +415,9 @@ export function v030TableGrid(ctx: Context): void {
                 written +
                 '" and covers ' +
                 String(span) +
-                '. A span stops at the grid edge or at a position an earlier span claimed, zero ' +
-                'is one and a negative runs to the edge; PowerPoint writes the span it drew - ' +
-                'measured in C7.',
+                '. A span stops at the last cell of its row or at a position an earlier span ' +
+                'claimed, zero is one and a negative runs to the edge; PowerPoint writes the span ' +
+                'it drew - measured in C7.',
             );
           }
           for (const name of ['hMerge', 'vMerge'] as const) {
@@ -427,7 +428,7 @@ export function v030TableGrid(ctx: Context): void {
                 ' says ' +
                 name +
                 '="1" and no span covers it. The flag changes nothing: PowerPoint reads the ' +
-                'spans alone, 76 of 76 in C7, and drops the flag on save.',
+                'spans alone, 89 of 89 in C7, and drops the flag on save.',
             );
           }
           return;

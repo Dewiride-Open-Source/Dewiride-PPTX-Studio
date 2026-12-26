@@ -143,6 +143,10 @@ worth having:
   exporting `SCHEMA_NAMESPACES` and `isSchemaNamespace` from `@pptx-studio/xml`
   and checking only children from the four vocabularies the table was generated
   from.
+
+  > **Amended by [0073](../phase-4-tables-and-smartart/0073-a-table-draws-the-style-its-file-defines.md).**
+  > `V012` also passes over an `a:extLst` in an `a:tblStyleLst`, which PowerPoint opens.
+
 - **52 × `V020`**, in two kinds. Shape ids reused across the `mc:Choice` and
   `mc:Fallback` of one `mc:AlternateContent` — which are alternatives, never
   both present, and PowerPoint's own writer does exactly this in `a22-chartex`.

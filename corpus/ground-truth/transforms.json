@@ -1818,9 +1818,101 @@
       }
     },
     {
-      "id": "g-deep",
+      "id": "g-hidden-1",
       "deck": "extent",
       "slide": 4,
+      "kind": "fill",
+      "question": "does a sibling hidden by itself still set the extent, and is it drawn?",
+      "fromRepairedDeck": false,
+      "chain": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 100,
+            "w": 600,
+            "h": 300
+          },
+          "child": {
+            "x": 100,
+            "y": 100,
+            "w": 600,
+            "h": 300
+          },
+          "fill": "<a:gradFill flip=\"none\" rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"FF0000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"0000FF\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill>"
+        }
+      ],
+      "leaf": {
+        "x": 300,
+        "y": 180,
+        "w": 100,
+        "h": 140
+      },
+      "leafRot": 0,
+      "leafFlipH": false,
+      "leafFlipV": false,
+      "reading": {
+        "frame": {
+          "x": 300,
+          "y": 180,
+          "w": 100,
+          "h": 140
+        },
+        "rotation": 0,
+        "flipH": false,
+        "flipV": false,
+        "lineWeight": -2147483648
+      }
+    },
+    {
+      "id": "g-hidden-2",
+      "deck": "extent",
+      "slide": 5,
+      "kind": "fill",
+      "question": "does a sibling hidden by its group still set the extent, and is it drawn?",
+      "fromRepairedDeck": false,
+      "chain": [
+        {
+          "rect": {
+            "x": 100,
+            "y": 100,
+            "w": 600,
+            "h": 300
+          },
+          "child": {
+            "x": 100,
+            "y": 100,
+            "w": 600,
+            "h": 300
+          },
+          "fill": "<a:gradFill flip=\"none\" rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"FF0000\"/></a:gs><a:gs pos=\"100000\"><a:srgbClr val=\"0000FF\"/></a:gs></a:gsLst><a:lin ang=\"0\" scaled=\"0\"/></a:gradFill>"
+        }
+      ],
+      "leaf": {
+        "x": 300,
+        "y": 180,
+        "w": 100,
+        "h": 140
+      },
+      "leafRot": 0,
+      "leafFlipH": false,
+      "leafFlipV": false,
+      "reading": {
+        "frame": {
+          "x": 300,
+          "y": 180,
+          "w": 100,
+          "h": 140
+        },
+        "rotation": 0,
+        "flipH": false,
+        "flipV": false,
+        "lineWeight": -2147483648
+      }
+    },
+    {
+      "id": "g-deep",
+      "deck": "extent",
+      "slide": 6,
       "kind": "fill",
       "question": "three groups deep, each saying grpFill",
       "fromRepairedDeck": false,
@@ -1896,7 +1988,7 @@
     {
       "id": "g-vert",
       "deck": "extent",
-      "slide": 5,
+      "slide": 7,
       "kind": "fill",
       "question": "the same question on the other axis",
       "fromRepairedDeck": false,
@@ -3446,6 +3538,78 @@
       "mean": "FC002F"
     },
     {
+      "id": "g-hid-1-a",
+      "probe": "g-hidden-1",
+      "x": 310,
+      "y": 250,
+      "asks": "near the child’s left edge",
+      "expect": null,
+      "rgb": "FB0037",
+      "block": "FB0034",
+      "ink": 1,
+      "mean": "FB0037"
+    },
+    {
+      "id": "g-hid-1-c",
+      "probe": "g-hidden-1",
+      "x": 390,
+      "y": 250,
+      "asks": "near the child’s right edge",
+      "expect": null,
+      "rgb": "3600FB",
+      "block": "3900FB",
+      "ink": 1,
+      "mean": "3600FB"
+    },
+    {
+      "id": "g-hid-1-b",
+      "probe": "g-hidden-1",
+      "x": 650,
+      "y": 250,
+      "asks": "where the hidden sibling is",
+      "expect": null,
+      "rgb": "3000FC",
+      "block": "3000FC",
+      "ink": 1,
+      "mean": "3100FC"
+    },
+    {
+      "id": "g-hid-2-a",
+      "probe": "g-hidden-2",
+      "x": 310,
+      "y": 250,
+      "asks": "near the child’s left edge",
+      "expect": null,
+      "rgb": "FB0037",
+      "block": "FB0034",
+      "ink": 1,
+      "mean": "FB0037"
+    },
+    {
+      "id": "g-hid-2-c",
+      "probe": "g-hidden-2",
+      "x": 390,
+      "y": 250,
+      "asks": "near the child’s right edge",
+      "expect": null,
+      "rgb": "3600FB",
+      "block": "3900FB",
+      "ink": 1,
+      "mean": "3600FB"
+    },
+    {
+      "id": "g-hid-2-b",
+      "probe": "g-hidden-2",
+      "x": 650,
+      "y": 250,
+      "asks": "where the hidden sibling is",
+      "expect": null,
+      "rgb": "3000FC",
+      "block": "3000FC",
+      "ink": 1,
+      "mean": "3100FC"
+    },
+    {
       "id": "g-deep-a",
       "probe": "g-deep",
       "x": 310,
@@ -4284,20 +4448,20 @@
       "scores": [
         {
           "model": "reference",
-          "right": 46,
-          "of": 46,
+          "right": 48,
+          "of": 48,
           "misses": []
         },
         {
           "model": "chExtZeroCollapses",
-          "right": 44,
-          "of": 46,
+          "right": 46,
+          "of": 48,
           "misses": ["h-chext-zero-x", "h-chext-zero-both"]
         },
         {
           "model": "noScale",
-          "right": 36,
-          "of": 46,
+          "right": 38,
+          "of": 48,
           "misses": [
             "m-scale2",
             "m-half",
@@ -4314,7 +4478,7 @@
         {
           "model": "noChOff",
           "right": 7,
-          "of": 46,
+          "of": 48,
           "misses": [
             "m-identity",
             "m-scale2",
@@ -4349,6 +4513,8 @@
             "g-one",
             "g-solid-sibling",
             "g-outside",
+            "g-hidden-1",
+            "g-hidden-2",
             "g-deep",
             "g-vert",
             "h-chext-zero-x",
@@ -4359,14 +4525,14 @@
         },
         {
           "model": "missingChildIsFrame",
-          "right": 45,
-          "of": 46,
+          "right": 47,
+          "of": 48,
           "misses": ["h-no-chxfrm"]
         },
         {
           "model": "rotBeforeFlip",
-          "right": 45,
-          "of": 46,
+          "right": 47,
+          "of": 48,
           "misses": ["t-grot-gflip-crot-cflip"]
         }
       ],
@@ -4477,7 +4643,8 @@
             "x1": 700
           },
           "matchesContent": true,
-          "matchesDeclared": false
+          "matchesDeclared": false,
+          "matchesHiddenToo": true
         },
         {
           "probe": "g-one",
@@ -4495,7 +4662,46 @@
             "x1": 700
           },
           "matchesContent": true,
-          "matchesDeclared": false
+          "matchesDeclared": false,
+          "matchesHiddenToo": true
+        },
+        {
+          "probe": "g-hidden-1",
+          "axis": "x",
+          "measured": {
+            "x0": 300.83,
+            "x1": 400.83
+          },
+          "contentBounds": {
+            "x0": 300,
+            "x1": 400
+          },
+          "declaredBox": {
+            "x0": 100,
+            "x1": 700
+          },
+          "matchesContent": true,
+          "matchesDeclared": false,
+          "matchesHiddenToo": false
+        },
+        {
+          "probe": "g-hidden-2",
+          "axis": "x",
+          "measured": {
+            "x0": 300.83,
+            "x1": 400.83
+          },
+          "contentBounds": {
+            "x0": 300,
+            "x1": 400
+          },
+          "declaredBox": {
+            "x0": 100,
+            "x1": 700
+          },
+          "matchesContent": true,
+          "matchesDeclared": false,
+          "matchesHiddenToo": false
         },
         {
           "probe": "g-deep",
@@ -4513,7 +4719,8 @@
             "x1": 700
           },
           "matchesContent": true,
-          "matchesDeclared": false
+          "matchesDeclared": false,
+          "matchesHiddenToo": true
         },
         {
           "probe": "g-vert",
@@ -4531,7 +4738,8 @@
             "x1": 400
           },
           "matchesContent": true,
-          "matchesDeclared": false
+          "matchesDeclared": false,
+          "matchesHiddenToo": true
         }
       ],
       "extents": {
@@ -4553,7 +4761,8 @@
         },
         "solidSiblingT": 0.12333333333333334,
         "outsideSiblingT": 0.0775,
-        "onlyChildT": 0.49
+        "onlyChildT": 0.49,
+        "hiddenSiblingT": [0.9166666666666666, 0.9166666666666666]
       },
       "ramps": [
         {
@@ -4635,6 +4844,54 @@
           "rgb": "FC002F",
           "t": 0.0775,
           "refAt": 146.5
+        },
+        {
+          "id": "g-hid-1-a",
+          "probe": "g-hidden-1",
+          "at": 310,
+          "rgb": "FB0034",
+          "t": 0.09166666666666666,
+          "refAt": 155
+        },
+        {
+          "id": "g-hid-1-c",
+          "probe": "g-hidden-1",
+          "at": 390,
+          "rgb": "3900FB",
+          "t": 0.8916666666666667,
+          "refAt": 635
+        },
+        {
+          "id": "g-hid-1-b",
+          "probe": "g-hidden-1",
+          "at": 650,
+          "rgb": "3000FC",
+          "t": 0.9166666666666666,
+          "refAt": 650
+        },
+        {
+          "id": "g-hid-2-a",
+          "probe": "g-hidden-2",
+          "at": 310,
+          "rgb": "FB0034",
+          "t": 0.09166666666666666,
+          "refAt": 155
+        },
+        {
+          "id": "g-hid-2-c",
+          "probe": "g-hidden-2",
+          "at": 390,
+          "rgb": "3900FB",
+          "t": 0.8916666666666667,
+          "refAt": 635
+        },
+        {
+          "id": "g-hid-2-b",
+          "probe": "g-hidden-2",
+          "at": 650,
+          "rgb": "3000FC",
+          "t": 0.9166666666666666,
+          "refAt": 650
         },
         {
           "id": "g-deep-a",

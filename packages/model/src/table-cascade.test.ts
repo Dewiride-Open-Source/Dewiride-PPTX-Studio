@@ -23,10 +23,12 @@ import sweepTwo from '../../../corpus/ground-truth/table-cascade-sweep-2.json' w
 import sweepThree from '../../../corpus/ground-truth/table-cascade-sweep-3.json' with { type: 'json' };
 
 import { isModelError } from './errors.js';
-import { parseSheet, parseTheme } from './parse/sheet.js';
+import { parseSheet, parseTheme, type SheetPart } from './parse/sheet.js';
+import { parseTableStyle } from './parse/table.js';
 import { parseDefaultTextStyle } from './parse/text.js';
 import { colorContextOf } from './resolve/resolve.js';
 import {
+  builtinTableStyle,
   tableBackground,
   tableCellDiagonals,
   tableCellFill,
@@ -252,7 +254,7 @@ const NS =
   ' xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
 
 /** The probe's slide as `build-deck.ts` wrote it, parsed by this package. */
-function slideOf(slide: SlideRecord): Omit<Sheet, 'parent' | 'theme'> {
+function slideOf(slide: SlideRecord): SheetPart {
   const attrs =
     (slide.rtl === true ? ' rtl="1"' : '') +
     FLAGS.filter((_, k) => (slide.mask & (1 << k)) !== 0)
@@ -293,7 +295,7 @@ const STYLES = new Map<string, ReturnType<typeof tableStyleOf>>();
 /** `tableStyleOf`, parsed once per GUID: nothing in these tests changes a style it is given. */
 function styleOf(table: Table): ReturnType<typeof tableStyleOf> {
   const key = table.props?.style?.id ?? '';
-  if (!STYLES.has(key)) STYLES.set(key, tableStyleOf(table));
+  if (!STYLES.has(key)) STYLES.set(key, tableStyleOf(table, new Map()));
   return STYLES.get(key) ?? null;
 }
 
@@ -636,6 +638,7 @@ function contextOf(
     ...parseSheet(parseXmlString(masterXml).root, '/ppt/slideMasters/slideMaster1.xml'),
     parent: null,
     theme: PALETTES[deck.theme].theme,
+    tableStyles: new Map(),
   };
   // The layout build-deck.ts writes: `obj` with the deck's layout shapes, or a blank one.
   const layoutXml =
@@ -646,8 +649,9 @@ function contextOf(
     ...parseSheet(parseXmlString(layoutXml).root, '/ppt/slideLayouts/slideLayout1.xml'),
     parent: master,
     theme: null,
+    tableStyles: new Map(),
   };
-  const sheet: Sheet = { ...slideOf(slide), parent: layout, theme: null };
+  const sheet: Sheet = { ...slideOf(slide), parent: layout, theme: null, tableStyles: new Map() };
   const presentation = parseXmlString(
     `<p:presentation ${NS}>${deck.defaultTextStyle ?? ''}</p:presentation>`,
   );
@@ -1042,6 +1046,25 @@ describe('dashes, diagonals and the table background’s effect', () => {
   });
 });
 
+describe('a sheet with no theme', () => {
+  const { colors } = PALETTES.A;
+  const color = { space: 'srgb', hex: 'C00000', transforms: [] } as const;
+  const red = resolveColor(color, colors);
+  const ref = { kind: 'ref', ref: { idx: 1, color } } as const;
+
+  it('names nothing by a style’s reference, and still says what phClr is', () => {
+    expect(themedFill(ref, null, colors)).toEqual({ fill: null, phClr: red });
+    expect(themedLine(ref, null, colors)).toEqual({ line: null, phClr: red });
+    expect(themedEffects(ref, null, colors)).toEqual({ effects: [], phClr: red });
+  });
+
+  it('keeps what the style says itself', () => {
+    const fill: Fill = { type: 'solid', color };
+    const value = { kind: 'value', value: fill } as const;
+    expect(themedFill(value, null, colors)).toEqual({ fill, phClr: null });
+  });
+});
+
 describe('a position the table does not have', () => {
   const codeOf = (resolve: () => unknown): string => {
     try {
@@ -1089,6 +1112,95 @@ describe('a position the table does not have', () => {
     ).toBe('MODEL_TABLE_POSITION');
   });
 });
+
+/* -------------------------------------------------------------------------- */
+/* merged cells of every size                                                 */
+/* -------------------------------------------------------------------------- */
+
+interface Span {
+  readonly row: number;
+  readonly col: number;
+  readonly tall: number;
+  readonly wide: number;
+}
+
+/** A table of plain cells, `size` rows and columns of them, one merged; every flag is on. */
+function merged(size: number, { row, col, tall, wide }: Span): Table {
+  const table = tableOf({ rows: 1, cols: 1, mask: 63, units: [] });
+  const [column] = table.columns;
+  const [line] = table.rows;
+  const [cell] = line?.cells ?? [];
+  if (column === undefined || line === undefined || cell === undefined) throw new Error('no cell');
+  const plain = { ...line, cells: Array.from({ length: size }, () => cell) };
+  const anchor = { ...cell, gridSpan: wide, rowSpan: tall };
+  const holding = { ...line, cells: plain.cells.map((other, c) => (c === col ? anchor : other)) };
+  return {
+    ...table,
+    columns: Array.from({ length: size }, () => column),
+    rows: Array.from({ length: size }, (_, r) => (r === row ? holding : plain)),
+  };
+}
+
+/** The numbers from `from` up to `to`, without it. */
+const range = (from: number, to: number): number[] =>
+  Array.from({ length: to - from }, (_, i) => from + i);
+
+describe('a merged cell', () => {
+  const SIZE = 4;
+  const SPANS: readonly Span[] = range(0, SIZE).flatMap((row) =>
+    range(0, SIZE).flatMap((col) =>
+      range(1, SIZE - row + 1).flatMap((tall) =>
+        range(1, SIZE - col + 1).map((wide) => ({ row, col, tall, wide })),
+      ),
+    ),
+  );
+
+  it.each(TABLE_PART_ORDER)('is in %s where its anchor is, or any position of an end', (part) => {
+    const style = parseTableStyle(
+      parseXmlString(
+        `<a:tblStyle ${NS} styleId="{00000000-0000-4000-8000-000000000000}" styleName="one"><a:${part}>` +
+          `<a:tcStyle><a:tcBdr/><a:fill><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:fill>` +
+          `</a:tcStyle></a:${part}></a:tblStyle>`,
+      ).root,
+      '/ppt/tableStyles.xml',
+    );
+    expect(SPANS).toHaveLength(100);
+    for (const { row, col, tall, wide } of SPANS) {
+      const table = merged(SIZE, { row, col, tall, wide });
+      const at = (r: number, c: number): boolean =>
+        tablePartsAt(table.props, SIZE, SIZE, r, c).includes(part);
+      const anywhere = range(row, row + tall).some((r) =>
+        range(col, col + wide).some((c) => at(r, c)),
+      );
+      const fill = tableCellFill(table, style, tableGrid(table), row, col);
+      expect([row, col, tall, wide, fill !== null]).toEqual([
+        row,
+        col,
+        tall,
+        wide,
+        part.startsWith('band') ? at(row, col) : anywhere,
+      ]);
+    }
+  });
+
+  it('gives the 1,600 edges round it their lines in a test’s time at 400 rows and columns', () => {
+    const table = merged(402, { row: 1, col: 1, tall: 400, wide: 400 });
+    const grid = tableGrid(table);
+    const style = builtinTableStyle('{5940675A-B579-460E-94D1-54222C63F5DA}') ?? null;
+    const edges = range(1, 401).flatMap((at): TableEdge[] => [
+      { axis: 'h', row: 1, col: at },
+      { axis: 'h', row: 401, col: at },
+      { axis: 'v', row: at, col: 1 },
+      { axis: 'v', row: at, col: 401 },
+    ]);
+    const sources = edges.map((edge) => tableEdgeLine(table, style, grid, edge)?.source);
+    expect(sources).toEqual(edges.map(() => 'wholeTbl'));
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* the wrong readings                                                         */
+/* -------------------------------------------------------------------------- */
 
 describe('the readings PowerPoint refuted', () => {
   it('scored every rival below its rows, and every winner at all of them', () => {

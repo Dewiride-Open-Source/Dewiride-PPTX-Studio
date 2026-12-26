@@ -7,6 +7,11 @@ every question: the built-in the GUID names, in any case, whatever the package s
 and otherwise a 1-pt black grid (3/3 against the theme's `dk1` and `tx1`). 23/23 mutants killed,
 one of them only after the assertion it exposed was added.
 
+> **Amended by [0073](0073-a-table-draws-the-style-its-file-defines.md): a style the file defines is
+> drawn, a redefined built-in too.** The pictures here were taken with `Slide.Export`, which leaves
+> a file's own table styles out. The 74 built-ins, what PowerPoint writes for each, and the black
+> grid stand.
+
 **Sub-phase 4.2.** The plan's row says "the 74 built-in table styles, re-derived from PowerPoint".
 4.1 had parsed `a:tbl` and left `a:tableStyleId` a string: PowerPoint keeps a built-in id the package
 does not define and discards one it does not know (ADR 0056), and nothing in this repository knew
@@ -94,6 +99,10 @@ controls read again after the probes were unchanged (no style leaked between pac
 | one GUID defined twice                        | ignored                    | 2/2     | the first 0/2; the last 0/2                                 |
 | an inline `a:tableStyle`                      | resolved by its `@styleId` | 4/4     | its content 0/4; the part 1/4; ignored 2/4                  |
 
+> **Amended by [0073](0073-a-table-draws-the-style-its-file-defines.md).** Its table replaces the
+> rows above on a redefined built-in, a custom id, `@styleName`, a GUID defined twice and an inline
+> `a:tableStyle`, and the paragraph and the first point below with them.
+
 **What the losers would have looked like in the field.** A reader that honours the package's
 definitions — the one anybody writes first, because the definitions are right there — draws every
 redefined built-in as the package says and every custom style from other producers as its author
@@ -157,6 +166,11 @@ nothing else: it does not take the package's table-style part, because nothing i
 the answer. The package still parses and preserves the part as it always has; `Document` carries no
 new field.
 
+> **Amended by [0073](0073-a-table-draws-the-style-its-file-defines.md).** The part does change the
+> answer. Its styles are `Document.tableStyles`, every `Sheet` carries them, and `tableStyleOf`
+> takes them as its second argument. So two of the deviations below no longer stand: the inline
+> style's, and that there is no `Document.tableStyles`.
+
 ## The firewall
 
 `V032`, a warning, evidence `measured`: a table whose `a:tableStyleId` or inline `@styleId` names
@@ -164,6 +178,9 @@ none of the 74. PowerPoint opens it without a word and draws the grid, and an id
 gone after the next save: the file says one table and PowerPoint draws another, the V030 pattern.
 This closes ADR 0056's second open question. `validate` carries the 74 GUIDs in its own generated
 list rather than depending on `model`.
+
+> **Amended by [0073](0073-a-table-draws-the-style-its-file-defines.md).** `V032` warns only where the
+> file defines no such style either.
 
 `V033`, fatal, evidence `both`: a table style id that is not a GUID in braces, an `a:tblPr` naming
 its style twice, a table-style part whose root is not `a:tblStyleLst`, a list without `@def`, a style
@@ -234,6 +251,9 @@ reference lists `tableStyleOf`, `builtinTableStyle` and `BUILTIN_TABLE_STYLES`. 
   comment caps. Documentation says thirty-three, and the site's validate demo reads `RULES.length`.
 
 ## Open questions
+
+> Question 1 is answered in [0064](0064-the-parts-compose-in-schema-order.md): it is `tx1` in the
+> theme's minor face.
 
 1. **The grid's text.** C8's cells are empty, so the default grid's text colour and font — and
    whether a table that resolves to nothing draws its text the way No Style, Table Grid would — are

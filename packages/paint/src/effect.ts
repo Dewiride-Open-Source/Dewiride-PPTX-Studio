@@ -1,30 +1,7 @@
 /**
- * `a:effectLst` - shadows, glow, soft edges and blur.
- *
- * ## One blur, one constant
- *
- * DrawingML spells a blur radius four times on four elements - `a:outerShdw`
- * and `a:innerShdw` call it `@blurRad`, `a:blur`, `a:glow` and `a:softEdge` call
- * it `@rad` - and never says what a radius is. An SVG filter needs a standard
- * deviation, so the difference between the two is the whole problem.
- *
- * Measured across fourteen radii on four elements, it is one operator with one
- * constant:
- *
- *   **sigma = r / 3**, and the measured ratio never left 0.3300..0.3338.
- *
- * The edge itself moves for two of the four. A glow grows the shape before
- * blurring it and a soft edge shrinks it, both by **0.9 r**; a shadow and a
- * plain blur leave the edge alone. And a glow's `r` is *half* the radius it
- * declares, which is the only reason its numbers look different from the rest.
- *
- * The blur is isotropic and Gaussian, and neither is assumed: fitting an error
- * function to the measured edge left a worst residual of 0.84/255 over every
- * radius, and the ramp across a horizontal edge matched the ramp across a
- * vertical one to **0/255** over 75 samples.
- *
- * The evidence is `corpus/ground-truth/lines.json`; the reasoning is in
- * `docs/adr/phase-2-geometry-and-paint/0023-lines.md`.
+ * `a:effectLst` - shadows, glow, soft edges and blur, which all blur by one Gaussian: a radius is three of
+ * its deviations wherever it is written (ADR 0023; C4, `corpus/ground-truth/lines.json`; C16,
+ * `effects.json`).
  */
 
 import { PaintError } from './errors.js';
@@ -45,15 +22,8 @@ export const BLUR_RADIUS_TO_SIGMA = 1 / 3;
 /**
  * How far a glow grows the shape, and a soft edge shrinks it, per unit of `r`.
  *
- * Nine tenths, and it is a measurement rather than a derivation. Five soft-edge
- * radii from 2 to 32 points put the inset at 0.875, 0.9375, 0.906 and 0.902 of
- * the radius, and three glow radii put the outset at 0.469 of the *declared*
- * radius, which is 0.938 of the half-radius a glow actually uses. Every one of
- * those is within half a pixel of 0.9 at the resolution they were measured at,
- * and none of them is within half a pixel of 1.
- *
- * A renderer that grows by the whole radius is out by a tenth of it - three and
- * a half points on a 32pt soft edge, which is visible.
+ * Both blur it by `r` and keep what has any opacity left, or all of it (ECMA-376 20.1.8.3): a Gaussian of
+ * a third of `r`, cut off at `r`, has half a shade of 255 left 0.906 of the way (C4; C16, `round`).
  */
 export const EDGE_GROWTH_PER_RADIUS = 0.9;
 
@@ -261,303 +231,267 @@ export function shadowMatrix(shadow: ShadowGeometry, box: Box): Matrix {
 /* the filter graph                                                           */
 /* -------------------------------------------------------------------------- */
 
-/**
- * One SVG filter primitive, as data.
- *
- * Data rather than markup, for the same reason `svgStops` in `gradient.ts` is:
- * this package has no DOM and no string templating, and the two renderers in
- * 2.10 build their nodes differently. A serializer for the debug gallery lives
- * with the gallery.
- */
-export type FilterPrimitive =
+/** What one SVG filter primitive does, before it is named for the ones after it to read. */
+type FilterStep =
   | {
       readonly op: 'gaussian';
       readonly in: string;
-      readonly result: string;
       readonly stdDeviation: number;
     }
   | {
       readonly op: 'offset';
       readonly in: string;
-      readonly result: string;
       readonly dx: number;
       readonly dy: number;
     }
   | {
       readonly op: 'flood';
-      readonly result: string;
       readonly color: string;
       readonly opacity: number;
+      /** The rectangle that is flooded, or `null` where all of it is. */
+      readonly within: Box | null;
     }
   | {
       readonly op: 'composite';
       readonly in: string;
       readonly in2: string;
-      readonly result: string;
-      readonly operator: 'in' | 'out' | 'over' | 'atop' | 'xor';
+      readonly operator: 'in' | 'out';
     }
-  | { readonly op: 'merge'; readonly inputs: readonly string[]; readonly result: string }
+  | { readonly op: 'merge'; readonly inputs: readonly string[] }
   | {
-      readonly op: 'morphology';
+      /** All that `in` covers, however well it can be seen through, with its edge `by` further out, or in. */
+      readonly op: 'spread';
       readonly in: string;
-      readonly result: string;
-      readonly operator: 'dilate' | 'erode';
-      readonly radius: number;
+      readonly by: number;
+      /** The radius of the blur its edge has been given, which it is taken to cover to the end, or 0. */
+      readonly faded: number;
     }
-  | {
-      readonly op: 'matrix';
-      readonly in: string;
-      readonly result: string;
-      readonly matrix: Matrix;
-    };
-
-export interface FilterGraph {
-  /** How far the effects reach outside the shape's own box, in EMU on each side. */
-  readonly margin: { left: number; top: number; right: number; bottom: number };
-  readonly primitives: readonly FilterPrimitive[];
-  /** The `result` name holding the finished picture. */
-  readonly result: string;
-}
-
-/** Three sigmas covers 99.7% of a Gaussian; beyond that there is nothing to see. */
-const SIGMA_REACH = 3;
+  | { readonly op: 'matrix'; readonly in: string; readonly matrix: Matrix };
 
 /**
- * How far one effect paints outside the shape it belongs to, in EMU.
- *
- * The filter region has to hold every one of them or SVG clips the result, and
- * the default region of -10%/+20% is not enough for an ordinary 24pt shadow on a
- * small shape.
+ * One SVG filter primitive, as data: this package has no DOM, and each renderer builds its nodes its own
+ * way. The last of a graph makes the finished picture, and colors are mixed as written, in sRGB (C16,
+ * `row`).
  */
-export function effectMargin(
-  effect: Effect,
-  box: Box,
-): {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-} {
-  const none = { left: 0, top: 0, right: 0, bottom: 0 };
-  switch (effect.kind) {
-    case 'glow': {
-      const { grow, sigma } = glowGeometry(effect.rad);
-      const reach = grow + sigma * SIGMA_REACH;
-      return { left: reach, top: reach, right: reach, bottom: reach };
-    }
-    case 'blur': {
-      const reach = effect.grow ? blurSigma(effect.rad) * SIGMA_REACH : 0;
-      return { left: reach, top: reach, right: reach, bottom: reach };
-    }
-    case 'outerShdw':
-    case 'prstShdw': {
-      const blurRad = effect.kind === 'outerShdw' ? effect.blurRad : 0;
-      const reach = blurSigma(blurRad) * SIGMA_REACH;
-      const corners =
-        effect.kind === 'outerShdw'
-          ? shadowBox(effect, box)
-          : (() => {
-              const { dx, dy } = shadowOffset(effect.dist, effect.dir);
-              return { x: box.x + dx, y: box.y + dy, w: box.w, h: box.h };
-            })();
-      return {
-        left: Math.max(0, box.x - (corners.x - reach)),
-        top: Math.max(0, box.y - (corners.y - reach)),
-        right: Math.max(0, corners.x + corners.w + reach - (box.x + box.w)),
-        bottom: Math.max(0, corners.y + corners.h + reach - (box.y + box.h)),
-      };
-    }
-    // An inner shadow and a soft edge paint only inside the shape.
-    case 'innerShdw':
-    case 'softEdge':
-      return none;
-    case 'reflection': {
-      const { dx, dy } = shadowOffset(effect.dist, effect.dir);
-      const height = box.h * Math.abs(effect.sy / 100000);
-      return {
-        left: Math.max(0, -dx),
-        top: Math.max(0, -dy),
-        right: Math.max(0, dx),
-        bottom: Math.max(0, dy + height),
-      };
-    }
-    default:
-      return none;
+export type FilterPrimitive = FilterStep & { readonly result: string };
+
+/** The primitives over a picture, none where it stays as it is. */
+export type FilterGraph = readonly FilterPrimitive[];
+
+/** A color as a filter floods with it. */
+export interface FloodColor {
+  readonly css: string;
+  readonly alpha: number;
+}
+
+/** A graph as it is built: each step is named for the later ones. */
+class GraphBuilder {
+  readonly primitives: FilterPrimitive[] = [];
+
+  add(step: FilterStep): string {
+    const result = `e${String(this.primitives.length)}`;
+    this.primitives.push({ ...step, result });
+    return result;
+  }
+
+  blurred(source: string, stdDeviation: number): string {
+    return this.add({ op: 'gaussian', in: source, stdDeviation });
+  }
+
+  flooded({ css, alpha }: FloodColor): string {
+    return this.add({ op: 'flood', color: css, opacity: alpha, within: null });
+  }
+
+  /** A color as strong as `shape` is opaque. */
+  tinted(shape: string, color: FloodColor): string {
+    return this.add({ op: 'composite', in: this.flooded(color), in2: shape, operator: 'in' });
+  }
+
+  /** A picture where it lies in a rectangle, and nothing around that. */
+  cutTo(source: string, within: Box): string {
+    const window = this.add({ op: 'flood', color: '#000000', opacity: 1, within });
+    return this.add({ op: 'composite', in: source, in2: window, operator: 'in' });
   }
 }
 
-/** Where a shadow's own rectangle lands, given its full transform. */
-export function shadowBox(shadow: ShadowGeometry, box: Box): Box {
-  const [a, b, c, d, e, f] = shadowMatrix(shadow, box);
-  const corners = [
-    [box.x, box.y],
-    [box.x + box.w, box.y],
-    [box.x, box.y + box.h],
-    [box.x + box.w, box.y + box.h],
-  ].map(([x, y]) => [a * x! + c * y! + e, b * x! + d * y! + f] as const);
-  const xs = corners.map((p) => p[0]);
-  const ys = corners.map((p) => p[1]);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+/** The rectangle round a box that a matrix moves. */
+export function movedBox([a, b, c, d, e, f]: Matrix, { x, y, w, h }: Box): Box {
+  const [left, top] = [a * x + c * y + e, b * x + d * y + f];
+  const [across, down] = [
+    [0, a * w, c * h, a * w + c * h],
+    [0, b * w, d * h, b * w + d * h],
+  ] as const;
+  const [dx, dy] = [Math.min(...across), Math.min(...down)];
+  return { x: left + dx, y: top + dy, w: Math.max(...across) - dx, h: Math.max(...down) - dy };
+}
+
+/** A rectangle by its edges, which lie at infinity where it has none. */
+interface Edges {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+const EVERYWHERE: Edges = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+
+const edgesOf = ({ x, y, w, h }: Box): Edges => ({ left: x, top: y, right: x + w, bottom: y + h });
+
+const boxOf = ({ left, top, right, bottom }: Edges): Box => ({
+  x: left,
+  y: top,
+  w: right - left,
+  h: bottom - top,
+});
+
+const grownBy = ({ left, top, right, bottom }: Edges, by: number): Edges => ({
+  left: left - by,
+  top: top - by,
+  right: right + by,
+  bottom: bottom + by,
+});
+
+const shared = (a: Edges, b: Edges): Edges => ({
+  left: Math.max(a.left, b.left),
+  top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right),
+  bottom: Math.min(a.bottom, b.bottom),
+});
+
+const boundsOf = (all: readonly Edges[]): Edges => ({
+  left: Math.min(...all.map(({ left }) => left)),
+  top: Math.min(...all.map(({ top }) => top)),
+  right: Math.max(...all.map(({ right }) => right)),
+  bottom: Math.max(...all.map(({ bottom }) => bottom)),
+});
+
+/** So many sigmas past an edge a Gaussian has less than half a shade of 255 left. */
+const SIGMA_REACH = 3;
+
+/** Where a primitive paints at the most, by where its inputs do. */
+function paintedBy(primitive: FilterPrimitive, of: (name: string) => Edges): Edges {
+  switch (primitive.op) {
+    case 'gaussian':
+      return grownBy(of(primitive.in), primitive.stdDeviation * SIGMA_REACH);
+    case 'offset': {
+      const { left, top, right, bottom } = of(primitive.in);
+      const { dx, dy } = primitive;
+      return { left: left + dx, top: top + dy, right: right + dx, bottom: bottom + dy };
+    }
+    case 'matrix':
+      return edgesOf(movedBox(primitive.matrix, boxOf(of(primitive.in))));
+    case 'flood':
+      return primitive.within === null ? EVERYWHERE : edgesOf(primitive.within);
+    case 'composite':
+      return primitive.operator === 'in'
+        ? shared(of(primitive.in), of(primitive.in2))
+        : of(primitive.in);
+    case 'spread':
+      return grownBy(of(primitive.in), primitive.by);
+    case 'merge':
+      return boundsOf(primitive.inputs.map(of));
+  }
 }
 
 /**
- * The filter graph for one effect list.
+ * The room a graph needs over a source that paints within `ink`. A filter cuts each of its primitives
+ * to its region, so that holds what every one of them paints and not the finished picture alone.
+ */
+export function filterRegion(primitives: FilterGraph, ink: Box): Box {
+  const source = edgesOf(ink);
+  const painted = new Map([
+    ['SourceAlpha', source],
+    ['SourceGraphic', source],
+  ]);
+  const of = (name: string): Edges => {
+    const edges = painted.get(name);
+    if (edges !== undefined) return edges;
+    throw new PaintError('EFFECT_INPUT', `no filter primitive before it makes "${name}"`, name);
+  };
+  for (const primitive of primitives) painted.set(primitive.result, paintedBy(primitive, of));
+  return boxOf(boundsOf([...painted.values()].filter(({ left }) => left > -Infinity)));
+}
+
+/**
+ * The graph of the inner shadows, over all the fills of a shape and beneath its lines (C16, `inner`): each
+ * is seen where the fills, moved away from `dir`, leave them bare.
+ */
+export function innerShadowFilter(
+  effects: readonly Effect[],
+  colorOf: (color: Color) => FloodColor,
+): FilterGraph {
+  const graph = new GraphBuilder();
+  const layers = ['SourceGraphic'];
+  for (const effect of effects) {
+    if (effect.kind !== 'innerShdw') continue;
+    const { dx, dy } = shadowOffset(effect.dist, effect.dir);
+    const moved = graph.add({ op: 'offset', in: 'SourceAlpha', dx: -dx, dy: -dy });
+    const cast = effect.blurRad > 0 ? graph.blurred(moved, blurSigma(effect.blurRad)) : moved;
+    const flood = graph.flooded(colorOf(effect.color));
+    const bare = graph.add({ op: 'composite', in: flood, in2: cast, operator: 'out' });
+    layers.push(graph.add({ op: 'composite', in: bare, in2: 'SourceAlpha', operator: 'in' }));
+  }
+  if (layers.length > 1) graph.add({ op: 'merge', inputs: layers });
+  return graph.primitives;
+}
+
+/**
+ * The graph of every other effect, over all a shape paints: `box` is the shape's own, which a shadow is
+ * scaled about a point of, and `ink` the rectangle of all it paints, which a blur that does not grow is
+ * cut to (C16, `kept`).
  *
- * Painting order is a fact about Office and not about the document: the schema
- * makes `a:effectLst` a sequence, so a file cannot express an order, and the one
- * PowerPoint uses had to be measured. A shape carrying both a green glow and a
- * red shadow paints green over red where the two overlap - so the glow is above
- * the outer shadow, which is the reverse of the order the schema lists them in.
- *
- * The order here is therefore: outer shadow behind, then the shape with any
- * blur, soft edge and inner shadow applied to it, then the glow.
+ * A file cannot say in which order effects are painted, as `a:effectLst` is a sequence. PowerPoint's is
+ * measured, and each is an effect of what those before it made: soft edges, a blur, a glow beneath and
+ * shadows beneath that (C4, `stacking`; C16, `turn`, `lit`).
  */
 export function effectFilter(
   effects: readonly Effect[],
   box: Box,
-  colorOf: (color: Color) => { css: string; alpha: number },
+  ink: Box,
+  colorOf: (color: Color) => FloodColor,
 ): FilterGraph {
-  const primitives: FilterPrimitive[] = [];
-  const layers: string[] = [];
-  let n = 0;
-  const name = (): string => `e${String(n++)}`;
-
-  const margin = { left: 0, top: 0, right: 0, bottom: 0 };
-  for (const effect of effects) {
-    const m = effectMargin(effect, box);
-    margin.left = Math.max(margin.left, m.left);
-    margin.top = Math.max(margin.top, m.top);
-    margin.right = Math.max(margin.right, m.right);
-    margin.bottom = Math.max(margin.bottom, m.bottom);
+  const graph = new GraphBuilder();
+  const [edges, blurs, glows] = [
+    effects.filter((effect) => effect.kind === 'softEdge'),
+    effects.filter((effect) => effect.kind === 'blur'),
+    effects.filter((effect) => effect.kind === 'glow'),
+  ];
+  // What is painted by then, what tells which pixels it covers, and how far the edge of that is blurred.
+  let [shape, cover, faded] = ['SourceGraphic', 'SourceGraphic', 0];
+  for (const { rad } of edges) {
+    const { shrink, sigma } = softEdgeGeometry(rad);
+    const less = graph.add({ op: 'spread', in: cover, by: -shrink, faded: 0 });
+    cover = graph.blurred(less, sigma);
+    shape = graph.add({ op: 'composite', in: shape, in2: cover, operator: 'in' });
+    faded = Math.hypot(faded, rad);
+  }
+  for (const { rad, grow } of blurs) {
+    const blurred = graph.blurred(shape, blurSigma(rad));
+    shape = grow ? blurred : graph.cutTo(blurred, ink);
+    cover = shape;
+    faded = grow ? Math.hypot(faded, rad) : 0;
+  }
+  for (const { rad, color } of glows) {
+    const { grow, sigma } = glowGeometry(rad);
+    const more = graph.add({ op: 'spread', in: cover, by: grow, faded });
+    const glow = graph.tinted(graph.blurred(more, sigma), colorOf(color));
+    shape = graph.add({ op: 'merge', inputs: [glow, shape] });
   }
 
-  // Behind: every outer and preset shadow, in the order they appear.
-  for (const effect of effects) {
-    if (effect.kind !== 'outerShdw' && effect.kind !== 'prstShdw') continue;
-    const { css, alpha } = colorOf(effect.color);
-    const shifted = name();
-    if (effect.kind === 'outerShdw') {
-      primitives.push({
-        op: 'matrix',
-        in: 'SourceAlpha',
-        result: shifted,
-        matrix: shadowMatrix(effect, box),
-      });
-    } else {
-      const { dx, dy } = shadowOffset(effect.dist, effect.dir);
-      primitives.push({ op: 'offset', in: 'SourceAlpha', result: shifted, dx, dy });
-    }
-    let current = shifted;
-    if (effect.kind === 'outerShdw' && effect.blurRad > 0) {
-      const blurred = name();
-      primitives.push({
-        op: 'gaussian',
-        in: current,
-        result: blurred,
-        stdDeviation: blurSigma(effect.blurRad),
-      });
-      current = blurred;
-    }
-    const flooded = name();
-    primitives.push({ op: 'flood', result: flooded, color: css, opacity: alpha });
-    const tinted = name();
-    primitives.push({ op: 'composite', in: flooded, in2: current, result: tinted, operator: 'in' });
-    layers.push(tinted);
-  }
-
-  // The shape itself, with anything that acts on it.
-  let shape = 'SourceGraphic';
-  for (const effect of effects) {
-    if (effect.kind === 'blur') {
-      const blurred = name();
-      primitives.push({
-        op: 'gaussian',
+  const shadows = effects.flatMap((effect) => {
+    if (effect.kind !== 'outerShdw' && effect.kind !== 'prstShdw') return [];
+    if (effect.kind === 'prstShdw') {
+      const moved = graph.add({
+        op: 'offset',
         in: shape,
-        result: blurred,
-        stdDeviation: blurSigma(effect.rad),
+        ...shadowOffset(effect.dist, effect.dir),
       });
-      shape = blurred;
-    } else if (effect.kind === 'softEdge') {
-      const { shrink, sigma } = softEdgeGeometry(effect.rad);
-      const eroded = name();
-      primitives.push({
-        op: 'morphology',
-        in: shape,
-        result: eroded,
-        operator: 'erode',
-        radius: shrink,
-      });
-      const blurred = name();
-      primitives.push({ op: 'gaussian', in: eroded, result: blurred, stdDeviation: sigma });
-      shape = blurred;
+      return [graph.tinted(moved, colorOf(effect.color))];
     }
-  }
-  layers.push(shape);
-
-  // Inner shadows sit on top of the shape and are clipped to it.
-  for (const effect of effects) {
-    if (effect.kind !== 'innerShdw') continue;
-    const { css, alpha } = colorOf(effect.color);
-    // The hole is the shape's own alpha moved *along* `dir`, which darkens the
-    // edge the direction points at. That is the opposite of what an outer
-    // shadow does with the same angle, and it was measured in both directions
-    // because one reading is not a rule.
-    const { dx, dy } = shadowOffset(effect.dist, effect.dir);
-    const moved = name();
-    primitives.push({ op: 'offset', in: 'SourceAlpha', result: moved, dx, dy });
-    let hole = moved;
-    if (effect.blurRad > 0) {
-      const blurred = name();
-      primitives.push({
-        op: 'gaussian',
-        in: hole,
-        result: blurred,
-        stdDeviation: blurSigma(effect.blurRad),
-      });
-      hole = blurred;
-    }
-    const flooded = name();
-    primitives.push({ op: 'flood', result: flooded, color: css, opacity: alpha });
-    const outside = name();
-    primitives.push({ op: 'composite', in: flooded, in2: hole, result: outside, operator: 'out' });
-    const clipped = name();
-    primitives.push({
-      op: 'composite',
-      in: outside,
-      in2: 'SourceAlpha',
-      result: clipped,
-      operator: 'in',
-    });
-    layers.push(clipped);
-  }
-
-  // In front: the glow, which measurement puts above the outer shadow.
-  for (const effect of effects) {
-    if (effect.kind !== 'glow') continue;
-    const { css, alpha } = colorOf(effect.color);
-    const { grow, sigma } = glowGeometry(effect.rad);
-    const grown = name();
-    primitives.push({
-      op: 'morphology',
-      in: 'SourceAlpha',
-      result: grown,
-      operator: 'dilate',
-      radius: grow,
-    });
-    const blurred = name();
-    primitives.push({ op: 'gaussian', in: grown, result: blurred, stdDeviation: sigma });
-    const flooded = name();
-    primitives.push({ op: 'flood', result: flooded, color: css, opacity: alpha });
-    const tinted = name();
-    primitives.push({ op: 'composite', in: flooded, in2: blurred, result: tinted, operator: 'in' });
-    // Behind the shape but in front of the shadow, so it goes under the shape
-    // layer rather than over it.
-    layers.splice(layers.indexOf(shape), 0, tinted);
-  }
-
-  const result = name();
-  primitives.push({ op: 'merge', inputs: layers, result });
-  return { margin, primitives, result };
+    const cast = graph.add({ op: 'matrix', in: shape, matrix: shadowMatrix(effect, box) });
+    const soft = effect.blurRad > 0 ? graph.blurred(cast, blurSigma(effect.blurRad)) : cast;
+    return [graph.tinted(soft, colorOf(effect.color))];
+  });
+  if (shadows.length > 0) graph.add({ op: 'merge', inputs: [...shadows, shape] });
+  return graph.primitives;
 }

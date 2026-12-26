@@ -15,7 +15,6 @@
 import { PaintError } from '../errors.js';
 import { COMPOUND_RUNS_60, isCompoundName } from './compound-table.js';
 import { PRESET_DASHES, type DashSegment } from './dash-table.js';
-import { MARKERS, MARKER_SIZE, isMarkerSizeName, isMarkerTypeName } from './marker-table.js';
 import type { Fill } from '../fills/fill.js';
 
 /** English Metric Units in one point. A stroke width is always EMU. */
@@ -123,6 +122,10 @@ export interface ResolvedLine {
   readonly algn: PenAlignment;
   readonly cmpd: string;
   readonly fill: Fill;
+  /**
+   * `null` where nothing is dashed: a solid line, however it says so, and one with no width to dash
+   * by.
+   */
   readonly dash: readonly DashSegment[] | null;
   readonly headEnd: LineEnd | null;
   readonly tailEnd: LineEnd | null;
@@ -135,14 +138,16 @@ export function resolveLine(line: Line): ResolvedLine {
     throw new PaintError('LINE_COMPOUND_UNKNOWN', `a:ln/@cmpd is "${cmpd}"`, cmpd);
   }
   const join = line.join ?? { kind: DEFAULT_LINE_JOIN, limit: null };
+  const width = line.w ?? DEFAULT_LINE_WIDTH;
+  const dashes = line.dash === null ? [] : dashSegments(line.dash);
   return {
-    width: line.w ?? DEFAULT_LINE_WIDTH,
+    width,
     cap: line.cap ?? DEFAULT_LINE_CAP,
     join: { kind: join.kind, limit: join.limit ?? DEFAULT_MITER_LIMIT },
     algn: line.algn ?? 'ctr',
     cmpd,
     fill: line.fill ?? { type: 'none' },
-    dash: line.dash === null ? null : dashSegments(line.dash),
+    dash: dashes.length === 0 || width === 0 ? null : dashes,
     headEnd: line.headEnd,
     tailEnd: line.tailEnd,
   };
@@ -162,69 +167,43 @@ export function dashSegments(dash: LineDash): readonly DashSegment[] {
   return preset;
 }
 
+/** The least a dash or a gap comes to, in pens (C13, `least`). */
+const LEAST = 0.001;
+
 /**
  * The dash pattern in EMU, ready for SVG's `stroke-dasharray`.
  *
- * ## The cap compensation, which is the whole point of this function
- *
- * DrawingML's dash array describes the ink PowerPoint **paints**. SVG's
- * describes the path the cap is then added to, so a round or square cap extends
- * every dash by half a width at each end and eats the same from each gap. Copy
- * the array across unchanged with `stroke-linecap: round` and every dot is twice
- * as long as it should be.
- *
- * Measured rather than assumed: `dot` is `[1, 3]`, and with `cap="rnd"` it still
- * paints ink of exactly one width and a gap of exactly three, the same as
- * `cap="flat"`. So PowerPoint compensates, and to match it we shorten each dash
- * by one width and lengthen each gap by one - which preserves the period, and
- * turns `dot` into a zero-length segment that the round cap renders as the disc
- * it is meant to be.
- *
- * A segment that would go negative is clamped to zero rather than dropped; the
- * period has to survive or the pattern drifts along the line.
+ * PowerPoint paints a round cap inside a dash and SVG outside it, so each dash is a width shorter
+ * here and its gap as much longer. A square cap leaves dashes flat and lengthens only the line (C13).
  */
 export function dashArray(segments: readonly DashSegment[], width: number, cap: LineCap): number[] {
-  const shrink = cap === 'flat' ? 0 : width;
-  const out: number[] = [];
-  for (const { d, sp } of segments) {
-    out.push(Math.max(0, d * width - shrink), sp * width + shrink);
-  }
-  return out;
+  const inside = cap === 'rnd' ? 1 : 0;
+  return segments.flatMap(({ d, sp }) => [
+    Math.max(d - inside, LEAST) * width,
+    (Math.max(sp, LEAST) + inside) * width,
+  ]);
 }
 
-/** One rail of a compound stroke, as offsets from the geometry in EMU. */
+/** One rail of a compound stroke, in EMU. */
 export interface StrokeRail {
-  /** Distance from the path to the rail's centre. Negative is outward. */
+  /** From the path to the rail's middle, and over zero to the right of the way the path runs. */
   readonly offset: number;
-  /** EMU. */
   readonly width: number;
 }
 
 /**
- * A compound stroke's rails, measured out from the geometry.
+ * The rails of a compound stroke from left to right, which divide `width` and do not add to it (C4).
  *
- * The five compound forms subdivide `@w`; they do not add to it. A `dbl` at 36pt
- * is two 12pt rails with a 12pt gap, spanning 36pt in total - not two 36pt rails
- * and not a 72pt band. `tri` is a sixth, a sixth of gap, a third, a sixth of gap
- * and a sixth.
- *
- * `algn` decides where that band sits. Centred, it straddles the geometry by
- * half a width either side; inset, it sits wholly inside, and "inside" means the
- * direction the shape's interior is in - which for a closed path is the side the
- * winding says and for an open one is a convention this function cannot know.
- * So the offsets are signed with negative meaning outward, and the caller
- * orients them.
+ * A centred pen has half its width on either side of its path, and an inset one all of it on the right
+ * (C13, `inset`; ADR 0071).
  */
 export function compoundRails(cmpd: string, width: number, algn: PenAlignment): StrokeRail[] {
   const runs = COMPOUND_RUNS_60[cmpd];
   if (runs === undefined) {
     throw new PaintError('LINE_COMPOUND_UNKNOWN', `a:ln/@cmpd is "${cmpd}"`, cmpd);
   }
-  // Sixtieths, divided last. A third of a 36000 EMU stroke is 12000 exactly this
-  // way and 11999.988 if the table carries a rounded decimal instead - and the
-  // rails of a compound stroke have to close on the width, not nearly close.
+  // Sixtieths, divided last: the rails close on the width exactly.
   const scale = width / 60;
-  // Centred, the band runs from -w/2 to +w/2 about the path; inset, from 0 to w.
   let at = algn === 'in' ? 0 : -width / 2;
   const rails: StrokeRail[] = [];
   runs.forEach((run, i) => {
@@ -234,60 +213,6 @@ export function compoundRails(cmpd: string, width: number, algn: PenAlignment): 
     at += length;
   });
   return rails;
-}
-
-/**
- * The marker for one line end, in EMU.
- *
- * `length` and `width` are the marker's box; `refX` is how far along that box
- * the line's own endpoint falls, which is not the same for every type - a
- * diamond and an oval are centred on the endpoint and the other three put their
- * tip on it. Getting that wrong displaces a large head by half its length.
- */
-export interface MarkerGeometry {
-  readonly type: string;
-  /** EMU, along the line. */
-  readonly length: number;
-  /** EMU, across it. */
-  readonly width: number;
-  /** EMU from the marker's back edge to the line's endpoint. */
-  readonly refX: number;
-  readonly filled: boolean;
-  /** The outline in a unit box; scale by `length` and `width`. */
-  readonly path: string;
-}
-
-export function markerGeometry(end: LineEnd | null, strokeWidth: number): MarkerGeometry | null {
-  if (end === null || end.type === 'none') return null;
-  if (!isMarkerTypeName(end.type)) {
-    throw new PaintError(
-      'LINE_END_UNKNOWN',
-      `a:headEnd/@type or a:tailEnd/@type is "${end.type}", which is not one of the six`,
-      end.type,
-    );
-  }
-  if (!isMarkerSizeName(end.len) || !isMarkerSizeName(end.w)) {
-    const bad = isMarkerSizeName(end.len) ? end.w : end.len;
-    throw new PaintError('LINE_END_SIZE', `a line end size is "${bad}", not sm, med or lg`, bad);
-  }
-  const marker = MARKERS[end.type]!;
-  const length = MARKER_SIZE[end.len]! * strokeWidth;
-  const width = MARKER_SIZE[end.w]! * strokeWidth;
-  return {
-    type: end.type,
-    length,
-    width,
-    refX: marker.anchor === 'centre' ? length / 2 : length,
-    filled: marker.filled,
-    path: marker.path,
-  };
-}
-
-/** What a marker adds to the shape's ink extent, in EMU beyond the endpoint. */
-export function markerOvershoot(end: LineEnd | null, strokeWidth: number): number {
-  const geometry = markerGeometry(end, strokeWidth);
-  if (geometry === null) return 0;
-  return geometry.length - geometry.refX;
 }
 
 /** The smallest device scale a stroke is rounded for: a twentieth of a pixel to the point, 5 % zoom. */
@@ -302,46 +227,26 @@ export interface DevicePen {
 }
 
 /**
- * The pen a stroke is drawn with at `pxPerPt` device pixels to the point.
+ * The pen a stroke is drawn with at `pxPerPt` device pixels to the point: whole ones and never under one
+ * (F2, `zoom.json`), an odd pen on pixel centres (F3's SP, `snap.json`).
  *
- * PowerPoint's export rounds a width to whole pixels, never under one (F2, `zoom.json`), and
- * puts an odd pen on pixel centres, half a pixel past the rounded coordinate (F3's SP,
- * `snap.json`); an exact half pixel rounds up at 960 wide, as it does here, and down at 1200.
+ * A half pixel rounds up, as it does at 960 wide and not at 1200. `aslant` is for a shape turned by other
+ * than quarters, whose pen is as wide as it is written, a pixel at least, and not moved (C13, `turned`).
  */
-export function devicePen(widthEmu: number, pxPerPt: number): DevicePen {
+export function devicePen(widthEmu: number, pxPerPt: number, aslant = false): DevicePen {
   if (!(pxPerPt >= MIN_PX_PER_PT)) {
     throw new PaintError(
       'LINE_DEVICE_SCALE',
       `${String(pxPerPt)} device pixels to the point, under the ${String(MIN_PX_PER_PT)} strokes are rounded for`,
     );
   }
+  if (aslant) return { width: Math.max(EMU_PER_POINT / pxPerPt, widthEmu), shift: 0 };
   const px =
     widthEmu <= 0 ? 1 : Math.max(1, Math.floor((widthEmu / EMU_PER_POINT) * pxPerPt + 0.5));
   return {
     width: (px / pxPerPt) * EMU_PER_POINT,
     shift: px % 2 === 1 ? (0.5 / pxPerPt) * EMU_PER_POINT : 0,
   };
-}
-
-/** The width a stroke is drawn at, in EMU, at `pxPerPt` device pixels to the point. */
-export function deviceStrokeWidth(widthEmu: number, pxPerPt: number): number {
-  return devicePen(widthEmu, pxPerPt).width;
-}
-
-/** The narrowest pen a line end is sized from: two points. */
-export const MIN_MARKER_PEN = 2 * EMU_PER_POINT;
-
-/**
- * The width a line end is sized from, in EMU: two points at or under two, else the drawn
- * stroke, and never under a device pixel at `pxPerPt` (F2's M8, `zoom.json`).
- */
-export function markerPen(widthEmu: number, pxPerPt: number | null): number {
-  if (widthEmu > MIN_MARKER_PEN) {
-    return pxPerPt === null ? widthEmu : deviceStrokeWidth(widthEmu, pxPerPt);
-  }
-  return pxPerPt === null
-    ? MIN_MARKER_PEN
-    : Math.max(MIN_MARKER_PEN, deviceStrokeWidth(0, pxPerPt));
 }
 
 /** SVG stroke attributes for a single-rail stroke, in EMU. */
@@ -360,18 +265,17 @@ const SVG_CAP: Readonly<Record<LineCap, 'butt' | 'square' | 'round'>> = {
 };
 
 /**
- * The stroke attributes for one rail.
+ * The stroke attributes for one rail, each of them written: SVG's defaults are not Office's.
  *
- * Both `stroke-linejoin` and `stroke-miterlimit` are always written, never left
- * to SVG's own defaults - which are `miter` and `4` against Office's `round` and
- * `8`, so an omitted attribute is a wrong attribute twice over.
+ * A dashed square cap is `butt`: the caller lengthens the line itself (`dashArray`).
  */
 export function svgStroke(line: ResolvedLine, railWidth = line.width): SvgStroke {
+  const { dash } = line;
   return {
     'stroke-width': railWidth,
-    'stroke-linecap': SVG_CAP[line.cap],
+    'stroke-linecap': dash !== null && line.cap === 'sq' ? 'butt' : SVG_CAP[line.cap],
     'stroke-linejoin': line.join.kind,
     'stroke-miterlimit': line.join.limit,
-    'stroke-dasharray': line.dash === null ? null : dashArray(line.dash, railWidth, line.cap),
+    'stroke-dasharray': dash === null ? null : dashArray(dash, railWidth, line.cap),
   };
 }

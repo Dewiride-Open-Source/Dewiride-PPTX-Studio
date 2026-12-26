@@ -58,9 +58,20 @@ it.
 ## The text layer
 
 `mountTextLayer` builds an HTML layer over the slide from the identical `TextBlock`
-`@pptx-studio/render-svg` emits: one div per shape, one per line, a span per piece, and the very nodes
-the SVG draws its rules and highlights with. Real text nodes, so selection, an IME and a screen reader
-all work on them.
+`@pptx-studio/render-svg` emits: one div per shape or table cell, one per line, a span per piece, and
+the very nodes the SVG draws its rules and highlights with. Real text nodes, so selection, an IME and a
+screen reader all work on them.
+
+```ts
+import { layerBlocksOf, mountTextLayer } from '@pptx-studio/render-dom';
+
+const layer = mountTextLayer(host, layerBlocksOf(mounted.placed, text), { widthPt, heightPt });
+layer.element(shape.cNvPrId); // the text of a shape
+layer.element(table.cNvPrId, { row: 1, col: 2 }); // of one cell, by where it starts in the grid
+```
+
+`layerBlocksOf` puts a table's cells in the order they are read, row by row, which is not the order
+they are painted in.
 
 There is one set of line boxes and both renderers read it, which is what stops them drifting. A
 browser would put an inline baseline a half-leading plus an ascent below the line box, from font

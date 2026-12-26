@@ -34,7 +34,7 @@ could not run — the third kept apart for the reason
 4. Switches the page to a device pixel ratio of 2 over CDP, without telling it, and asks for every
    slide at 100 % again: the markup must be the 200 % markup, the raster is scored against
    PowerPoint's 1920-pixel export as a sixth column, and the strip the page redrew on its own must
-   be the 25 % markup.
+   be the 25 % markup but for where lines lie among its rows, which are 136 where the zoom has 135.
 5. Writes `fidelity/gate3/index.html`: one column per zoom, every slide worst first, and for the
    three worst at each zoom the page's screenshot beside PowerPoint's grid and the difference.
 
@@ -46,14 +46,20 @@ exact; nothing inside an `<svg>` is touched, and a fractional box is refused rat
 **Gated, with no tolerance in it** ([`checks.ts`](./checks.ts)):
 
 - the deck has at least a hundred slides, and every one draws at every zoom and in the strip;
-- the SVG at every zoom is byte-identical to the SVG at 100 % once the root's size, the values of
-  `stroke-width` and `stroke-dasharray`, the half-pixel translate a crisp path carries when its
-  pen is odd, whether a picture's border band is crisp, and the size and outline of every
-  line-end marker are masked — what the stroke rule rounds to device pixels, where the grid rule
-  puts the pen, and the head drawn from that pen (F2 and F3, ADR 0054) — and the thumbnail is
-  too, once its id prefix is renamed;
+- the SVG at every zoom is byte-identical to the SVG at 100 % once these are masked: the root's
+  size; a pen's width and dashes, which the stroke rule rounds to device pixels (F2); the half-pixel
+  translate a crisp path carries when its pen is odd, and whether a picture's border band is crisp
+  (F3, ADR 0054); the numbers of an arrowhead's outline but not its commands, since a head is drawn
+  from that pen; where a node lies that says it is for this device alone — `data-device`, on a
+  line or a table edge put on the pixels (ADR 0070, ADR 0071) — and how many dashes such a line has,
+  or whether its heads have left any of it, since a pen a pixel makes wider has longer ones; and the
+  room of a filter and the window a blur is cut to, but none of the filter's steps, since both hold the
+  lines the filter is laid on (ADR 0023). The thumbnail is held to the same, once its id prefix is
+  renamed;
 - on a 2x display, switched to unannounced after the zooms, every slide's 100 % markup is its 200 %
-  markup to the byte and the strip the page redraws on its own is the 25 % markup;
+  markup to the byte, and the strip the page redraws on its own is the 25 % markup but for where its
+  heads and its `data-device` nodes lie, and the rooms of the filters over them: a 68-pixel thumbnail
+  has rows of its own;
 - no page or console error;
 - no request the gate does not recognise (the page, its bundle under `/dist/`, the deck), and none
   at all once offline;

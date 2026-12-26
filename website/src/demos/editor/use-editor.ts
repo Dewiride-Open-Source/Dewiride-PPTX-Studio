@@ -2,292 +2,92 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { parseSheet, type Document, type Sheet } from '@pptx-studio/model';
+import type { Document } from '@pptx-studio/model';
 import { PartStore } from '@pptx-studio/opc';
-import type { Frame } from '@pptx-studio/render-svg';
-import {
-  applyEdits,
-  parseXml,
-  serializeXml,
-  type XDocument,
-  type XElement,
-  type XmlEdit,
-} from '@pptx-studio/xml';
+import type { Frame, Vec } from '@pptx-studio/render-svg';
 
 import type { ReplacedPart } from '@/deck/worker/protocol';
-import {
-  applyAll,
-  planDelete,
-  planMove,
-  planRecolour,
-  planRecolourText,
-  planRetext,
-  type Plan,
-} from './edits.ts';
-import { nameOf, shapeElement } from './locate.ts';
+import type { Paragraphs } from './edits/text.ts';
+import { Session, withOwnIds, type Outcome } from './session.ts';
+import type { Place } from './target.ts';
 
-interface Step {
-  readonly label: string;
-  partName: string;
-  inverses: XmlEdit[];
-}
-
-/** The mutable side: one store, the parsed tree per touched part, the document, the two stacks. */
-interface Session {
-  readonly key: Uint8Array;
-  readonly store: PartStore;
-  readonly trees: Map<string, XDocument>;
-  document: Document;
-  past: Step[];
-  future: Step[];
-  /** The step a drag or a typing session accumulates into until it ends. */
-  gesture: Step | null;
-}
-
-/** What a render reads: derived from the session after every operation, never from it directly. */
-export interface EditorView {
-  readonly key: Uint8Array;
+/** What a render reads of the session, taken from it after every operation. */
+interface EditorView extends Outcome {
   readonly document: Document;
   readonly version: number;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  /** What just happened, for the status line. */
-  readonly said: string | null;
-  /** Why the last gesture could not be made, in words a visitor can act on. */
-  readonly refused: string | null;
-  readonly editedParts: readonly string[];
 }
 
-export interface Editor {
-  /** Null until the first gesture on this deck; the unedited document is the deck's own. */
-  readonly view: EditorView | null;
-  /** Open a step that the gestures until `end` accumulate into. */
+/** A session's operations, each of which shows on the page what came of it. */
+export interface Editor extends Omit<EditorView, 'document'> {
+  /** The deck as it is now; null until it is read. */
+  readonly document: Document | null;
+  /** Open a step that the operations until `end` accumulate into. */
   readonly begin: (label: string) => void;
   readonly end: () => void;
   /** Undo the open step and close it. */
   readonly cancel: () => void;
-  readonly move: (sheet: Sheet, cNvPrId: number, frame: Frame, dx: number, dy: number) => boolean;
-  readonly recolour: (sheet: Sheet, cNvPrId: number, hex: string) => boolean;
-  readonly recolourText: (sheet: Sheet, cNvPrId: number, hex: string) => boolean;
-  readonly retext: (
-    sheet: Sheet,
-    cNvPrId: number,
-    paragraphs: readonly (readonly string[])[],
-  ) => boolean;
-  readonly remove: (sheet: Sheet, cNvPrId: number) => boolean;
+  readonly move: (partName: string, id: number, frame: Frame, step: Vec) => void;
+  readonly recolour: (partName: string, place: Place, hex: string) => void;
+  readonly recolourText: (partName: string, place: Place, hex: string) => void;
+  /** The text a place is to hold, and what of it is after the caret when that is known. */
+  readonly retext: (partName: string, place: Place, text: Paragraphs, after?: Paragraphs) => void;
+  /** Take typing back, or on again, to where it was this text; false where it never was. */
+  readonly retrace: (way: 'back' | 'on', text: Paragraphs) => boolean;
+  /** Whether the shape is gone. */
+  readonly remove: (partName: string, id: number) => boolean;
   readonly undo: () => void;
   readonly redo: () => void;
-  /** Every part rewritten so far, as the Worker's validate and export take them. */
   readonly replaced: () => readonly ReplacedPart[];
 }
 
-function treeFor(live: Session, partName: string): XDocument {
-  const found = live.trees.get(partName);
-  if (found !== undefined) return found;
-  const parsed = parseXml(live.store.read(partName));
-  live.trees.set(partName, parsed);
-  return parsed;
-}
-
-/** Serialise the touched part back into the store and re-read that one sheet into the document. */
-function commit(live: Session, partName: string): void {
-  const tree = live.trees.get(partName);
-  if (tree === undefined) return;
-  live.store.replacePart(partName, serializeXml(tree));
-  const index = live.document.slides.findIndex((one) => one.partName === partName);
-  const was = live.document.slides[index];
-  if (was === undefined) return;
-  const sheet: Sheet = { ...parseSheet(tree.root, partName), parent: was.parent, theme: was.theme };
-  live.document = { ...live.document, slides: live.document.slides.with(index, sheet) };
-}
-
-const said = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
-
-/**
- * An editing session over one deck.
- *
- * The `PartStore` is the document; the parsed trees are the edit surface. After
- * every change the touched part is serialised back into the store and that
- * slide alone is parsed again, because a `Sheet` is a projection and a stale
- * one would draw the shape where it used to be.
- */
+/** An editing session over one deck, which is the same one for as long as the caller is mounted. */
 export function useEditor(bytes: Uint8Array | null, base: Document | null): Editor {
   const session = useRef<Session | null>(null);
-  const [made, setMade] = useState<EditorView | null>(null);
-  const view = made !== null && made.key === bytes ? made : null;
-
-  const live = useCallback((): Session | null => {
-    if (bytes === null || base === null) return null;
-    if (session.current === null || session.current.key !== bytes) {
-      session.current = {
-        key: bytes,
-        store: PartStore.open(bytes),
-        trees: new Map(),
-        document: base,
-        past: [],
-        future: [],
-        gesture: null,
-      };
-    }
-    return session.current;
-  }, [bytes, base]);
-
-  const publish = useCallback((current: Session, what: string | null, refused: string | null) => {
-    setMade((was) => ({
-      key: current.key,
-      document: current.document,
-      version: (was?.key === current.key ? was.version : 0) + 1,
-      canUndo: current.past.length > 0,
-      canRedo: current.future.length > 0,
-      said: what,
-      refused,
-      editedParts: [...current.trees.keys()],
-    }));
-  }, []);
+  const [view, setView] = useState<EditorView | null>(null);
+  const opened = useMemo(
+    () => (base === null ? null : { ...base, slides: base.slides.map(withOwnIds) }),
+    [base],
+  );
 
   const run = useCallback(
-    (
-      label: (name: string) => string,
-      sheet: Sheet,
-      cNvPrId: number,
-      plan: (shape: XElement) => Plan,
-    ): boolean => {
-      const current = live();
-      if (current === null) return false;
-      const tree = treeFor(current, sheet.partName);
-      const shape = shapeElement(tree.root, cNvPrId);
-      if (shape === undefined) {
-        publish(current, null, `No shape #${String(cNvPrId)} on ${sheet.partName}.`);
-        return false;
-      }
-      const what = label(nameOf(shape));
-      try {
-        const inverses = applyAll(plan(shape));
-        if (inverses.length === 0) return true;
-        if (current.gesture !== null) {
-          current.gesture.partName = sheet.partName;
-          current.gesture.inverses = [...inverses, ...current.gesture.inverses];
-        } else {
-          current.past.push({ label: what, partName: sheet.partName, inverses });
-          current.future = [];
-        }
-        commit(current, sheet.partName);
-        publish(current, current.gesture?.label ?? what, null);
-        return true;
-      } catch (cause) {
-        publish(current, null, said(cause));
-        return false;
-      }
+    (operation: (live: Session) => Outcome | null): Outcome | null => {
+      if (bytes === null || opened === null) return null;
+      const live = (session.current ??= new Session(PartStore.open(bytes), opened));
+      const outcome = operation(live);
+      if (outcome === null) return null;
+      const { document, canUndo, canRedo } = live;
+      setView((was) => {
+        const version = (was?.version ?? 0) + 1;
+        return { ...outcome, document, canUndo, canRedo, version };
+      });
+      return outcome;
     },
-    [live, publish],
+    [bytes, opened],
   );
-
-  const begin = useCallback(
-    (label: string) => {
-      const current = live();
-      if (current === null) return;
-      current.gesture = { label, partName: '', inverses: [] };
-    },
-    [live],
-  );
-
-  const end = useCallback(() => {
-    const current = live();
-    if (current === null || current.gesture === null) return;
-    const taken = current.gesture;
-    current.gesture = null;
-    if (taken.inverses.length === 0) return;
-    current.past.push(taken);
-    current.future = [];
-    publish(current, taken.label, null);
-  }, [live, publish]);
-
-  const cancel = useCallback(() => {
-    const current = live();
-    if (current === null || current.gesture === null) return;
-    const taken = current.gesture;
-    current.gesture = null;
-    if (taken.inverses.length === 0) return;
-    applyEdits(taken.inverses);
-    commit(current, taken.partName);
-    publish(current, `Cancelled ${taken.label}`, null);
-  }, [live, publish]);
-
-  const step = useCallback(
-    (from: 'past' | 'future') => {
-      const current = live();
-      if (current === null) return;
-      const taken = from === 'past' ? current.past.pop() : current.future.pop();
-      if (taken === undefined) return;
-      const back = applyEdits(taken.inverses);
-      commit(current, taken.partName);
-      const onto = from === 'past' ? current.future : current.past;
-      onto.push({ label: taken.label, partName: taken.partName, inverses: back });
-      publish(current, `${from === 'past' ? 'Undid' : 'Redid'}: ${taken.label}`, null);
-    },
-    [live, publish],
-  );
-
-  const replaced = useCallback((): readonly ReplacedPart[] => {
-    const current = live();
-    if (current === null) return [];
-    return [...current.trees.keys()].map((part) => {
-      const content = current.store.read(part);
-      return {
-        part,
-        bytes: content.buffer.slice(
-          content.byteOffset,
-          content.byteOffset + content.byteLength,
-        ) as ArrayBuffer,
-      };
-    });
-  }, [live]);
 
   return useMemo(
     () => ({
-      view,
-      begin,
-      end,
-      cancel,
-      move: (sheet, id, frame, dx, dy) =>
-        run(
-          (name) => `Moved ${name}`,
-          sheet,
-          id,
-          (shape) => planMove(shape, frame, dx, dy),
-        ),
-      recolour: (sheet, id, hex) =>
-        run(
-          (name) => `Filled ${name} ${hex.toUpperCase()}`,
-          sheet,
-          id,
-          (shape) => planRecolour(shape, hex),
-        ),
-      recolourText: (sheet, id, hex) =>
-        run(
-          (name) => `Coloured the text of ${name} ${hex.toUpperCase()}`,
-          sheet,
-          id,
-          (shape) => planRecolourText(shape, hex),
-        ),
-      retext: (sheet, id, paragraphs) =>
-        run(
-          (name) => `Retyped ${name}`,
-          sheet,
-          id,
-          (shape) => planRetext(shape, paragraphs),
-        ),
-      remove: (sheet, id) =>
-        run(
-          (name) => `Deleted ${name}`,
-          sheet,
-          id,
-          (shape) => planDelete(shape),
-        ),
-      undo: () => step('past'),
-      redo: () => step('future'),
-      replaced,
+      document: view?.document ?? opened,
+      version: view?.version ?? 0,
+      canUndo: view?.canUndo ?? false,
+      canRedo: view?.canRedo ?? false,
+      said: view?.said ?? null,
+      refused: view?.refused ?? null,
+      begin: (label) => void run((live) => live.begin(label)),
+      end: () => void run((live) => live.end()),
+      cancel: () => void run((live) => live.cancel()),
+      move: (...args) => void run((live) => live.move(...args)),
+      recolour: (...args) => void run((live) => live.recolour(...args)),
+      recolourText: (...args) => void run((live) => live.recolourText(...args)),
+      retext: (...args) => void run((live) => live.retext(...args)),
+      retrace: (...args) => run((live) => live.retrace(...args)) !== null,
+      remove: (...args) => run((live) => live.remove(...args))?.refused === null,
+      undo: () => void run((live) => live.undo()),
+      redo: () => void run((live) => live.redo()),
+      replaced: () => session.current?.replaced() ?? [],
     }),
-    [view, begin, end, cancel, run, step, replaced],
+    [view, opened, run],
   );
 }

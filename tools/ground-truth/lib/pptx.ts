@@ -552,6 +552,13 @@ export interface ShapeOptions {
    * sequence and there is only one place it opens from.
    */
   readonly effect?: string | undefined;
+  /** `p:cNvPr/@hidden`. */
+  readonly hidden?: boolean | undefined;
+}
+
+/** `p:cNvPr`, with `@hidden` only where the shape or group is. */
+function nameXml(id: number, name: string, hidden: boolean | undefined): string {
+  return `<p:cNvPr id="${String(id)}" name="${name}"${hidden === true ? ' hidden="1"' : ''}/>`;
 }
 
 /**
@@ -568,8 +575,8 @@ export function shapeXml(options: ShapeOptions): string {
   const rot = options.rot === undefined || options.rot === 0 ? '' : ` rot="${String(options.rot)}"`;
   return (
     '<p:sp><p:nvSpPr>' +
-    `<p:cNvPr id="${String(id)}" name="${name}"/><p:cNvSpPr/><p:nvPr/>` +
-    '</p:nvSpPr><p:spPr>' +
+    nameXml(id, name, options.hidden) +
+    '<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>' +
     `<a:xfrm${rot}${flip}>` +
     `<a:off x="${String(x)}" y="${String(y)}"/><a:ext cx="${String(cx)}" cy="${String(cy)}"/>` +
     '</a:xfrm>' +
@@ -614,6 +621,8 @@ export interface GroupOptions {
    * PowerPoint always writes all four.
    */
   readonly noChild?: boolean | undefined;
+  /** `p:cNvPr/@hidden`. */
+  readonly hidden?: boolean | undefined;
   /** Already-built `p:sp` / `p:grpSp` markup. */
   readonly children: string;
 }
@@ -627,8 +636,8 @@ export function groupXml(o: GroupOptions): string {
       : `<a:chOff x="${String(o.chX)}" y="${String(o.chY)}"/><a:chExt cx="${String(o.chCx)}" cy="${String(o.chCy)}"/>`;
   return (
     '<p:grpSp><p:nvGrpSpPr>' +
-    `<p:cNvPr id="${String(o.id)}" name="${o.name}"/><p:cNvGrpSpPr/><p:nvPr/>` +
-    '</p:nvGrpSpPr><p:grpSpPr>' +
+    nameXml(o.id, o.name, o.hidden) +
+    '<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr>' +
     `<a:xfrm${rot}${flip}>` +
     `<a:off x="${String(o.x)}" y="${String(o.y)}"/><a:ext cx="${String(o.cx)}" cy="${String(o.cy)}"/>` +
     child +

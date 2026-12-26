@@ -21,7 +21,7 @@ import { element, serializeSvg, type SvgElement } from './node.js';
 import { Defs, fillAttributes } from './paint.js';
 import { shapeNodes } from './shape.js';
 import { createTextEngine, type TextOptions } from './text/draw.js';
-import { EMU_PER_POINT, type Box } from './transform.js';
+import { EMU_PER_POINT, IDENTITY_FRAME, type Box } from './transform.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -67,8 +67,11 @@ export interface RenderOptions {
   readonly text?: TextOptions | false;
 }
 
-/** Device pixels to the point, or `null` when no width names a device. */
-function devicePxPerPt(options: RenderOptions, size: SlideSize): number | null {
+/** Device pixels to the point across and down, or `null` when no width names a device. */
+function devicePxPerPt(
+  options: RenderOptions,
+  size: SlideSize,
+): { readonly across: number; readonly down: number } | null {
   const ratio = options.devicePixelRatio ?? 1;
   if (!Number.isFinite(ratio) || ratio <= 0) {
     throw new RenderError(
@@ -87,7 +90,9 @@ function devicePxPerPt(options: RenderOptions, size: SlideSize): number | null {
     }
     return null;
   }
-  return (options.width * ratio) / (size.cx / EMU_PER_POINT);
+  const across = (options.width * ratio) / (size.cx / EMU_PER_POINT);
+  if (options.height === undefined) return { across, down: across };
+  return { across, down: (options.height * ratio) / (size.cy / EMU_PER_POINT) };
 }
 
 let counter = 0;
@@ -106,7 +111,7 @@ function backgroundNode(sheet: Sheet, size: SlideSize, defs: Defs): SvgElement |
     background.sheet,
     background.phClr === null ? undefined : background.phClr,
   );
-  const attrs = fillAttributes(background.fill, ctx, box, defs);
+  const attrs = fillAttributes(background.fill, ctx, box, IDENTITY_FRAME, defs);
   if (attrs['fill'] === 'none') return null;
   return element('rect', {
     'data-role': 'background',
@@ -132,11 +137,13 @@ export interface SlideRender {
  */
 export function slideNode(sheet: Sheet, size: SlideSize, options: RenderOptions = {}): SlideRender {
   // A named width names the device scale, and strokes are drawn as the export draws them at it.
-  const pxPerPt = devicePxPerPt(options, size);
-  const defs = new Defs(options.idPrefix ?? nextPrefix(), options.media, pxPerPt);
-  const placed = options.inherited === false ? layoutSheet(sheet) : layoutSlide(sheet);
-  const background = backgroundNode(sheet, size, defs);
+  const scale = devicePxPerPt(options, size);
+  const prefix = options.idPrefix ?? nextPrefix();
+  const defs = new Defs(prefix, options.media, scale?.across, scale?.down);
   const engine = options.text === false ? null : createTextEngine(options.text ?? {});
+  const placed =
+    options.inherited === false ? layoutSheet(sheet, engine) : layoutSlide(sheet, engine);
+  const background = backgroundNode(sheet, size, defs);
   const shapes = placed.flatMap((shape) => shapeNodes(shape, defs, engine));
 
   // The defs are collected while the shapes are built, so the node has to be
