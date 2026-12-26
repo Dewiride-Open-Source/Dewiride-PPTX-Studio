@@ -177,7 +177,12 @@ with a size in slide units.
 **17. Tiles are stored as coverage, not bits.** Fifty-one are one-bit; `dnDiag`,
 `upDiag` and `diagCross` are drawn as antialiased diagonal lines and contain
 greys. `lgGrid` and `cross` measure byte-identical — the only such pair, and
-consistent with the GDI+ heritage where `LargeGrid` aliases `Cross`.
+consistent with the GDI+ heritage where `LargeGrid` aliases `Cross`. The `pctNN`
+names are labels: `pct75` covers 88% of its tile and `pct20` 13%.
+
+> **Amended by [0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md).** The tiles lie on one grid that starts at the slide's
+> top left corner, whatever they fill. Here each was read from its shape's corner, so
+> the table is now kept from the grid's.
 
 **18. A missing `a:fgClr` paints black and a missing `a:bgClr` paints white**,
 regardless of the theme. Both are optional and PowerPoint accepts either absent.

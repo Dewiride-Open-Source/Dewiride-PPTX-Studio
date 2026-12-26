@@ -241,21 +241,22 @@ function dimensions(table: ScannedTable): { rows: number; cols: number } {
 
 /**
  * Spans on the anchor are the whole story: each `a:tc` takes the next column, a position
- * an earlier span claimed is covered whatever it says, and a span stops at the edge or at
- * the first claimed position.
+ * an earlier span claimed is covered whatever it says, and a span stops at the first claimed
+ * position or its row's last cell; `past` that, at the edge.
  */
-function bySpans(table: ScannedTable, rule: SpanRule): Occupancy {
+function bySpans(table: ScannedTable, rule: SpanRule, past = false): Occupancy {
   const { rows, cols } = dimensions(table);
   const grid: (Anchor | null)[][] = Array.from({ length: rows }, () =>
     Array.from({ length: cols }, () => null),
   );
   table.rows.forEach((row, r) => {
+    const last = past ? cols : Math.min(cols, row.cells.length);
     row.cells.forEach((cell, c) => {
       if (c >= cols || grid[r]![c] !== null) return;
       const gs = rule(spanValue(cell.attrs['gridSpan']) ?? 1);
       const rs = rule(spanValue(cell.attrs['rowSpan']) ?? 1);
       let width = 1;
-      while (c + width < cols && width < gs && grid[r]![c + width] === null) width += 1;
+      while (c + width < last && width < gs && grid[r]![c + width] === null) width += 1;
       const height = Math.min(rs, rows - r);
       const anchor = { r, c, rows: height, cols: width };
       for (let rr = r; rr < r + height; rr++)
@@ -337,6 +338,7 @@ function sized(grid: readonly (readonly Anchor[])[]): Occupancy {
 
 const OCCUPANCY: Readonly<Record<string, (table: ScannedTable) => Occupancy>> = {
   'spans, zero is one, negative to the edge': (t) => bySpans(t, spanEdge),
+  'spans, past the last cell of a row': (t) => bySpans(t, spanEdge, true),
   'spans, below one is one': (t) => bySpans(t, spanOne),
   'spans, by magnitude': (t) => bySpans(t, spanAbs),
   'flags only': byFlags,

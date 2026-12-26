@@ -84,6 +84,12 @@ three lines into a row written for one.
   claim: an anchor above covering those rows would have covered this row too, where the width
   already stopped, so the reader has no vertical clamp to write — the mutant that removed one
   survived and the branch went.
+
+  > **Amended by [0070](0070-a-tables-borders-are-strokes-of-its-grid.md).** A `gridSpan`
+  > stops at the last cell its own row writes, which may be before the grid's edge. No probe here
+  > asked; thirteen more do, about rows that end before a span does, and the scores in this record
+  > are now 89/89 for the spans and 57/89 for the flags.
+
 - **Zero is one; a negative or oversized span runs to the edge.** `gridSpan="0"` and `rowSpan="0"`
   are no merge; `gridSpan="-1"` covers the whole row and `rowSpan="-1"` the whole column, exactly
   as `"99"` does; an explicit `"1"` and a `"+2"` read as one and two.
@@ -163,6 +169,9 @@ fill, `a:headers`). Nothing is defaulted that the file could have said. A span t
 `xsd:int`, a flag that is not an `xsd:boolean`, a `gridCol` without `@w` or a `tr` without `@h`
 throws `MODEL_TABLE_ATTR` with the part — four of PowerPoint's six repairs; the other two, a cell
 body with no `a:p` and a frame with no `p:xfrm`, parse and are `V016`'s and `V017`'s.
+
+> Since [0070](0070-a-tables-borders-are-strokes-of-its-grid.md) one reader has every flag of the
+> model, and one of a spelling PowerPoint refuses throws `MODEL_FLAG`.
 
 `tableGrid(table)` is the rule above: `positions[r][c]` names the owner of every position with its
 clamped span and the `a:tc` there (`null` for a padded one), `anchors` lists each owner once in

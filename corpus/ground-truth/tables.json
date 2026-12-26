@@ -8,11 +8,26 @@
     "occupancy": {
       "winner": "spans, zero is one, negative to the edge",
       "candidates": [
-        { "name": "spans, zero is one, negative to the edge", "fits": 76, "of": 76, "wrong": [] },
+        { "name": "spans, zero is one, negative to the edge", "fits": 89, "of": 89, "wrong": [] },
+        {
+          "name": "spans, past the last cell of a row",
+          "fits": 81,
+          "of": 89,
+          "wrong": [
+            "span-past-row: 1,2: predicted 180,72 216x36 / measured 180,72 108x36",
+            "span-past-row-wide: 1,2: predicted 180,72 324x36 / measured 180,72 108x36",
+            "span-past-row-edge: 1,2: predicted 180,72 324x36 / measured 180,72 108x36",
+            "span-past-row-part: 1,2: predicted 180,72 324x36 / measured 180,72 216x36",
+            "span-past-row-bare: 1,2: predicted 180,72 324x36 / measured 180,72 216x36",
+            "span-past-row-block: 1,2: predicted 180,72 216x72 / measured 180,72 108x72",
+            "span-past-row-block-part: 1,2: predicted 180,72 324x72 / measured 180,72 216x72",
+            "span-past-row-last: 3,2: predicted 180,144 216x36 / measured 180,144 108x36"
+          ]
+        },
         {
           "name": "spans, below one is one",
-          "fits": 73,
-          "of": 76,
+          "fits": 86,
+          "of": 89,
           "wrong": [
             "span-negative: 1,1: predicted 72,72 108x36 / measured 72,72 432x36",
             "rowspan-negative: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
@@ -21,8 +36,8 @@
         },
         {
           "name": "spans, by magnitude",
-          "fits": 73,
-          "of": 76,
+          "fits": 86,
+          "of": 89,
           "wrong": [
             "span-negative: 1,1: predicted 72,72 108x36 / measured 72,72 432x36",
             "rowspan-negative: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
@@ -31,8 +46,8 @@
         },
         {
           "name": "flags only",
-          "fits": 52,
-          "of": 76,
+          "fits": 57,
+          "of": 89,
           "wrong": [
             "span-no-flag-h: 1,1: predicted 72,72 108x36 / measured 72,72 216x36",
             "flag-no-span-h: 1,1: predicted 72,72 216x36 / measured 72,72 108x36",
@@ -57,13 +72,21 @@
             "rowspan-huge: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
             "row-short-span: 1,1: predicted 72,72 108x36 / measured 72,72 216x36",
             "row-short-span-v: 1,1: predicted 72,72 108x36 / measured 72,72 108x72",
+            "span-past-row-bare: 1,2: predicted 180,72 108x36 / measured 180,72 216x36",
+            "span-past-row-block: 1,2: predicted 180,72 108x36 / measured 180,72 108x72",
+            "span-past-row-block-part: 1,2: predicted 180,72 216x36 / measured 180,72 216x72",
+            "rowspan-past-row: 1,3: predicted 288,72 108x36 / measured 288,72 108x72",
+            "rowspan-past-rows: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
+            "block-past-row: 1,2: predicted 180,72 216x36 / measured 180,72 216x72",
+            "block-past-row-part: 2,3: predicted 288,108 108x36 / measured 180,72 216x72",
+            "span-past-row-under: 1,3: predicted 288,72 108x36 / measured 288,72 108x72",
             "merge-false: 1,1: predicted 72,72 108x36 / measured 72,72 216x36"
           ]
         },
         {
           "name": "span and flag agree",
-          "fits": 62,
-          "of": 76,
+          "fits": 67,
+          "of": 89,
           "wrong": [
             "span-no-flag-h: 1,1: predicted 72,72 108x36 / measured 72,72 216x36",
             "span-no-flag-v: 1,1: predicted 72,72 108x36 / measured 72,72 108x72",
@@ -78,13 +101,21 @@
             "rowspan-huge: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
             "row-short-span: 1,1: predicted 72,72 108x36 / measured 72,72 216x36",
             "row-short-span-v: 1,1: predicted 72,72 108x36 / measured 72,72 108x72",
+            "span-past-row-bare: 1,2: predicted 180,72 108x36 / measured 180,72 216x36",
+            "span-past-row-block: 1,2: predicted 180,72 108x36 / measured 180,72 108x72",
+            "span-past-row-block-part: 1,2: predicted 180,72 216x36 / measured 180,72 216x72",
+            "rowspan-past-row: 1,3: predicted 288,72 108x36 / measured 288,72 108x72",
+            "rowspan-past-rows: 1,2: predicted 180,72 108x36 / measured 180,72 108x108",
+            "block-past-row: 1,2: predicted 180,72 216x36 / measured 180,72 216x72",
+            "block-past-row-part: 2,3: predicted 288,108 108x36 / measured 180,72 216x72",
+            "span-past-row-under: 1,3: predicted 288,72 108x36 / measured 288,72 108x72",
             "merge-false: 1,1: predicted 72,72 108x36 / measured 72,72 216x36"
           ]
         },
         {
           "name": "span or flag",
-          "fits": 66,
-          "of": 76,
+          "fits": 79,
+          "of": 89,
           "wrong": [
             "flag-no-span-h: 1,1: predicted 72,72 216x36 / measured 72,72 108x36",
             "flag-no-span-v: 1,1: predicted 72,72 108x72 / measured 72,72 108x36",
@@ -105,14 +136,14 @@
       "candidates": [
         {
           "name": "the grid: the column widths by the row heights",
-          "fits": 76,
-          "of": 76,
+          "fits": 89,
+          "of": 89,
           "wrong": []
         },
         {
           "name": "the ext of p:xfrm",
-          "fits": 62,
-          "of": 76,
+          "fits": 75,
+          "of": 89,
           "wrong": [
             "no-rows: predicted 432x0, measured 432x28.799999237060547",
             "no-cols: predicted 0x108, measured 16.399999618530273x108",
@@ -136,11 +167,11 @@
       "winner": "h is a minimum the content grows",
       "lineHeight": 1.2,
       "candidates": [
-        { "name": "h is a minimum the content grows", "fits": 72, "of": 72, "wrong": [] },
+        { "name": "h is a minimum the content grows", "fits": 85, "of": 85, "wrong": [] },
         {
           "name": "h is the height",
-          "fits": 68,
-          "of": 72,
+          "fits": 81,
+          "of": 85,
           "wrong": [
             "no-rows row 1: predicted 0, measured 28.799999237060547",
             "row-grows row 2: predicted 36, measured 50.400001525878906",
@@ -151,7 +182,7 @@
         {
           "name": "the content is the height",
           "fits": 1,
-          "of": 72,
+          "of": 85,
           "wrong": [
             "h2 row 1: predicted 21.6, measured 36",
             "h2 row 2: predicted 21.6, measured 36",
@@ -297,6 +328,45 @@
             "row-short-span-v row 1: predicted 21.6, measured 36",
             "row-short-span-v row 2: predicted 21.6, measured 36",
             "row-short-span-v row 3: predicted 21.6, measured 36",
+            "span-past-row row 1: predicted 21.6, measured 36",
+            "span-past-row row 2: predicted 21.6, measured 36",
+            "span-past-row row 3: predicted 21.6, measured 36",
+            "span-past-row-wide row 1: predicted 21.6, measured 36",
+            "span-past-row-wide row 2: predicted 21.6, measured 36",
+            "span-past-row-wide row 3: predicted 21.6, measured 36",
+            "span-past-row-edge row 1: predicted 21.6, measured 36",
+            "span-past-row-edge row 2: predicted 21.6, measured 36",
+            "span-past-row-edge row 3: predicted 21.6, measured 36",
+            "span-past-row-part row 1: predicted 21.6, measured 36",
+            "span-past-row-part row 2: predicted 21.6, measured 36",
+            "span-past-row-part row 3: predicted 21.6, measured 36",
+            "span-past-row-bare row 1: predicted 21.6, measured 36",
+            "span-past-row-bare row 2: predicted 21.6, measured 36",
+            "span-past-row-bare row 3: predicted 21.6, measured 36",
+            "span-past-row-block row 1: predicted 21.6, measured 36",
+            "span-past-row-block row 2: predicted 21.6, measured 36",
+            "span-past-row-block row 3: predicted 21.6, measured 36",
+            "span-past-row-block-part row 1: predicted 21.6, measured 36",
+            "span-past-row-block-part row 2: predicted 21.6, measured 36",
+            "span-past-row-block-part row 3: predicted 21.6, measured 36",
+            "span-past-row-last row 1: predicted 21.6, measured 36",
+            "span-past-row-last row 2: predicted 21.6, measured 36",
+            "span-past-row-last row 3: predicted 21.6, measured 36",
+            "rowspan-past-row row 1: predicted 21.6, measured 36",
+            "rowspan-past-row row 2: predicted 21.6, measured 36",
+            "rowspan-past-row row 3: predicted 21.6, measured 36",
+            "rowspan-past-rows row 1: predicted 21.6, measured 36",
+            "rowspan-past-rows row 2: predicted 21.6, measured 36",
+            "rowspan-past-rows row 3: predicted 21.6, measured 36",
+            "block-past-row row 1: predicted 21.6, measured 36",
+            "block-past-row row 2: predicted 21.6, measured 36",
+            "block-past-row row 3: predicted 21.6, measured 36",
+            "block-past-row-part row 1: predicted 21.6, measured 36",
+            "block-past-row-part row 2: predicted 21.6, measured 36",
+            "block-past-row-part row 3: predicted 21.6, measured 36",
+            "span-past-row-under row 1: predicted 21.6, measured 36",
+            "span-past-row-under row 2: predicted 21.6, measured 36",
+            "span-past-row-under row 3: predicted 21.6, measured 36",
             "row-empty row 1: predicted 28.799999999999997, measured 36",
             "row-empty row 2: predicted 21.6, measured 36",
             "row-empty row 3: predicted 21.6, measured 36",
@@ -373,14 +443,14 @@
       "candidates": [
         {
           "name": "w, and never less than the side margins plus 2 pt",
-          "fits": 75,
-          "of": 75,
+          "fits": 88,
+          "of": 88,
           "wrong": []
         },
         {
           "name": "w is the width",
-          "fits": 71,
-          "of": 75,
+          "fits": 84,
+          "of": 88,
           "wrong": [
             "col-zero col 2: predicted 0, measured 16.399999618530273",
             "col-narrow col 2: predicted 7.874015748031496, measured 16.399999618530273",
@@ -390,8 +460,8 @@
         },
         {
           "name": "w, and never less than 16.4 pt",
-          "fits": 73,
-          "of": 75,
+          "fits": 86,
+          "of": 88,
           "wrong": [
             "col-zero-no-margin col 2: predicted 16.4, measured 2",
             "col-zero-wide-margin col 2: predicted 16.4, measured 30.799999237060547"
@@ -4840,6 +4910,1097 @@
           {
             "h": "457200",
             "cells": [{ "vMerge": "1", "text": "r2c1" }, { "text": "r2c2" }, { "text": "r2c3" }, {}]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row",
+      "family": "count",
+      "question": "gridSpan=\"2\" on the last cell of a row two columns short",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 36, ""],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          { "h": "457200", "cells": [{ "text": "r1c1" }, { "text": "r1c2" }, {}, {}] },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-wide",
+      "family": "count",
+      "question": "gridSpan=\"3\" on the last cell of that row",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 36, ""],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          { "h": "457200", "cells": [{ "text": "r1c1" }, { "text": "r1c2" }, {}, {}] },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-edge",
+      "family": "count",
+      "question": "gridSpan=\"-1\" on the last cell of that row",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"-1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 36, ""],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          { "h": "457200", "cells": [{ "text": "r1c1" }, { "text": "r1c2" }, {}, {}] },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-part",
+      "family": "count",
+      "question": "gridSpan=\"3\" over one cell the row writes and one it does not",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc hMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 216, 36, "r1c2"],
+            [180, 72, 216, 36, "r1c2"],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 2],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "gridSpan": "2", "text": "r1c2" },
+              { "hMerge": "1", "text": "r1c3" },
+              {}
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-bare",
+      "family": "count",
+      "question": "the same over a cell without a flag",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 216, 36, "r1c2"],
+            [180, 72, 216, 36, "r1c2"],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 2],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "gridSpan": "2", "text": "r1c2" },
+              { "hMerge": "1", "text": "r1c3" },
+              {}
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-block",
+      "family": "count",
+      "question": "a 2x2 block on the last cell of a row, over a whole row",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\" gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 72, "r1c2"],
+            [288, 72, 108, 36, ""],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 72, 108, 72, "r1c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [{ "text": "r1c1" }, { "rowSpan": "2", "text": "r1c2" }, {}, {}]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "vMerge": "1", "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-block-part",
+      "family": "count",
+      "question": "a 3x2 block over one cell its row writes and one it does not",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\" gridSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc hMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 72, 108, 36, ""]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 2],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [1, 2],
+          [1, 2],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "rowSpan": "2", "gridSpan": "2", "text": "r1c2" },
+              { "rowSpan": "2", "hMerge": "1", "text": "r1c3" },
+              {}
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "gridSpan": "2", "vMerge": "1", "text": "r2c2" },
+              { "hMerge": "1", "vMerge": "1", "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-last",
+      "family": "count",
+      "question": "gridSpan=\"2\" on the last cell of a short last row",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 36, "r1c3"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 108, 108, 36, "r2c3"],
+            [396, 108, 108, 36, "r2c4"]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, ""],
+            [396, 144, 108, 36, ""]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "text": "r1c2" },
+              { "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "text": "r2c2" },
+              { "text": "r2c3" },
+              { "text": "r2c4" }
+            ]
+          },
+          { "h": "457200", "cells": [{ "text": "r3c1" }, { "text": "r3c2" }, {}, {}] }
+        ]
+      }
+    },
+    {
+      "id": "rowspan-past-row",
+      "family": "count",
+      "question": "rowSpan=\"2\" over a row that ends before its column",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 72, "r1c3"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, ""],
+            [288, 72, 108, 72, "r1c3"],
+            [396, 108, 108, 36, ""]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [1, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "text": "r1c2" },
+              { "rowSpan": "2", "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          { "h": "457200", "cells": [{ "text": "r2c1" }, {}, { "vMerge": "1" }, {}] },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rowspan-past-rows",
+      "family": "count",
+      "question": "rowSpan=\"3\" over two rows that end before its column",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 108, "r1c2"],
+            [288, 72, 108, 36, "r1c3"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 72, 108, 108, "r1c2"],
+            [288, 108, 108, 36, ""],
+            [396, 108, 108, 36, ""]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 72, 108, 108, "r1c2"],
+            [288, 144, 108, 36, ""],
+            [396, 144, 108, 36, ""]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [1, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "rowSpan": "3", "text": "r1c2" },
+              { "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          { "h": "457200", "cells": [{ "text": "r2c1" }, { "vMerge": "1" }, {}, {}] },
+          { "h": "457200", "cells": [{ "text": "r3c1" }, { "vMerge": "1" }, {}, {}] }
+        ]
+      }
+    },
+    {
+      "id": "block-past-row",
+      "family": "count",
+      "question": "a 2x2 block over a row that ends before its columns",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\" gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc hMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 108, 108, 36, ""]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 2],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [1, 2],
+          [1, 2],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "rowSpan": "2", "gridSpan": "2", "text": "r1c2" },
+              { "rowSpan": "2", "hMerge": "1", "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "gridSpan": "2", "vMerge": "1" },
+              { "hMerge": "1", "vMerge": "1" },
+              {}
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-past-row-part",
+      "family": "count",
+      "question": "a 2x2 block over a row that ends between its columns",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\" gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc hMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc vMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 72, 216, 72, "r1c2"],
+            [180, 72, 216, 72, "r1c2"],
+            [396, 108, 108, 36, ""]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 2],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [1, 2],
+          [1, 2],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "rowSpan": "2", "gridSpan": "2", "text": "r1c2" },
+              { "rowSpan": "2", "hMerge": "1", "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r2c1" },
+              { "gridSpan": "2", "vMerge": "1", "text": "r2c2" },
+              { "hMerge": "1", "vMerge": "1" },
+              {}
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r3c1" },
+              { "text": "r3c2" },
+              { "text": "r3c3" },
+              { "text": "r3c4" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "span-past-row-under",
+      "family": "count",
+      "question": "a gridSpan past its row, under a rowSpan from above",
+      "hostile": false,
+      "opened": true,
+      "repaired": false,
+      "markup": "<a:tbl><a:tblPr/><a:tblGrid><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/><a:gridCol w=\"1371600\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc rowSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r1c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc gridSpan=\"3\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r2c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c1</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c2</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c3</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" sz=\"1200\"/><a:t>r3c4</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl>",
+      "frame": null,
+      "om": {
+        "frame": [72, 72, 432, 108],
+        "colWidths": [108, 108, 108, 108],
+        "rowHeights": [36, 36, 36],
+        "cells": [
+          [
+            [72, 72, 108, 36, "r1c1"],
+            [180, 72, 108, 36, "r1c2"],
+            [288, 72, 108, 72, "r1c3"],
+            [396, 72, 108, 36, "r1c4"]
+          ],
+          [
+            [72, 108, 108, 36, "r2c1"],
+            [180, 108, 108, 36, "r2c2"],
+            [288, 72, 108, 72, "r1c3"],
+            [396, 108, 108, 36, ""]
+          ],
+          [
+            [72, 144, 108, 36, "r3c1"],
+            [180, 144, 108, 36, "r3c2"],
+            [288, 144, 108, 36, "r3c3"],
+            [396, 144, 108, 36, "r3c4"]
+          ]
+        ]
+      },
+      "anchors": [
+        [
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        [
+          [2, 1],
+          [2, 2],
+          [1, 3],
+          [2, 4]
+        ],
+        [
+          [3, 1],
+          [3, 2],
+          [3, 3],
+          [3, 4]
+        ]
+      ],
+      "resaved": {
+        "ext": ["5486400", "1371600"],
+        "tblPr": { "attrs": {}, "styleId": null },
+        "cols": ["1371600", "1371600", "1371600", "1371600"],
+        "rows": [
+          {
+            "h": "457200",
+            "cells": [
+              { "text": "r1c1" },
+              { "text": "r1c2" },
+              { "rowSpan": "2", "text": "r1c3" },
+              { "text": "r1c4" }
+            ]
+          },
+          {
+            "h": "457200",
+            "cells": [{ "text": "r2c1" }, { "text": "r2c2" }, { "vMerge": "1" }, {}]
           },
           {
             "h": "457200",

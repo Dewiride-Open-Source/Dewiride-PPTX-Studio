@@ -1,5 +1,5 @@
 /**
- * Which style PowerPoint draws a table with (C8, ADR 0063), and what that style, the cells' own
+ * Which style PowerPoint draws a table with (C8, ADR 0073), and what that style, the cells' own
  * `a:tcPr` and the table's `a:tblPr` give each cell and grid edge (C9, ADR 0064).
  */
 
@@ -29,6 +29,7 @@ import type {
   TableStyle,
   TableStyleBorders,
   TableStylePartName,
+  TableStyles,
   Themeable,
 } from '../table.js';
 import type { RunProps, Typeface } from '../text.js';
@@ -52,12 +53,15 @@ export function builtinTableStyle(id: string): TableStyle | undefined {
 }
 
 /**
- * The built-in style a table is drawn with, or `null` for PowerPoint's default: a 1-pt black
- * grid and no fill, whatever the theme and whatever the package defines.
+ * The style a table is drawn with: the one its file defines under the id, else its own inline one,
+ * else a built-in. `null` is PowerPoint's default, a 1-pt black grid and no fill in any theme (C8).
  */
-export function tableStyleOf(table: Table): TableStyle | null {
+export function tableStyleOf(table: Table, styles: TableStyles): TableStyle | null {
   const ref = table.props?.style;
-  return ref === undefined ? null : (builtinTableStyle(ref.id) ?? null);
+  if (ref === undefined) return null;
+  const defined = styles.get(ref.id.toUpperCase());
+  if (defined !== undefined) return defined;
+  return ref.kind === 'inline' ? ref.style : (builtinTableStyle(ref.id) ?? null);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -140,15 +144,20 @@ function cellOf(grid: TableGrid, row: number, col: number): GridCell {
   return cell;
 }
 
-/** A merged cell's parts, highest first: its anchor's, and every covered position's ends and corners (C9). */
-function partsOf(table: Table, grid: TableGrid, cell: GridCell): readonly TableStylePartName[] {
-  const pooled = new Set(tablePartsAt(table.props, grid.rows, grid.cols, cell.row, cell.col));
-  for (let row = cell.row; row < cell.row + cell.rows; row++) {
-    for (let col = cell.col; col < cell.col + cell.cols; col++) {
-      for (const part of tablePartsAt(table.props, grid.rows, grid.cols, row, col))
-        if (!BANDS.has(part)) pooled.add(part);
-    }
-  }
+/**
+ * A merged cell's parts, highest first: its anchor's, and every covered position's ends and corners
+ * (C9). One of its own four corners is in each end and each corner that any of its positions is in.
+ */
+function partsOf(
+  table: Table,
+  grid: TableGrid,
+  { row, col, rows, cols }: GridCell,
+): readonly TableStylePartName[] {
+  const at = (r: number, c: number): readonly TableStylePartName[] =>
+    tablePartsAt(table.props, grid.rows, grid.cols, r, c);
+  const [last, end] = [row + rows - 1, col + cols - 1];
+  const others = [...at(row, end), ...at(last, col), ...at(last, end)];
+  const pooled = new Set([...at(row, col), ...others.filter((part) => !BANDS.has(part))]);
   return [...pooled].sort((a, b) => (RANK.get(b) ?? 0) - (RANK.get(a) ?? 0));
 }
 
@@ -236,7 +245,7 @@ export function tableCellDiagonals(
 /* grid edges                                                                 */
 /* -------------------------------------------------------------------------- */
 
-/** PowerPoint's default grid: a 1-pt black line on every edge of a table that names no built-in (C8). */
+/** PowerPoint's default grid: a 1-pt black line on every edge of a table that has no style (C8). */
 export const DEFAULT_GRID_LINE: Line = {
   w: 12700,
   cap: null,
@@ -399,17 +408,17 @@ export function tableTextLayer(
 }
 
 /* -------------------------------------------------------------------------- */
-/* the theme                                                                  */
+/* the theme, which a sheet may lack: a reference then names nothing          */
 /* -------------------------------------------------------------------------- */
 
 /** A style fill with a `fillRef` followed into the theme, and the colour `phClr` takes in it. */
 export function themedFill(
   fill: Themeable<Fill>,
-  theme: Theme,
+  theme: Theme | null,
   colors: ColorContext,
 ): { readonly fill: Fill | null; readonly phClr: Rgba | null } {
   if (fill.kind === 'value') return { fill: fill.value, phClr: null };
-  const found = styleMatrixFill(fill.ref, theme);
+  const found = theme === null ? null : styleMatrixFill(fill.ref, theme);
   return {
     fill: found,
     phClr: fill.ref.color === null ? null : resolveColor(fill.ref.color, colors),
@@ -419,12 +428,12 @@ export function themedFill(
 /** A style effect list with an `effectRef` followed into the theme, and the colour `phClr` takes. */
 export function themedEffects(
   effects: Themeable<readonly Effect[] | undefined>,
-  theme: Theme,
+  theme: Theme | null,
   colors: ColorContext,
 ): { readonly effects: readonly Effect[]; readonly phClr: Rgba | null } {
   if (effects.kind === 'value') return { effects: effects.value ?? [], phClr: null };
   return {
-    effects: styleMatrixEffects(effects.ref, theme),
+    effects: theme === null ? [] : styleMatrixEffects(effects.ref, theme),
     phClr: effects.ref.color === null ? null : resolveColor(effects.ref.color, colors),
   };
 }
@@ -432,11 +441,11 @@ export function themedEffects(
 /** A style line with an `lnRef` followed into the theme, and the colour `phClr` takes in it. */
 export function themedLine(
   line: Themeable<Line>,
-  theme: Theme,
+  theme: Theme | null,
   colors: ColorContext,
 ): { readonly line: Line | null; readonly phClr: Rgba | null } {
   if (line.kind === 'value') return { line: line.value, phClr: null };
-  const found = styleMatrixLine(line.ref, theme);
+  const found = theme === null ? null : styleMatrixLine(line.ref, theme);
   return {
     line: found,
     phClr: line.ref.color === null ? null : resolveColor(line.ref.color, colors),

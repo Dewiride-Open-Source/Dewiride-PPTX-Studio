@@ -684,6 +684,7 @@ export function buildSheetPackage(pkg: SheetPackage): Uint8Array {
     png: 'image/png',
     jpeg: 'image/jpeg',
     gif: 'image/gif',
+    bmp: 'image/bmp',
   };
   for (const file of pkg.media ?? []) {
     const dot = file.name.lastIndexOf('.');

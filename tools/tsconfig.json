@@ -15,15 +15,14 @@
     // The caveat is worth stating: these are for typechecking and for tests
     // run through vitest. A tool that Node runs directly cannot import a
     // workspace package by name, because nothing links one into `tools/` — and
-    // it should not want to. `tools/bench/bench.test.ts` is the one file here
-    // that uses them, to check the deck generator and the census against each
-    // other.
+    // it should not want to.
     "paths": {
       "@pptx-studio/census": ["../packages/census/src/index.ts"],
       "@pptx-studio/geometry": ["../packages/geometry/src/index.ts"],
       "@pptx-studio/model": ["../packages/model/src/index.ts"],
       "@pptx-studio/opc": ["../packages/opc/src/index.ts"],
       "@pptx-studio/paint": ["../packages/paint/src/index.ts"],
+      "@pptx-studio/render-svg": ["../packages/render-svg/src/index.ts"],
       "@pptx-studio/text": ["../packages/text/src/index.ts"],
       "@pptx-studio/validate": ["../packages/validate/src/index.ts"],
       "@pptx-studio/writer": ["../packages/writer/src/index.ts"],

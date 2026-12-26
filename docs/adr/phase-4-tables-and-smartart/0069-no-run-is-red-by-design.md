@@ -165,6 +165,21 @@ hours earlier. That job had a 20-minute limit, and it may also wait 20 minutes f
 | `canary.yml`, the install | 15 min       | 40 min | the same two waits                                          |
 | `ci.yml`, `candidate`     | 20 min       | 30 min | 1 min 33 s today, and the browser install it gains          |
 
+## The browser's tests and Node's take turns
+
+On 26 December `pnpm test` failed on the machine this is written on. A test of `pptx-studio render`
+had taken 6.3 s, of the five a test has; alone it takes 16 ms. Vitest 5.1.2 has a pool of Node
+workers and a pool of browser pages. It gives each of them `maxWorkers`, which is made for a whole
+machine, and runs both at once for the projects of one `sequence.groupOrder`. Every project was in
+group 0. `cli` and `tools` are now in group 1, which starts when the browser's tests are done.
+
+|          | the suite | `packages/cli/src/render/render.test.ts`  | the slowest test in it       |
+| -------- | --------- | ----------------------------------------- | ---------------------------- |
+| together | 49 s      | 14.2 s, and 21.3 s in the run that failed | 2.1 s, and 6.3 s in that run |
+| in turn  | 61 s      | 1.1 s                                     | 0.1 s                        |
+
+The suite is 12 s longer. No timeout changed.
+
 ## The probe branches
 
 Five runs were mine and were not checks at all: branches pushed with a workflow that ran on a push

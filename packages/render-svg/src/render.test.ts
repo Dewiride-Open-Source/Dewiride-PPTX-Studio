@@ -1,21 +1,11 @@
 /**
- * The renderer, against what PowerPoint actually did.
- *
- * As in 2.9, the fixture is **re-derived** rather than compared against a
- * summary of itself. Every C6 probe carries the whole group chain it was built
- * from and the frame PowerPoint reported; these tests feed the chain through
- * this package's own `placeChild` and check the prediction. A transform that
- * drifts fails on 46 measurements, not on one sentence somebody wrote about
- * them.
- *
- * The three rules that are easiest to get plausibly wrong each have their own
- * adversarial check, computing what the *wrong* model would say and asserting
- * that the reading refutes it. A test that only confirms the right answer
- * cannot tell a correct renderer from one that has never been exercised.
+ * The renderer against what PowerPoint did (C6): each probe's group chain goes through `placeChild`, and
+ * must come to the frame PowerPoint reported. The wrong models are asserted to be wrong.
  */
 
+import { presetNames } from '@pptx-studio/geometry';
 import { parseSheet, parseTheme, type Sheet, type Shape, type Xfrm } from '@pptx-studio/model';
-import { effectFilter, type BlipEffect, type Color } from '@pptx-studio/paint';
+import { effectFilter, filterRegion, type BlipEffect, type Color } from '@pptx-studio/paint';
 import { parseXmlString } from '@pptx-studio/xml';
 import { describe, expect, it } from 'vitest';
 
@@ -30,6 +20,8 @@ import { blipPaint } from './image/blip.js';
 import { Defs } from './paint.js';
 import { num, serializeSvg } from './node.js';
 import { renderSlide, slideNode } from './slide.js';
+import { numbers } from './testing/figures.js';
+import { rasterOf, type Raster } from './testing/raster.js';
 import { inverseFramePoint } from './transform.js';
 import {
   UNIT_CHILD_SPACE,
@@ -37,6 +29,7 @@ import {
   composeTurn,
   frameOf,
   frameTransform,
+  inverseFrameTransform,
   placeChild,
   swapsExtents,
   type ChildSpace,
@@ -336,6 +329,34 @@ describe('frameTransform', () => {
       '',
     );
   });
+
+  it('is undone by its inverse, however a shape is turned and mirrored', () => {
+    const [no, yes] = [false, true];
+    for (const rot of [0, 30, 90, 217]) {
+      for (const [flipH, flipV] of [
+        [no, no],
+        [yes, no],
+        [no, yes],
+        [yes, yes],
+      ] as const) {
+        const frame = { x: 1273175, y: 765175, cx: 2032000, cy: 1270000, rot, flipH, flipV };
+        const both = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        both.setAttribute('transform', `${frameTransform(frame)} ${inverseFrameTransform(frame)}`);
+        const at = both.transform.baseVal.consolidate()?.matrix;
+        const parts = [at?.a, at?.b, at?.c, at?.d, at?.e, at?.f];
+        [1, 0, 0, 1, 0, 0].forEach((one, i) =>
+          expect(parts[i], `${String(rot)} ${String(i)}`).toBeCloseTo(one, 2),
+        );
+      }
+    }
+    const at = (x: number, y: number): string =>
+      inverseFrameTransform({ x, y, cx: 40, cy: 20, rot: 0, flipH: no, flipV: no });
+    expect([at(100, 0), at(0, 200), at(0, 0)]).toEqual([
+      'translate(-100 0)',
+      'translate(0 -200)',
+      '',
+    ]);
+  });
 });
 
 /* -------------------------------------------------------------------------- */
@@ -400,11 +421,23 @@ function sp(options: SpecOptions = {}): string {
   );
 }
 
+/** An image of one pixel for a picture, so that it is a color and not a gap. */
+const onePixel = (encoded: string) => (): { bytes: Uint8Array; contentType: string } => ({
+  bytes: Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
+  contentType: 'image/png',
+});
+const WHITE = onePixel(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8//8/AwAI/AL+hc2rNAAAAABJRU5ErkJggg==',
+);
+const RED = onePixel(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+);
+
 function grp(
   frame: { x: number; y: number; cx: number; cy: number },
   child: { x: number; y: number; cx: number; cy: number },
   children: readonly string[],
-  options: { rot?: number; flipH?: boolean; fill?: string; name?: string } = {},
+  options: { rot?: number; flipH?: boolean; fill?: string; name?: string; hidden?: boolean } = {},
 ): string {
   const id = nextId++;
   const turn =
@@ -412,7 +445,7 @@ function grp(
     (options.flipH === true ? ' flipH="1"' : '');
   return (
     '<p:grpSp><p:nvGrpSpPr>' +
-    `<p:cNvPr id="${String(id)}" name="${options.name ?? `g${String(id)}`}"/><p:cNvGrpSpPr/><p:nvPr/>` +
+    `<p:cNvPr id="${String(id)}" name="${options.name ?? `g${String(id)}`}"${options.hidden === true ? ' hidden="1"' : ''}/><p:cNvGrpSpPr/><p:nvPr/>` +
     '</p:nvGrpSpPr><p:grpSpPr>' +
     `<a:xfrm${turn}><a:off x="${String(frame.x)}" y="${String(frame.y)}"/>` +
     `<a:ext cx="${String(frame.cx)}" cy="${String(frame.cy)}"/>` +
@@ -468,11 +501,42 @@ function buildChain(
     parseSheet(parseXmlString(body(kind, options)).root, `/ppt/${kind}.xml`);
 
   const theme = parseTheme(parseXmlString(THEME_XML).root, '/ppt/theme/theme1.xml');
-  const masterSheet: Sheet = { ...parsed('master', master), parent: null, theme };
-  const layoutSheet_: Sheet = { ...parsed('layout', layout), parent: masterSheet, theme: null };
-  const slideSheet: Sheet = { ...parsed('slide', slide), parent: layoutSheet_, theme: null };
+  const masterSheet: Sheet = {
+    ...parsed('master', master),
+    parent: null,
+    theme,
+    tableStyles: new Map(),
+  };
+  const layoutSheet_: Sheet = {
+    ...parsed('layout', layout),
+    parent: masterSheet,
+    theme: null,
+    tableStyles: new Map(),
+  };
+  const slideSheet: Sheet = {
+    ...parsed('slide', slide),
+    parent: layoutSheet_,
+    theme: null,
+    tableStyles: new Map(),
+  };
   return { slide: slideSheet, layout: layoutSheet_, master: masterSheet };
 }
+
+/** The coordinates of the corners of each subpath of a `<path>` tag. */
+const outlinesOf = (tag: string): number[][] =>
+  (/ d="([^"]*)"/.exec(tag)?.[1] ?? '').split(/(?=M)/).map(numbers);
+
+/** The corners of a box so much larger every way, clockwise from its top left. */
+const outsetBox = (cx: number, cy: number, out: number): number[] => [
+  -out,
+  -out,
+  cx + out,
+  -out,
+  cx + out,
+  cy + out,
+  -out,
+  cy + out,
+];
 
 const SOLID = (hex: string): string => `<a:solidFill><a:srgbClr val="${hex}"/></a:solidFill>`;
 const SIZE = { cx: 12192000, cy: 6858000 };
@@ -488,7 +552,7 @@ describe('layout', () => {
         ]),
       ],
     });
-    const leaf = flatten(layoutSheet(slide)).find((p) => p.shape.name === 'leaf');
+    const leaf = flatten(layoutSheet(slide, null)).find((p) => p.shape.name === 'leaf');
     expect(leaf).toBeDefined();
     // The same arithmetic as probe `m-scale2`, which PowerPoint answered
     // 200,140,160,80.
@@ -506,7 +570,7 @@ describe('layout', () => {
         ),
       ],
     });
-    const group = layoutSheet(slide)[0]!;
+    const group = layoutSheet(slide, null)[0]!;
     expect(group.shape.kind).toBe('grpSp');
     expect(group.fill).toBeNull();
     // But it is still there to be asked for.
@@ -527,7 +591,7 @@ describe('layout', () => {
         ),
       ],
     });
-    const placed = flatten(layoutSheet(slide));
+    const placed = flatten(layoutSheet(slide, null));
     const left = placed.find((p) => p.shape.name === 'left')!;
     // The measured span for exactly this arrangement was 150..650 - the two
     // children's own bounds - against a group that declares 100..700.
@@ -538,6 +602,44 @@ describe('layout', () => {
     expect(left.fillBox.x + left.fillBox.cx).toBe(check.contentBounds.x1);
     expect(left.fill).not.toBeNull();
     expect(left.fill?.type).toBe('solid');
+  });
+
+  it('leaves out a hidden member, and what a hidden group holds, and lays the fill over the rest', () => {
+    const declared = { x: 100, y: 100, cx: 600, cy: 300 };
+    const beside = { x: 600, y: 180, cx: 100, cy: 140 };
+    const hiddenMembers = [
+      sp({ rect: beside, name: 'hidden', hidden: true }),
+      grp(beside, beside, [sp({ rect: beside, name: 'in a hidden group' })], { hidden: true }),
+    ];
+    hiddenMembers.forEach((hidden, at) => {
+      const { slide } = buildChain({
+        shapes: [
+          grp(
+            declared,
+            declared,
+            [
+              sp({
+                rect: { x: 300, y: 180, cx: 100, cy: 140 },
+                fill: '<a:grpFill/>',
+                name: 'left',
+              }),
+              hidden,
+            ],
+            { fill: SOLID('FF0000'), name: 'group' },
+          ),
+        ],
+      });
+      const placed = flatten(layoutSheet(slide, null));
+      expect(placed.map(({ shape }) => shape.name)).toEqual(['group', 'left']);
+      const probe = `g-hidden-${String(at + 1)}`;
+      const check = fixture.findings.groupFill.spanChecks.find((c) => c.probe === probe)!;
+      expect([check.matchesContent, check.matchesHiddenToo]).toEqual([true, false]);
+      const { fillBox } = placed[1]!;
+      expect([fillBox.x, fillBox.x + fillBox.cx]).toEqual([
+        check.contentBounds.x0,
+        check.contentBounds.x1,
+      ]);
+    });
   });
 
   it('walks a grpFill up through a group that also says grpFill', () => {
@@ -558,7 +660,7 @@ describe('layout', () => {
         ),
       ],
     });
-    const leaf = flatten(layoutSheet(slide)).find((p) => p.shape.name === 'leaf')!;
+    const leaf = flatten(layoutSheet(slide, null)).find((p) => p.shape.name === 'leaf')!;
     expect(leaf.fill?.type).toBe('solid');
     // And over the outermost group's content bounds, which is the leaf itself.
     expect(leaf.fillBox).toMatchObject({ x: 10, y: 10, cx: 40, cy: 40 });
@@ -568,7 +670,7 @@ describe('layout', () => {
     const { slide } = buildChain({
       shapes: [sp({ rect: { x: 0, y: 0, cx: 10, cy: 10 }, fill: '<a:grpFill/>', name: 'lonely' })],
     });
-    const lonely = layoutSheet(slide)[0]!;
+    const lonely = layoutSheet(slide, null)[0]!;
     // The shape asked for a group fill and there is no group, so the answer is
     // that nothing is painted - not that the request survives unresolved.
     expect(lonely.appearance.fill?.type).toBe('group');
@@ -595,7 +697,7 @@ describe('what a slide shows that it did not write', () => {
       },
       { shapes: [sp({ rect: { x: 60, y: 60, cx: 120, cy: 120 }, name: 'master' })] },
     );
-    const names = new Set(flatten(layoutSlide(slide)).map((p) => p.shape.name));
+    const names = new Set(flatten(layoutSlide(slide, null)).map((p) => p.shape.name));
     return { master: names.has('master'), layout: names.has('layout') };
   }
 
@@ -628,10 +730,22 @@ describe('what a slide shows that it did not write', () => {
         ],
       },
     );
-    const names = flatten(layoutSlide(slide)).map((p) => p.shape.name);
+    const names = flatten(layoutSlide(slide, null)).map((p) => p.shape.name);
     expect(names).not.toContain('lph');
     expect(names).not.toContain('mph');
     expect(compositing.every((row) => !row.placeholdersVisible)).toBe(true);
+  });
+
+  it('is its own shapes alone where the caller asks for no inherited ones', () => {
+    const rect = { x: 0, y: 0, cx: 914400, cy: 914400 };
+    const one = (name: string) => ({ shapes: [sp({ rect, fill: SOLID('112233'), name })] });
+    const { slide } = buildChain(one('own'), one('of the layout'), one('of the master'));
+    const namesIn = (options: { inherited?: boolean }): (string | undefined)[] => {
+      const markup = renderSlide(slide, SIZE, { idPrefix: 'n', ...options });
+      return [...markup.matchAll(/data-name="([^"]*)"/g)].map(([, name]) => name);
+    };
+    expect(namesIn({})).toEqual(['of the master', 'of the layout', 'own']);
+    expect(namesIn({ inherited: false })).toEqual(['own']);
   });
 
   it('orders the inherited sheets furthest first', () => {
@@ -670,6 +784,61 @@ describe('emission', () => {
     // A filled face and an unfilled mouth: two paths, and one of them says so.
     expect((markup.match(/<path /g) ?? []).length).toBeGreaterThan(1);
     expect(markup).toContain('fill="none"');
+  });
+
+  it('strokes no path that says it has no stroke', () => {
+    const pathOf = (attrs: string, y: number): string =>
+      `<a:path w="100" h="100" ${attrs}><a:moveTo><a:pt x="0" y="${String(y)}"/></a:moveTo>` +
+      `<a:lnTo><a:pt x="100" y="${String(y)}"/></a:lnTo><a:lnTo><a:pt x="50" y="50"/></a:lnTo></a:path>`;
+    const custom = sp({
+      rect: { x: 0, y: 0, cx: 914400, cy: 914400 },
+      noGeom: true,
+      fill: SOLID('FFCC00'),
+      line: `<a:ln w="12700">${SOLID('000000')}</a:ln>`,
+    }).replace(
+      '</a:xfrm>',
+      `</a:xfrm><a:custGeom><a:avLst/><a:pathLst>${pathOf('stroke="0"', 0)}${pathOf('fill="none"', 100)}` +
+        '</a:pathLst></a:custGeom>',
+    );
+    const markup = renderSlide(buildChain({ shapes: [custom] }).slide, SIZE, { idPrefix: 't' });
+    const inks = [...markup.matchAll(/<path [^>]*?fill="([^"]*)"[^>]*? stroke="([^"]*)"/g)];
+    expect(inks.map(([, fill, stroke]) => [fill, stroke])).toEqual([
+      ['#FFCC00', 'none'],
+      ['none', '#000000'],
+    ]);
+  });
+
+  it('paints every fill of a preset before its first line, and both of one path in one node', () => {
+    const inks = (prst: string, more = ''): (readonly [isFilled: boolean, isLined: boolean])[] => {
+      const line = `<a:ln w="12700">${SOLID('000000')}</a:ln>${more}`;
+      const shape = sp({
+        rect: { x: 0, y: 0, cx: 914400, cy: 914400 },
+        prst,
+        fill: SOLID('FFCC00'),
+        line,
+      });
+      const markup = renderSlide(buildChain({ shapes: [shape] }).slide, SIZE, { idPrefix: 't' });
+      return [...markup.matchAll(/<path [^>]*?fill="([^"]*)"[^>]*? stroke="([^"]*)"/g)].map(
+        ([, fill, stroke]) => [fill !== 'none', stroke !== 'none'] as const,
+      );
+    };
+    for (const prst of presetNames()) {
+      const painted = inks(prst);
+      const [fills, lines] = [0, 1].map((i) => painted.flatMap((one, at) => (one[i] ? [at] : [])));
+      expect(fills?.at(-1) ?? 0, prst).toBeLessThanOrEqual(lines?.[0] ?? Infinity);
+    }
+    const [fill, line, both] = [
+      [true, false],
+      [false, true],
+      [true, true],
+    ];
+    expect(inks('rect')).toEqual([both]);
+    expect(inks('smileyFace')).toEqual([fill, both, line, line]);
+    // A cross that comes before the box it is drawn on (C16, `order`).
+    expect(inks('chartPlus')).toEqual([fill, line]);
+    expect(inks('squareTabs')).toEqual([fill, fill, fill, fill, line, line, line, line]);
+    const inner = '<a:effectLst><a:innerShdw><a:srgbClr val="000000"/></a:innerShdw></a:effectLst>';
+    expect(inks('rect', inner)).toEqual([fill, line]);
   });
 
   it('turns a flipped, rotated shape the way PowerPoint wrote it', () => {
@@ -733,7 +902,7 @@ describe('emission', () => {
     expect(markup).toMatch(/x1="0" y1="100" x2="400" y2="100"/);
   });
 
-  it('anchors a pattern tile in user space at the box the fill is laid over', () => {
+  it('draws a pattern in tiles of a physical size, which do not grow with the shape', () => {
     const { slide } = buildChain({
       shapes: [
         sp({
@@ -745,13 +914,14 @@ describe('emission', () => {
       ],
     });
     const markup = renderSlide(slide, SIZE, { idPrefix: 'p' });
-    // Never objectBoundingBox: a physical tile does not scale with the shape.
     expect(markup).toContain('patternUnits="userSpaceOnUse"');
     // `resolvePattern` returns the *minimal* period, which for a half-tone is
     // two pixels rather than the full eight-pixel tile - 19050 EMU, or one and
     // a half points. Same picture, a quarter of the nodes.
     expect(markup).toContain('width="19050" height="19050"');
     expect(markup).toContain('fill="#FF0000"');
+    // A shape in the slide's corner has the slide's own space.
+    expect(markup).not.toContain('patternTransform');
   });
 
   it('escapes a shape name that would otherwise close the tag', () => {
@@ -813,8 +983,11 @@ describe('geometry the model now carries', () => {
       ).root,
       '/ppt/slides/slide1.xml',
     );
-    const a = layoutSheet(withDefault)[0]!;
-    const b = layoutSheet({ ...overridden, parent: null, theme: null })[0]!;
+    const a = layoutSheet(withDefault, null)[0]!;
+    const b = layoutSheet(
+      { ...overridden, parent: null, theme: null, tableStyles: new Map() },
+      null,
+    )[0]!;
     expect(a.geometry?.paths[0]?.d).not.toBe(b.geometry?.paths[0]?.d);
   });
 
@@ -832,7 +1005,7 @@ describe('geometry the model now carries', () => {
         ],
       },
     );
-    const placed = layoutSheet(slide)[0]!;
+    const placed = layoutSheet(slide, null)[0]!;
     expect(placed.frame).toMatchObject({ x: 100, y: 200, cx: 300, cy: 150 });
     expect(placed.geometry?.name).toBe('ellipse');
   });
@@ -842,7 +1015,7 @@ describe('geometry the model now carries', () => {
       { shapes: [sp({ ph: 'idx="9"', name: 'orphan' })] },
       { shapes: [] },
     );
-    const placed: Placed = layoutSheet(slide)[0]!;
+    const placed: Placed = layoutSheet(slide, null)[0]!;
     expect(placed.frame).toMatchObject({ x: 0, y: 0, cx: 0, cy: 0 });
   });
 
@@ -860,9 +1033,10 @@ describe('geometry the model now carries', () => {
             '</p:spPr></p:sp>',
         ],
       }).slide,
+      null,
     )[0]!.shape;
     expect(shape.geometry?.kind).toBe('custom');
-    const placed = layoutSheet(buildChain({ shapes: [] }).slide);
+    const placed = layoutSheet(buildChain({ shapes: [] }).slide, null);
     expect(placed).toEqual([]);
   });
 });
@@ -889,20 +1063,30 @@ describe('strokes', () => {
     expect(fixture.findings.strokeScale.strokeIsScaled).toBe(false);
   });
 
-  it('draws an inset stroke double width and clips it to the shape', () => {
+  it('fills an inset pen as the band inside the outline, with nothing stroked or clipped', async () => {
     const { slide } = buildChain({
       shapes: [
         sp({
-          rect: { x: 0, y: 0, cx: 100, cy: 100 },
-          line: '<a:ln w="12700" algn="in"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>',
+          rect: { x: 127000, y: 127000, cx: 508000, cy: 254000 },
+          line: '<a:ln w="50800" algn="in"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>',
         }),
       ],
     });
     const markup = renderSlide(slide, SIZE, { idPrefix: 'i' });
-    // Half of a doubled band, clipped to the outline, is the whole band inside.
-    expect(markup).toContain('stroke-width="25400"');
-    expect(markup).toContain('<clipPath id="i-1" clipPathUnits="userSpaceOnUse">');
-    expect(markup).toContain('clip-path="url(#i-1)"');
+    expect(markup).not.toContain('stroke-width');
+    expect(markup).not.toContain('clip');
+    // A 4 pt pen in a box from 10 to 50 across and from 10 to 30 down, at a pixel to the point.
+    const { ink } = await rasterOf(
+      markup.replace('<svg ', '<svg width="960" height="540" '),
+      960,
+      540,
+    );
+    const across = Array.from({ length: 60 }, (_, x) => ink(x, 20));
+    const down = Array.from({ length: 40 }, (_, y) => ink(30, y));
+    const inked = (row: readonly number[]): number[] => row.flatMap((v, i) => (v === 0 ? [] : [i]));
+    expect(inked(across)).toEqual([10, 11, 12, 13, 46, 47, 48, 49]);
+    expect(inked(down)).toEqual([10, 11, 12, 13, 26, 27, 28, 29]);
+    expect(new Set([...across, ...down])).toEqual(new Set([0, 1]));
   });
 
   it('draws nothing for a shape marked hidden', () => {
@@ -917,7 +1101,7 @@ describe('strokes', () => {
         sp({ rect: { x: 200, y: 0, cx: 100, cy: 100 }, fill: SOLID('00FF00'), name: 'here' }),
       ],
     });
-    expect(layoutSheet(slide).map((p) => p.shape.name)).toEqual(['here']);
+    expect(layoutSheet(slide, null).map((p) => p.shape.name)).toEqual(['here']);
     const markup = renderSlide(slide, SIZE, { idPrefix: 'h' });
     expect(markup).not.toContain('data-name="gone"');
     expect(markup).toContain('data-name="here"');
@@ -955,8 +1139,14 @@ describe('strokes at a named width, re-derived from F2', () => {
   const LINE_RECT = { x: 1270000, y: 1270000, cx: 5080000, cy: 0 };
   const lineSlide = (line: string): Sheet =>
     buildChain({ shapes: [sp({ rect: LINE_RECT, prst: 'line', line, name: 'probe' })] }).slide;
-  const strokeWidth = (markup: string): string =>
-    /stroke-width="([^"]+)"/.exec(markup)?.[1] ?? 'none';
+  /** How wide a level line is drawn: its stroke, or what a pixel sweeps along it (ADR 0071). */
+  const strokeWidth = (markup: string): string => {
+    const [path = ''] = /<path\b[^>]*>/.exec(markup) ?? [];
+    const width = / stroke-width="([^"]+)"/.exec(path)?.[1] ?? 'none';
+    if (width !== '0') return width;
+    const rows = numbers(/ d="([^"]+)"/.exec(path)?.[1]).filter((_, i) => i % 2 === 1);
+    return String(Math.max(...rows) - Math.min(...rows));
+  };
 
   it('draws a w="0" line as one device pixel at the width it is asked for', () => {
     const slide = lineSlide(ln('0'));
@@ -1035,30 +1225,15 @@ describe('strokes at a named width, re-derived from F2', () => {
     expect(borderOf(at960)).toContain('stroke-width="12700"');
     expect(borderOf(at240)).toContain('stroke-width="50800"');
     // The frame it is drawn on is outset by an eighth of a point at both: the same path.
-    const pathOf = (tag: string): string => /d="([^"]*)"/.exec(tag)?.[1] ?? '';
-    expect(pathOf(borderOf(at960))).toBe(pathOf(borderOf(at240)));
-    expect(pathOf(borderOf(at960)).startsWith(`M-${String(3175 / 2)} -${String(3175 / 2)}H`)).toBe(
-      true,
-    );
+    for (const markup of [at960, at240]) {
+      expect(outlinesOf(borderOf(markup))).toEqual([outsetBox(3810000, 1270000, 3175 / 2)]);
+    }
     expect(zoom.findings.border).toBe('T4');
   });
 
   /** Ink per column across a horizontal line, from the SVG drawn at `width` in this browser. */
   async function inkAcross(markup: string, width: number, height: number): Promise<number> {
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
-    URL.revokeObjectURL(href);
-    const data = context.getImageData(0, 0, width, height).data;
+    const { ink } = await rasterOf(markup, width, height);
     const scale = width / 960;
     let total = 0;
     let columns = 0;
@@ -1067,10 +1242,7 @@ describe('strokes at a named width, re-derived from F2', () => {
       x <= Math.round(450 * scale);
       x += Math.max(1, Math.round(10 * scale))
     ) {
-      for (let y = Math.round(84 * scale); y <= Math.round(116 * scale); y++) {
-        const at = (y * width + x) * 4;
-        total += 1 - Math.min(data[at]!, data[at + 1]!, data[at + 2]!) / 255;
-      }
+      for (let y = Math.round(84 * scale); y <= Math.round(116 * scale); y++) total += ink(x, y);
       columns += 1;
     }
     return total / columns;
@@ -1090,193 +1262,6 @@ describe('strokes at a named width, re-derived from F2', () => {
     expect(Math.abs(large - 1)).toBeLessThanOrEqual(zoom.tolerancePx);
     // A stroke that scaled with the slide would ink four times as much at 4x.
     expect(Math.abs(large - 4 * reference)).toBeGreaterThan(1);
-  });
-});
-
-describe('line ends, re-derived from C4 and F2', () => {
-  const BLACK = '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>';
-  const LINE_RECT = { x: 1270000, y: 1270000, cx: 5080000, cy: 0 };
-  const ended = (w: string, ends: string, prst = 'line'): Sheet =>
-    buildChain({
-      shapes: [
-        sp({ rect: LINE_RECT, prst, line: `<a:ln w="${w}">${BLACK}${ends}</a:ln>`, name: 'probe' }),
-      ],
-    }).slide;
-  const TAIL = '<a:tailEnd type="triangle" w="lg" len="lg"/>';
-  const markerOf = (markup: string): string => /<marker [^>]*>/.exec(markup)?.[0] ?? '';
-  const attr = (tag: string, name: string): string =>
-    new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1] ?? '';
-
-  it('draws a tail end at the end of an open path and a head end at its start, oriented outward', () => {
-    const both = renderSlide(
-      ended('12700', '<a:headEnd type="oval" w="med" len="med"/>' + TAIL),
-      SIZE,
-      { idPrefix: 'e', width: 960 },
-    );
-    expect(both).toContain('marker-start="url(#e-1)"');
-    expect(both).toContain('marker-end="url(#e-2)"');
-    const [head, tail] = [...both.matchAll(/<marker [^>]*>/g)].map((m) => m[0]);
-    expect(attr(head ?? '', 'orient')).toBe('auto-start-reverse');
-    expect(attr(tail ?? '', 'orient')).toBe('auto');
-    expect(attr(head ?? '', 'markerUnits')).toBe('userSpaceOnUse');
-    // The head is the med oval, three pens; the tail the lg triangle, five.
-    expect(attr(head ?? '', 'markerWidth')).toBe(String(6 * 12700));
-    expect(attr(tail ?? '', 'markerWidth')).toBe(String(10 * 12700));
-  });
-
-  it('sizes a head from a two-point pen on a one-point line: lg is five pens, so ten points', () => {
-    const tag = markerOf(renderSlide(ended('12700', TAIL), SIZE, { idPrefix: 'e', width: 960 }));
-    expect(attr(tag, 'markerWidth')).toBe(String(10 * 12700));
-    expect(attr(tag, 'markerHeight')).toBe(String(10 * 12700));
-    // A triangle's tip sits on the endpoint: the reference point is the whole length in.
-    expect(attr(tag, 'refX')).toBe(String(10 * 12700));
-    expect(attr(tag, 'refY')).toBe(String(5 * 12700));
-    // Above two points the pen is the drawn stroke: 2.5 pt is three pixels at 960, so fifteen.
-    const thick = markerOf(renderSlide(ended('31750', TAIL), SIZE, { idPrefix: 'e', width: 960 }));
-    expect(attr(thick, 'markerWidth')).toBe(String(15 * 12700));
-    // No width names no device: the pen is two points, or the width above it.
-    const bare = markerOf(renderSlide(ended('31750', TAIL), SIZE, { idPrefix: 'e' }));
-    expect(attr(bare, 'markerWidth')).toBe(String(12.5 * 12700));
-    expect(zoom.findings.markerOnHairline).toBe('M8');
-  });
-
-  it('centres a diamond and an oval on the endpoint, and strokes an open arrow with the pen', () => {
-    const oval = markerOf(
-      renderSlide(ended('12700', '<a:tailEnd type="oval" w="lg" len="lg"/>'), SIZE, {
-        idPrefix: 'e',
-        width: 960,
-      }),
-    );
-    expect(attr(oval, 'refX')).toBe(String(5 * 12700));
-    const arrow = renderSlide(ended('12700', '<a:tailEnd type="arrow" w="lg" len="lg"/>'), SIZE, {
-      idPrefix: 'e',
-      width: 960,
-    });
-    const v = /<marker [^>]*><path [^>]*>/.exec(arrow)?.[0] ?? '';
-    expect(v).toContain('fill="none"');
-    expect(v).toContain(`stroke-width="${String(2 * 12700)}"`);
-    expect(v).toContain('stroke-linejoin="round"');
-    expect(v).not.toContain('Z"');
-    // The V's vertex sits half a pen back, so the round join's edge is on the endpoint.
-    expect(v).toContain('d="M-12700,0 L114300,63500 L-12700,127000"');
-  });
-
-  it("asks a gradient-stroked line's head for the line's own paint, not the marker's space", () => {
-    const gradient =
-      '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs>' +
-      '<a:gs pos="100000"><a:srgbClr val="FFFFFF"/></a:gs></a:gsLst><a:lin ang="0"/></a:gradFill>';
-    const slide = buildChain({
-      shapes: [
-        sp({
-          rect: LINE_RECT,
-          prst: 'line',
-          line: `<a:ln w="12700">${gradient}${TAIL}</a:ln>`,
-          name: 'probe',
-        }),
-      ],
-    }).slide;
-    const markup = renderSlide(slide, SIZE, { idPrefix: 'e', width: 960 });
-    expect(markup).toMatch(/<path [^>]*stroke="url\(#e-\d+\)"[^>]*marker-end=/);
-    expect(/<marker [^>]*><path [^>]*>/.exec(markup)?.[0]).toContain('fill="context-stroke"');
-  });
-
-  it('draws no end on a closed path, and none where the file names none', () => {
-    const closed = renderSlide(ended('12700', TAIL, 'rect'), SIZE, { idPrefix: 'e', width: 960 });
-    expect(closed).not.toContain('<marker');
-    expect(closed).not.toContain('marker-end');
-    const none = renderSlide(ended('12700', '<a:tailEnd type="none"/>'), SIZE, {
-      idPrefix: 'e',
-      width: 960,
-    });
-    expect(none).not.toContain('<marker');
-  });
-
-  /** The inked rows at the widest column of a large triangle head whose tip is at 500 pt, 100 pt. */
-  async function headHeight(
-    markup: string,
-    width: number,
-  ): Promise<{ rows: number; centre: number }> {
-    const height = (width * 9) / 16;
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
-    URL.revokeObjectURL(href);
-    const data = context.getImageData(0, 0, width, height).data;
-    const scale = width / 960;
-    let widest = { rows: 0, centre: 0 };
-    for (let x = Math.round(480 * scale); x <= Math.round(500 * scale); x++) {
-      let rows = 0;
-      let sum = 0;
-      for (let y = Math.round(84 * scale); y <= Math.round(116 * scale); y++) {
-        const at = (y * width + x) * 4;
-        if (1 - Math.min(data[at]!, data[at + 1]!, data[at + 2]!) / 255 >= 0.5) {
-          rows += 1;
-          sum += y + 0.5;
-        }
-      }
-      if (rows > widest.rows) widest = { rows, centre: sum / rows };
-    }
-    return widest;
-  }
-
-  it('ends an open arrow on the endpoint, with no ink past it', async () => {
-    const markup = renderSlide(ended('0', '<a:tailEnd type="arrow" w="lg" len="lg"/>'), SIZE, {
-      idPrefix: 'r',
-      width: 960,
-      height: 540,
-    });
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = 540;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, 960, 540);
-    context.drawImage(image, 0, 0, 960, 540);
-    URL.revokeObjectURL(href);
-    const data = context.getImageData(0, 0, 960, 540).data;
-    const inkAt = (x: number): number => {
-      let ink = 0;
-      for (let y = 84; y <= 116; y++) {
-        const at = (y * 960 + x) * 4;
-        ink += 1 - Math.min(data[at]!, data[at + 1]!, data[at + 2]!) / 255;
-      }
-      return ink;
-    };
-    // The tip is at x = 500 px: ink in the column before it, none in the column after.
-    expect(inkAt(498)).toBeGreaterThan(0.5);
-    expect(inkAt(501)).toBeLessThan(0.05);
-  });
-
-  it('inks a ten-point head at 960 and a five-pixel one at 240, as PowerPoint did', async () => {
-    const slide = ended('0', TAIL);
-    const at = (width: number): Promise<{ rows: number; centre: number }> =>
-      headHeight(
-        renderSlide(slide, SIZE, { idPrefix: 'r', width, height: (width * 9) / 16 }),
-        width,
-      );
-    const [small, reference] = await Promise.all([at(240), at(960)]);
-    const seen = zoom.measured['marker-0'];
-    expect(Math.abs(reference.rows - seen['960'].boxH)).toBeLessThanOrEqual(zoom.boxTolerancePx);
-    expect(Math.abs(small.rows - seen['240'].boxH)).toBeLessThanOrEqual(zoom.boxTolerancePx);
-    // A head that scaled with the line would be a quarter the size at 240; the pen's floor holds it.
-    expect(small.rows).toBeGreaterThan(reference.rows / 4);
-    // And it sits on the line, at y = 100 pt, not beside it.
-    expect(Math.abs(reference.centre - 100)).toBeLessThanOrEqual(1);
-    expect(Math.abs(small.centre - 25)).toBeLessThanOrEqual(1);
   });
 });
 
@@ -1321,7 +1306,7 @@ describe('the device grid, re-derived from F3', () => {
     // Under an odd pen the fill keeps its rows and the pen alone moves: two paths, not one.
     const underOdd = pathTags(at(sp({ rect: RECT, fill: BLACK, line: ln(1) }), 960));
     expect(underOdd).toHaveLength(2);
-    expect(underOdd[0]).toContain('fill="#000000"');
+    expect(underOdd[0]).toContain('fill="#000000" stroke="none"');
     expect(crisp(underOdd[0]!)).toBe(true);
     expect(shift(underOdd[0]!)).toBeNull();
     expect(underOdd[1]).toContain('fill="none"');
@@ -1375,6 +1360,12 @@ describe('the device grid, re-derived from F3', () => {
       );
     }
     expect(turned(90)).toBe('6350 -6350');
+    // Three turns of 1.2, 8.1 and -9.3 degrees leave it upright, and come to 360 as numbers.
+    const back = sp({ rect: RECT, line: ln(1), rot: 9.3 });
+    const nested = grp(RECT, RECT, [grp(RECT, RECT, [back], { rot: 8.1, flipH: true })], {
+      rot: 1.2,
+    });
+    expect(shift(pathTags(at(nested, 960))[0]!)).toBe(expected(0, true));
     // A quarter turn keeps every edge on an axis, and the export snaps it: 24 of 24.
     expect(crisp(pathTags(at(sp({ rect: RECT, line: ln(1), rot: 90 }), 960))[0]!)).toBe(true);
     expect(snap.findings.rotated).toBe('SP');
@@ -1417,111 +1408,72 @@ describe('the device grid, re-derived from F3', () => {
     expect(crisp(pathTags(at(chevron, 960))[0]!)).toBe(false);
   });
 
-  it("draws a rectangular picture's border on the outset frame over the picture, crisp where the width is whole pixels", () => {
-    const picture = (prst: string): string => {
+  it("draws a picture's border over it as one line of its own width, crisp where that is whole pixels and nothing slants", () => {
+    const [w, h] = [RECT.cx, RECT.cy];
+    const picture = (geometry: string): string => {
       const id = nextId++;
       return (
         `<p:pic><p:nvPicPr><p:cNvPr id="${String(id)}" name="picture"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>` +
         '<p:blipFill><a:blip r:embed="rId9"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>' +
-        `<p:spPr><a:xfrm><a:off x="${String(RECT.x)}" y="${String(RECT.y)}"/><a:ext cx="${String(RECT.cx)}" cy="${String(RECT.cy)}"/></a:xfrm>` +
-        `<a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${ln(1)}</p:spPr></p:pic>`
+        `<p:spPr><a:xfrm><a:off x="${String(RECT.x)}" y="${String(RECT.y)}"/><a:ext cx="${String(w)}" cy="${String(h)}"/></a:xfrm>` +
+        `${geometry}${ln(1)}</p:spPr></p:pic>`
       );
     };
-    for (const width of [960, 1920, 240]) {
-      const tags = pathTags(at(picture('rect'), width)).filter((tag) => !tag.includes('clipPath'));
-      const fill = tags.find((tag) => tag.includes('stroke="none"'))!;
-      const border = tags.find((tag) => tag.includes('data-band="out"'))!;
-      expect(crisp(fill), String(width)).toBe(true);
-      // One point is a whole pixel at 960 and 1920, a quarter of one at 240.
-      expect(crisp(border), String(width)).toBe(width >= 960);
-      expect(shift(border), String(width)).toBeNull();
-      expect(border).not.toContain('clip-path');
-      expect(tags.indexOf(border)).toBeGreaterThan(tags.indexOf(fill));
-    }
-    // A picture that is not a rectangle keeps its double-width band under an antialiased clip.
-    const tags = pathTags(at(picture('roundRect'), 960));
-    const band = tags.find((tag) => tag.includes('clip-path="url('))!;
-    expect(crisp(band)).toBe(false);
-    expect(band).not.toContain('data-band');
-    // A custom geometry is a rectangle only as one closed walk round the frame's corners: an
-    // hourglass through the same four corners, or the walk left open, is clipped like any other.
+    const preset = (prst: string): string =>
+      picture(`<a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>`);
     const custom = (points: readonly [number, number][], closed = true): string =>
-      picture('rect').replace(
-        /<a:prstGeom prst="rect"><a:avLst\/><\/a:prstGeom>/,
+      picture(
         `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/>` +
-          `<a:pathLst><a:path w="${String(RECT.cx)}" h="${String(RECT.cy)}"><a:moveTo><a:pt x="${String(points[0]![0])}" y="${String(points[0]![1])}"/></a:moveTo>` +
+          `<a:pathLst><a:path w="${String(w)}" h="${String(h)}"><a:moveTo><a:pt x="${String(points[0]![0])}" y="${String(points[0]![1])}"/></a:moveTo>` +
           points
             .slice(1)
             .map(([x, y]) => `<a:lnTo><a:pt x="${String(x)}" y="${String(y)}"/></a:lnTo>`)
             .join('') +
           `${closed ? '<a:close/>' : ''}</a:path></a:pathLst></a:custGeom>`,
       );
-    const [w, h] = [RECT.cx, RECT.cy];
-    const walked = at(
-      custom([
-        [0, 0],
-        [w, 0],
-        [w, h],
-        [0, h],
-      ]),
-      960,
-    );
-    expect(walked).toContain('data-band="out"');
-    expect(walked).not.toContain('clipPath');
-    const widdershins = at(
-      custom([
-        [0, h],
-        [w, h],
-        [w, 0],
-        [0, 0],
-      ]),
-      960,
-    );
-    expect(widdershins).toContain('data-band="out"');
-    for (const other of [
-      custom([
-        [0, 0],
-        [w, h],
-        [w, 0],
-        [0, h],
-      ]),
-      custom(
-        [
-          [0, 0],
-          [w, 0],
-          [w, h],
-          [0, h],
-        ],
-        false,
-      ),
-    ]) {
-      const markup = at(other, 960);
-      expect(markup).not.toContain('data-band');
-      expect(markup).toContain('clipPath');
+    const [nw, ne, se, sw] = [
+      [0, 0],
+      [w, 0],
+      [w, h],
+      [0, h],
+    ] as const satisfies readonly [number, number][];
+    // Each with the width a device of one pixel to the point draws it at, and whether nothing slants.
+    const bordered = (markup: string, width: number): { fill: string; border: string } => {
+      const drawn = at(markup, width, { media: WHITE });
+      expect(drawn).not.toContain('clip');
+      const [fill = '', border = '', ...others] = pathTags(drawn);
+      expect(others).toEqual([]);
+      expect(fill).toContain('stroke="none"');
+      expect(border).toContain('data-band="out"');
+      expect(border).toContain('fill="none"');
+      expect(shift(border)).toBeNull();
+      return { fill, border };
+    };
+    // One point is a whole pixel at 960 and 1920, a quarter of one at 240.
+    for (const width of [960, 1920, 240]) {
+      const { fill, border } = bordered(preset('rect'), width);
+      expect(crisp(fill), String(width)).toBe(true);
+      expect(crisp(border), String(width)).toBe(width >= 960);
+      expect(border).not.toContain('data-device');
+      expect(outlinesOf(border)).toEqual([outsetBox(w, h, PT / 2)]);
     }
+    // A curve is cut into chords for one device's pixels.
+    expect(bordered(preset('ellipse'), 960).border).toContain('data-device=""');
+    for (const [level, points, closed] of [
+      [true, [nw, ne, se, sw], true],
+      [true, [sw, se, ne, nw], true],
+      [false, [nw, se, ne, sw], true],
+      [true, [nw, ne, se, sw], false],
+    ] as const) {
+      const { border } = bordered(custom([...points], closed), 960);
+      expect(border).toContain(`stroke-width="${String(PT)}"`);
+      expect(crisp(border)).toBe(level);
+      // Four corners closed level are a frame, and the same ones left open are three sides of one.
+      if (level) expect(outlinesOf(border)[0]).toHaveLength(closed ? 8 : 16);
+    }
+    expect(crisp(bordered(preset('roundRect'), 960).border)).toBe(false);
     expect(snap.findings.picture).toBe('ER');
     expect(snap.findings.border).toBe('BT');
-  });
-
-  it('clips a band antialiased whatever its clip path asks, which is why the band stays so', async () => {
-    // A crisp clip child at a quarter-pixel edge: the clipped fill's edge row is still partial.
-    const clipped = (rendering: string): string =>
-      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
-      '<defs><clipPath id="c" clipPathUnits="userSpaceOnUse">' +
-      `<path d="M0 20.25H100V100H0Z" shape-rendering="${rendering}"/></clipPath></defs>` +
-      '<rect x="10" y="0" width="80" height="60" fill="#000" clip-path="url(#c)" shape-rendering="crispEdges"/></svg>';
-    for (const rendering of ['crispEdges', 'auto']) {
-      const rows = await rowsAcross(clipped(rendering), 100, 100, [40, 60], [19, 22]);
-      expect(
-        rows.map((v) => Math.round(v * 100) / 100),
-        rendering,
-      ).toEqual([0, 0.75, 1, 1]);
-    }
-    // The same edge on a crisp rect with no clip is whole: the antialiasing is the clip's.
-    const bare =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
-      '<rect x="10" y="20.25" width="80" height="40" fill="#000" shape-rendering="crispEdges"/></svg>';
-    expect(await rowsAcross(bare, 100, 100, [40, 60], [19, 22])).toEqual([0, 1, 1, 1]);
   });
 
   it('snaps nothing when no width names a device', () => {
@@ -1541,39 +1493,35 @@ describe('the device grid, re-derived from F3', () => {
     expect(zoom.findings.frameStretched).toBe(true);
   });
 
-  /** The rows of one column band across a horizontal edge, as this browser draws the markup. */
-  async function rowsAcross(
-    markup: string,
-    width: number,
-    height: number,
-    columns: [number, number],
-    rows: [number, number],
-  ): Promise<number[]> {
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
-    URL.revokeObjectURL(href);
-    const data = context.getImageData(0, 0, width, height).data;
-    const out: number[] = [];
-    for (let y = rows[0]; y <= rows[1]; y++) {
-      let ink = 0;
-      for (let x = columns[0]; x <= columns[1]; x++) {
-        const px = (y * width + x) * 4;
-        ink += 1 - Math.min(data[px]!, data[px + 1]!, data[px + 2]!) / 255;
-      }
-      out.push(ink / (columns[1] - columns[0] + 1));
-    }
-    return out;
-  }
+  /** The corners of a shape's one line on the slide, in points. */
+  const lineCorners = (markup: string, { x, y }: { x: number; y: number }): string[] => {
+    const at = numbers(/ d="([^"]*)"/.exec(pathTags(markup)[0] ?? '')?.[1]);
+    const corners = at.flatMap((v, i) =>
+      i % 2 === 0 ? [`${num((x + v) / PT)} ${num((y + (at[i + 1] ?? NaN)) / PT)}`] : [],
+    );
+    return [...new Set(corners)].toSorted();
+  };
+
+  it('puts a line on the rows of the height it is told, however wide they are', () => {
+    const rect = { x: 100 * PT, y: 61.25 * PT, cx: 160 * PT, cy: 0 };
+    const line = sp({ rect, prst: 'line', line: ln(2) });
+    // A row is a point at 540 high and two at 270, where 61.25 points are nearest the 31st.
+    expect(lineCorners(at(line, 960), rect)).toEqual(['100 61', '260 61']);
+    expect(lineCorners(at(line, 960, { height: 540 }), rect)).toEqual(['100 61', '260 61']);
+    expect(lineCorners(at(line, 960, { height: 270 }), rect)).toEqual(['100 62', '260 62']);
+  });
+
+  it('puts a closed outline with round dashes on whole pixels, and no other closed one', () => {
+    const outline = (cap: string, dash = '<a:prstDash val="dash"/>'): string[] => {
+      const line = `<a:ln w="25400" cap="${cap}">${BLACK}${dash}</a:ln>`;
+      return lineCorners(at(sp({ rect: RECT, prst: 'triangle', line }), 960), RECT);
+    };
+    const written = ['100.25 160.25', '180.25 60.25', '260.25 160.25'];
+    expect(outline('rnd')).toEqual(['100 160', '180 60', '260 160']);
+    expect(outline('flat')).toEqual(written);
+    expect(outline('sq')).toEqual(written);
+    expect(outline('rnd', '')).toEqual(written);
+  });
 
   interface SnapProbe {
     readonly id: string;
@@ -1587,91 +1535,97 @@ describe('the device grid, re-derived from F3', () => {
       readonly along0: number;
       readonly along1: number;
     };
+    /** Where a slanted line begins and ends down the slide. */
+    readonly line?: { readonly from: number; readonly to: number };
   }
+  const probesOf = (family: string): readonly SnapProbe[] =>
+    (snap.probes as SnapProbe[]).filter((probe) => probe.family === family);
 
-  /** F3's own probe slide: every horizontal stroke, at the coordinates the export was asked for. */
-  function strokeSlide(): { sheet: Sheet; probes: SnapProbe[] } {
-    const probes = (snap.probes as SnapProbe[]).filter(
-      (probe) => probe.family === 'stroke' && probe.read.axis === 'y',
-    );
-    const shapes = probes.map((probe) =>
-      sp({
-        rect: { x: 120 * PT, y: Math.round(probe.centrePt * PT), cx: 600 * PT, cy: 0 },
-        prst: 'line',
-        line: ln(probe.widthPt ?? 0),
-        name: probe.id,
+  type Seen = Readonly<Record<string, Readonly<Record<string, { from: number; cover: number[] }>>>>;
+
+  const range = (from: number, to: number): number[] =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+  /** The most a row or a column across what a probe reads is off the export's. */
+  function offAcross({ width, ink }: Raster, { id, read }: SnapProbe): number {
+    const { axis, at, half } = read;
+    const pixelOf = (pt: number): number => Math.round((pt * width) / 960);
+    const seen = (snap.measured as Seen)[id]?.[String(width)];
+    if (seen === undefined) throw new Error(`${id} was not read ${String(width)} wide`);
+    const along = range(pixelOf(read.along0), pixelOf(read.along1));
+    return Math.max(
+      ...range(pixelOf(at - half), pixelOf(at + half)).map((across) => {
+        const inks = along.map((v) => (axis === 'y' ? ink(v, across) : ink(across, v)));
+        const ours = inks.reduce((sum, one) => sum + one) / inks.length;
+        return Math.abs(ours - (seen.cover[across - seen.from] ?? 0));
       }),
     );
-    return { sheet: buildChain({ shapes }).slide, probes };
   }
 
-  it('inks the rows PowerPoint inked, on every horizontal stroke probe at 960 and at 1920', async () => {
-    const { sheet, probes } = strokeSlide();
-    const measured = snap.measured as Record<
-      string,
-      Record<string, { from: number; cover: number[] }>
-    >;
-    let compared = 0;
-    let worst = 0;
-    for (const width of [960, 1920]) {
-      const scale = width / 960;
-      const height = (width * 9) / 16;
-      const markup = renderSlide(sheet, SIZE, { idPrefix: 'f', width, height });
-      for (const probe of probes) {
-        const from = Math.round((probe.read.at - probe.read.half) * scale);
-        const to = Math.round((probe.read.at + probe.read.half) * scale);
-        const ours = await rowsAcross(
-          markup,
-          width,
-          height,
-          [Math.round(200 * scale), Math.round(640 * scale)],
-          [from, to],
-        );
-        const seen = measured[probe.id]![String(width)]!;
-        const theirs = new Array<number>(to - from + 1).fill(0);
-        seen.cover.forEach((v, i) => {
-          theirs[seen.from - from + i] = v;
-        });
-        const error = Math.max(...ours.map((v, i) => Math.abs(v - theirs[i]!)));
-        worst = Math.max(worst, error);
-        expect(error, `${probe.id}@${String(width)}`).toBeLessThanOrEqual(snap.tolerance);
-        compared += 1;
+  const drawn = (sheet: Sheet, width: number, extra = {}): Promise<Raster> => {
+    const height = (width * 9) / 16;
+    const markup = renderSlide(sheet, SIZE, { idPrefix: 'f', width, height, ...extra });
+    return rasterOf(markup, width, height);
+  };
+
+  /** Where F3 drew the line a probe reads, in points; one read at both its ends is its first's. */
+  function lineOf({ id, family, centrePt, read, line }: SnapProbe): readonly number[] | null {
+    if (line !== undefined) return [read.along0 - 96, line.from, 200, line.to - line.from];
+    if (family === 'stroke') return [120, centrePt, 600, 0];
+    const end = probesOf(family).find((other) => other.id === id.replace(/-start$/, '-end'));
+    return end === undefined || end.id === id
+      ? null
+      : [centrePt, read.along0, end.centrePt - centrePt, 0];
+  }
+
+  /** F3's lines as a slide, each at the coordinates the export was asked for. */
+  function linesOf(probes: readonly SnapProbe[], pen = (width: number): number => width): Sheet {
+    const shapes = probes.flatMap((probe) => {
+      const at = lineOf(probe);
+      if (at === null) return [];
+      const [x = NaN, y = NaN, cx = NaN, cy = NaN] = at.map((pt) => Math.round(pt * PT));
+      const line = ln(pen(probe.widthPt ?? 0));
+      return [sp({ rect: { x, y, cx, cy }, prst: 'line', line, name: probe.id })];
+    });
+    return buildChain({ shapes }).slide;
+  }
+
+  const level = probesOf('stroke').filter(({ read }) => read.axis === 'y');
+
+  it.each([
+    ['level line', level, 28],
+    ["level line's ends", probesOf('end'), 24],
+    ['nearly level line', probesOf('slant'), 4],
+  ] as const)(
+    'inks what PowerPoint inked of every %s, at the scales the page draws at',
+    async (_, probes, count) => {
+      expect(probes).toHaveLength(count);
+      for (const width of [240, 480, 960, 1920]) {
+        const picture = await drawn(linesOf(probes), width);
+        for (const probe of probes) {
+          const off = offAcross(picture, probe);
+          expect(off, `${probe.id}@${String(width)}`).toBeLessThanOrEqual(snap.tolerance);
+        }
       }
-    }
-    expect(compared).toBe(56);
-    expect(worst).toBeLessThanOrEqual(snap.tolerance);
-  });
+    },
+  );
 
   it('would not, drawn antialiased where it lies: the same probes straddle two rows', async () => {
-    // The markup with the snap taken out of it: the device pen, antialiased where it lies.
-    const { sheet, probes } = strokeSlide();
-    const markup = renderSlide(sheet, SIZE, { idPrefix: 'u', width: 960, height: 540 }).replace(
-      /<path\b[^>]*shape-rendering="crispEdges"[^>]*>/g,
-      (path) => path.replace(/ shape-rendering="crispEdges"| transform="translate\([^)]*\)"/g, ''),
+    // The pen in whole pixels, on the line as it is written.
+    const sheet = linesOf(level, (width) => Math.max(1, Math.round(width)));
+    const lying = renderSlide(sheet, SIZE, { idPrefix: 'u' });
+    const picture = await rasterOf(
+      lying.replace('<svg ', '<svg width="960" height="540" '),
+      960,
+      540,
     );
-    const measured = snap.measured as Record<
-      string,
-      Record<string, { from: number; cover: number[] }>
-    >;
-    let misses = 0;
-    for (const probe of probes) {
-      const from = Math.round(probe.read.at - probe.read.half);
-      const to = Math.round(probe.read.at + probe.read.half);
-      const ours = await rowsAcross(markup, 960, 540, [200, 640], [from, to]);
-      const seen = measured[probe.id]!['960']!;
-      const theirs = new Array<number>(to - from + 1).fill(0);
-      seen.cover.forEach((v, i) => {
-        theirs[seen.from - from + i] = v;
-      });
-      if (Math.max(...ours.map((v, i) => Math.abs(v - theirs[i]!))) > snap.tolerance) misses += 1;
-    }
     // Every odd pen, and every even pen off the grid: 25 of 28.
-    expect(misses).toBe(25);
+    expect(level.filter((probe) => offAcross(picture, probe) > snap.tolerance)).toHaveLength(25);
   });
 
   /** F3's border probes as a slide: a white picture with a border, at the export's coordinates. */
-  function borderSlide(): { sheet: Sheet; probes: SnapProbe[] } {
-    const probes = (snap.probes as SnapProbe[]).filter((probe) => probe.family === 'border');
+  function borderSlide(): { sheet: Sheet; probes: readonly SnapProbe[] } {
+    const probes = probesOf('border');
     const shapes = probes.map((probe) => {
       const id = nextId++;
       const x = probe.read.along0 - 30;
@@ -1686,56 +1640,12 @@ describe('the device grid, re-derived from F3', () => {
     return { sheet: buildChain({ shapes }).slide, probes };
   }
 
-  const white = (): { bytes: Uint8Array; contentType: string } => ({
-    bytes: Uint8Array.from(
-      atob(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8//8/AwAI/AL+hc2rNAAAAABJRU5ErkJggg==',
-      ),
-      (c) => c.charCodeAt(0),
-    ),
-    contentType: 'image/png',
-  });
-
-  /** Our rows across one probe's window against the export's, as the worst row's difference. */
-  async function rowError(
-    markup: string,
-    width: number,
-    height: number,
-    probe: SnapProbe,
-    scale: number,
-  ): Promise<number> {
-    const from = Math.round((probe.read.at - probe.read.half) * scale);
-    const to = Math.round((probe.read.at + probe.read.half) * scale);
-    const ours = await rowsAcross(
-      markup,
-      width,
-      height,
-      [Math.round(probe.read.along0 * scale), Math.round(probe.read.along1 * scale)],
-      [from, to],
-    );
-    const seen = (
-      snap.measured as Record<string, Record<string, { from: number; cover: number[] }>>
-    )[probe.id]![String(width)]!;
-    const theirs = new Array<number>(to - from + 1).fill(0);
-    seen.cover.forEach((v, i) => {
-      theirs[seen.from - from + i] = v;
-    });
-    return Math.max(...ours.map((v, i) => Math.abs(v - theirs[i]!)));
-  }
-
   it('inks the rows PowerPoint inked on every border probe at 960, and at 240 all but a frame edge on a half', async () => {
     const { sheet, probes } = borderSlide();
     expect(probes).toHaveLength(8);
     for (const width of [960, 240]) {
-      const scale = width / 960;
-      const height = (width * 9) / 16;
-      const markup = renderSlide(sheet, SIZE, { idPrefix: 'b', width, height, media: white });
-      const errors = await Promise.all(
-        probes.map(async (probe) => ({
-          probe,
-          error: await rowError(markup, width, height, probe, scale),
-        })),
-      );
+      const picture = await drawn(sheet, width, { media: WHITE });
+      const errors = probes.map((probe) => ({ probe, error: offAcross(picture, probe) }));
       if (width === 960) {
         for (const { probe, error } of errors) {
           expect(error, `${probe.id}@960`).toBeLessThanOrEqual(snap.tolerance);
@@ -1752,11 +1662,10 @@ describe('the device grid, re-derived from F3', () => {
         }
       }
     }
-    // Sixteen rasters through the `<img>` path: 7 s on a fast runner, 18 s on a slow one.
-  }, 60_000);
+  });
 
-  it('draws an algn="in" pen up to a pixel and a half too far in, which is what its clip can do', async () => {
-    const probes = (snap.probes as SnapProbe[]).filter((probe) => probe.family === 'inset');
+  it('inks the rows PowerPoint inked of every algn="in" probe, at the scales the page draws at', async () => {
+    const probes = probesOf('inset');
     expect(probes).toHaveLength(8);
     const shapes = probes.map((probe) =>
       sp({
@@ -1770,41 +1679,13 @@ describe('the device grid, re-derived from F3', () => {
         name: probe.id,
       }),
     );
-    const markup = renderSlide(buildChain({ shapes }).slide, SIZE, {
-      idPrefix: 'i',
-      width: 960,
-      height: 540,
-    });
-    const measured = snap.measured as Record<
-      string,
-      Record<string, { from: number; cover: number[] }>
-    >;
-    const centreOf = (rows: readonly number[], from: number): number => {
-      const ink = rows.reduce((sum, v) => sum + v, 0);
-      return rows.reduce((sum, v, i) => sum + v * (from + i + 0.5), 0) / ink;
-    };
-    for (const probe of probes) {
-      const from = Math.round(probe.read.at - probe.read.half);
-      const to = Math.round(probe.read.at + probe.read.half);
-      const ours = await rowsAcross(
-        markup,
-        960,
-        540,
-        [Math.round(probe.read.along0), Math.round(probe.read.along1)],
-        [from, to],
-      );
-      const seen = measured[probe.id]!['960']!;
-      // The gap between our band's centre and the export's, from the IN formula (ADR 0054).
-      const f = probe.centrePt;
-      const w = probe.widthPt ?? 0;
-      const halfUp = Math.floor(f + 0.5);
-      const parity = Math.max(1, Math.floor(w + 0.5)) % 2 === 1 ? 0.5 : 0;
-      const expected = f + w / 2 - (halfUp - 1 + parity + w / 2);
-      expect(centreOf(ours, from) - centreOf(seen.cover, seen.from), probe.id).toBeCloseTo(
-        expected,
-        1,
-      );
-      expect(Math.abs(expected)).toBeLessThanOrEqual(1.5);
+    const sheet = buildChain({ shapes }).slide;
+    for (const width of [240, 480, 960, 1920]) {
+      const picture = await drawn(sheet, width);
+      for (const probe of probes) {
+        const off = offAcross(picture, probe);
+        expect(off, `${probe.id}@${String(width)}`).toBeLessThanOrEqual(snap.tolerance);
+      }
     }
     expect(snap.findings.inset).toBe('IN');
   });
@@ -1836,58 +1717,43 @@ describe('the outline band, re-derived', () => {
       .map((m) => m[0])
       .find((tag) => tag.includes('data-band="out"'))!;
     expect(border).toContain(`stroke-width="${String(WIDTH)}"`);
-    expect(border).toContain(`d="M${String(-WIDTH / 2)} ${String(-WIDTH / 2)}H`);
-    expect(border).not.toContain('clip-path');
-    expect(markup).not.toContain('clipPath');
+    expect(outlinesOf(border)).toEqual([outsetBox(RECT.cx, RECT.cy, WIDTH / 2)]);
+    expect(markup).not.toContain('clip');
   });
 
-  it("clips any other picture's band, double width, to the complement of its outline", () => {
+  it("puts any other picture's pen on its own outline moved out as far", async () => {
     const rounded = pic().replace('prst="rect"', 'prst="roundRect"');
-    const markup = renderSlide(buildChain({ shapes: [rounded] }).slide, SIZE, { idPrefix: 'o' });
-    expect(markup).toContain(`stroke-width="${String(WIDTH * 2)}"`);
-    expect(markup).toContain('clip-rule="evenodd"');
-    expect(markup).toContain('clipPath');
-    expect(markup).not.toContain('data-band');
+    const { slide } = buildChain({ shapes: [rounded] });
+    const markup = renderSlide(slide, SIZE, { idPrefix: 'o', width: 480, height: 270 });
+    expect(markup).toContain(`stroke-width="${String(WIDTH)}"`);
+    expect(markup).toContain('data-band="out"');
+    expect(markup).not.toContain('clip');
+    // Half a pixel to the point: the picture is 54 pixels wide and the pen six more on every side.
+    const { rgb } = await rasterOf(markup, 480, 270);
+    const [pen, page] = [
+      [255, 0, 255],
+      [255, 255, 255],
+    ];
+    expect([50, 52, 55, 58, 61].map((x) => rgb(x, 27))).toEqual([page, page, pen, pen, page]);
   });
 
   it('draws the border over the picture: the fill is one path and the pen another, after it', async () => {
-    // A one-pixel red PNG, so the picture is a colour and not a gap.
-    const red =
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
-    const media = (): { bytes: Uint8Array; contentType: string } => ({
-      bytes: Uint8Array.from(atob(red), (c) => c.charCodeAt(0)),
-      contentType: 'image/png',
-    });
     const width = 480;
     const markup = renderSlide(buildChain({ shapes: [pic()] }).slide, SIZE, {
       idPrefix: 'k',
-      media,
+      media: RED,
       width,
       height: 270,
     });
     const paths = [...markup.matchAll(/<path [^>]*>/g)].map((m) => m[0]);
     expect(paths).toHaveLength(2);
     expect(paths[0]).toContain('fill="url(#k-1)"');
-    expect(paths[0]).not.toContain('clip-path');
     expect(paths[1]).toContain('fill="none"');
     expect(paths[1]).toContain('data-band="out"');
     // And the pixel inside the frame is the picture's, not the page's white.
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = 270;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, 270);
-    context.drawImage(image, 0, 0, width, 270);
-    URL.revokeObjectURL(href);
+    const { rgb } = await rasterOf(markup, width, 270);
     // The picture is 108 pt square at 0.5 px/pt; sample its centre.
-    const [r, g, b] = context.getImageData(27, 27, 1, 1).data;
-    expect([r, g, b]).toEqual([255, 0, 0]);
+    expect(rgb(27, 27)).toEqual([255, 0, 0]);
   });
 
   it('leaves a shape band centred, with no clip at all', () => {
@@ -1910,7 +1776,7 @@ describe('the outline band, re-derived', () => {
     expect(markup).not.toContain('clip-rule="evenodd"');
   });
 
-  it('still clips an algn="in" shape band to the outline itself', () => {
+  it('paints a shape\'s algn="in" band inside its outline, with no clip either', () => {
     const inset = `<a:ln w="${String(WIDTH)}" algn="in"><a:solidFill><a:srgbClr val="FF00FF"/></a:solidFill></a:ln>`;
     const markup = renderSlide(
       buildChain({
@@ -1925,9 +1791,16 @@ describe('the outline band, re-derived', () => {
       SIZE,
       { idPrefix: 'i' },
     );
-    expect(markup).toContain(`stroke-width="${String(WIDTH * 2)}"`);
-    expect(markup).toContain('clipPath');
-    expect(markup).not.toContain('clip-rule="evenodd"');
+    const [fill, band, ...others] = [...markup.matchAll(/<path [^>]*>/g)].map(([tag]) => tag);
+    expect(others).toEqual([]);
+    expect(fill).toContain('fill="#FFFFFF"');
+    expect(band).toContain('fill="#FF00FF"');
+    // Its corners are the outline's own and the outline a pen further in.
+    const at = [...(band ?? '').matchAll(/[ML](\d+) (\d+)/g)].flatMap(([, x, y]) =>
+      [x, y].map(Number),
+    );
+    expect(new Set(at)).toEqual(new Set([0, WIDTH, RECT.cx - WIDTH, RECT.cx]));
+    expect(markup).not.toContain('clip');
   });
 });
 
@@ -2043,24 +1916,27 @@ describe('effects, in point space', () => {
 
   it('writes the filter in points, inside a scale pair around the paths', () => {
     const markup = glowed(15);
-    // The dilate is what `paint` asked for, 12700 times smaller: 76200 EMU is 6 pt.
+    const box = { x: 0, y: 0, w: RECT.cx, h: RECT.cy };
     const graph = effectFilter(
       [{ kind: 'glow', rad: GLOW_EMU, color: { space: 'srgb', hex: '4472C4', transforms: [] } }],
-      { x: 0, y: 0, w: RECT.cx, h: RECT.cy },
+      box,
+      box,
       () => ({ css: '#4472C4', alpha: 0.4 }),
     );
-    const dilate = graph.primitives.find((p) => p.op === 'morphology');
-    if (dilate?.op !== 'morphology') throw new Error('no dilate');
-    expect(dilate.radius).toBeLessThan(GLOW_EMU);
-    expect(markup).toContain(`operator="dilate" radius="${num(dilate.radius / 12700)}"`);
+    const room = filterRegion(graph, box);
+    const spread = graph.find((step) => step.op === 'spread');
+    if (spread === undefined) throw new Error('no spread');
+    // A square and 1.6 deviations of a blur are the move `paint` asks for, 12700 times smaller.
+    const moved =
+      /operator="dilate" radius="([0-9.]+)"\/><feGaussianBlur [^>]*stdDeviation="([0-9.]+)"/;
+    const [, square, deviation] = moved.exec(markup) ?? [];
+    expect(Number(square) + 1.6 * Number(deviation)).toBeCloseTo(spread.by / 12700, 2);
     expect(markup).toContain(
-      `<filter id="t-1" filterUnits="userSpaceOnUse" x="${num(-graph.margin.left / 12700)}"`,
+      '<filter id="t-1" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB" ' +
+        `x="${num(room.x / 12700)}"`,
     );
     const region = /<filter [^>]*width="([0-9.]+)"/.exec(markup);
-    expect(Number(region?.[1])).toBeCloseTo(
-      (RECT.cx + graph.margin.left + graph.margin.right) / 12700,
-      3,
-    );
+    expect(Number(region?.[1])).toBeCloseTo(room.w / 12700, 3);
     const into = /transform="scale\(([0-9.]+)\)" filter="url\(#t-1\)"/.exec(markup);
     const outOf = /<g transform="scale\(([0-9.e-]+)\)"><path /.exec(markup);
     expect(into?.[1]).toBe('12700');
@@ -2078,29 +1954,14 @@ describe('effects, in point space', () => {
   });
 
   it('draws the glow beside the shape, and the shape where it was', async () => {
-    const width = 960;
-    const height = 540;
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([glowed(15)], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, height);
     const started = performance.now();
-    context.drawImage(image, 0, 0, width, height);
-    const pixel = (x: number, y: number): number[] => [...context.getImageData(x, y, 1, 1).data];
-    URL.revokeObjectURL(href);
+    const { rgb } = await rasterOf(glowed(15), 960, 540);
     // The centre is the fill; three points above the turned top edge is glow; the corner is not.
-    const centre = pixel(480, 270);
-    expect(Math.abs((centre[0] ?? 0) - 0x44) + Math.abs((centre[2] ?? 0) - 0xc4)).toBeLessThan(4);
-    const above = pixel(480, 174);
-    expect(above[2]).toBeGreaterThan((above[0] ?? 0) + 20);
-    expect(pixel(2, 2).slice(0, 3)).toEqual([255, 255, 255]);
+    const centre = rgb(480, 270);
+    expect(Math.abs(centre[0] - 0x44) + Math.abs(centre[2] - 0xc4)).toBeLessThan(4);
+    const above = rgb(480, 174);
+    expect(above[2]).toBeGreaterThan(above[0] + 20);
+    expect(rgb(2, 2)).toEqual([255, 255, 255]);
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });

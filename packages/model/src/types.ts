@@ -18,7 +18,7 @@
 
 import type { ClrMap, ClrScheme, Color, Effect, Fill, Line } from '@pptx-studio/paint';
 import type { ShapeGeometry } from './parse/geometry.js';
-import type { Table } from './table.js';
+import type { Table, TableStyles } from './table.js';
 import type { TextBody, TextStyles } from './text.js';
 import type { XElement } from '@pptx-studio/xml';
 
@@ -337,6 +337,8 @@ export interface Sheet {
   readonly parent: Sheet | null;
   /** The theme, on a master. Every other sheet reaches it through `parent`. */
   readonly theme: Theme | null;
+  /** The table styles its file defines: one list, the same on every sheet. */
+  readonly tableStyles: TableStyles;
   readonly node: XElement;
 }
 

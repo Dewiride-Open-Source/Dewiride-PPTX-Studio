@@ -20,9 +20,9 @@ import {
 } from '@pptx-studio/paint';
 import { attributeValue, childElements, firstChild, type XElement } from '@pptx-studio/xml';
 
-import { parseGeometry } from './geometry.js';
-
 import { ModelError } from '../errors.js';
+import { flagOf } from './flag.js';
+import { parseGeometry } from './geometry.js';
 import {
   parseColorElement,
   parseEffects,
@@ -140,8 +140,8 @@ function parseXfrm(parent: XElement, partName: string, qname = 'a:xfrm'): Xfrm |
     cx: ext === undefined ? 0 : intOf(ext, 'cx', partName),
     cy: ext === undefined ? 0 : intOf(ext, 'cy', partName),
     rot: intOf(element, 'rot', partName),
-    flipH: attributeValue(element, 'flipH') === '1',
-    flipV: attributeValue(element, 'flipV') === '1',
+    flipH: flagOf(element, 'flipH', partName) ?? false,
+    flipV: flagOf(element, 'flipV', partName) ?? false,
     child:
       chOff === undefined && chExt === undefined
         ? null
@@ -195,7 +195,7 @@ function parsePlaceholder(nvPr: XElement | undefined, partName: string): Placeho
     idx,
     size: rawSize !== undefined && SIZE_SET.has(rawSize) ? (rawSize as PlaceholderSize) : null,
     orient: orient === 'vert' ? 'vert' : orient === 'horz' ? 'horz' : null,
-    hasCustomPrompt: attributeValue(ph, 'hasCustomPrompt') === '1',
+    hasCustomPrompt: flagOf(ph, 'hasCustomPrompt', partName) ?? false,
   };
 }
 
@@ -308,7 +308,7 @@ function parseShape(element: XElement, kind: ShapeKind, partName: string): Shape
     cNvPrId: rawId === undefined ? 0 : Number(rawId),
     name: (cNvPr === undefined ? undefined : attributeValue(cNvPr, 'name')) ?? '',
     descr: (cNvPr === undefined ? undefined : attributeValue(cNvPr, 'descr')) ?? null,
-    hidden: cNvPr !== undefined && attributeValue(cNvPr, 'hidden') === '1',
+    hidden: (cNvPr === undefined ? undefined : flagOf(cNvPr, 'hidden', partName)) ?? false,
     placeholder: parsePlaceholder(
       nv === undefined ? undefined : firstChild(nv, 'p:nvPr'),
       partName,
@@ -319,7 +319,7 @@ function parseShape(element: XElement, kind: ShapeKind, partName: string): Shape
         : parseXfrm(geometryHost, partName, kind === 'graphicFrame' ? 'p:xfrm' : 'a:xfrm'),
     fill: picture ?? (spPr === undefined ? undefined : parseFill(spPr, partName)),
     line: spPr === undefined ? undefined : parseLine(spPr, partName),
-    effects: spPr === undefined ? undefined : parseEffects(spPr),
+    effects: spPr === undefined ? undefined : parseEffects(spPr, partName),
     style: parseStyle(element, partName),
     prstGeom: prstGeom === undefined ? undefined : (attributeValue(prstGeom, 'prst') ?? ''),
     geometry: parseGeometry(spPr, partName),
@@ -358,7 +358,7 @@ function parseBackground(cSld: XElement, partName: string): Background | undefin
   // `p:bgPr` requires a fill. An `a:noFill` inside one is honoured rather than
   // treated as absent: measured in 2.9, a slide declaring it paints nothing and
   // does not fall through to its layout.
-  return { kind: 'fill', fill: fill ?? { type: 'none' }, effects: parseEffects(pr) };
+  return { kind: 'fill', fill: fill ?? { type: 'none' }, effects: parseEffects(pr, partName) };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -429,7 +429,7 @@ function parseFormatScheme(element: XElement | undefined, partName: string): For
       ? []
       : childElements(effectList)
           .filter((child) => child.qname === 'a:effectStyle')
-          .map((child) => parseEffects(child) ?? []);
+          .map((child) => parseEffects(child, partName) ?? []);
 
   return {
     name: attributeValue(element, 'name') ?? null,
@@ -466,11 +466,11 @@ const ROOTS: Readonly<Record<string, SheetKind>> = {
   'p:sldMaster': 'master',
 };
 
-/**
- * One part into one sheet. The parent and the theme are filled in by
- * `document.ts`, which is the only thing that can follow a relationship.
- */
-export function parseSheet(root: XElement, partName: string): Omit<Sheet, 'parent' | 'theme'> {
+/** A sheet as its own part has it, without what only a relationship leads to. */
+export type SheetPart = Omit<Sheet, 'parent' | 'theme' | 'tableStyles'>;
+
+/** One part into one sheet. `loadDocument` fills in what its relationships lead to. */
+export function parseSheet(root: XElement, partName: string): SheetPart {
   const kind = ROOTS[root.qname];
   if (kind === undefined) {
     throw new ModelError('MODEL_PART_KIND', `${root.qname} is not a sheet root`, partName);
@@ -499,7 +499,7 @@ export function parseSheet(root: XElement, partName: string): Omit<Sheet, 'paren
     clrMapOvr: kind === 'master' ? undefined : parseClrMapOvr(root, partName),
     // `@showMasterSp` sits on `p:sld` and `p:sldLayout` themselves, not inside
     // `p:cSld` where the rest of this comes from.
-    showMasterShapes: attributeValue(root, 'showMasterSp') !== '0',
+    showMasterShapes: flagOf(root, 'showMasterSp', partName) ?? true,
     node: root,
   };
 }

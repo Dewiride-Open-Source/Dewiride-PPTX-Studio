@@ -19,6 +19,7 @@ const config: NextConfig = {
   // Next writes its own AGENTS.md and CLAUDE.md into this directory on dev
   // start. The repository already has one, at the root, and it is not this.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default createMDX()(config);

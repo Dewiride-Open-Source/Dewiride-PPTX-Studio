@@ -50,7 +50,10 @@ import {
 import type { ColorContext, Fill, Rgba } from '@pptx-studio/paint';
 
 import { RenderError } from './errors.js';
+import { layoutTable, tableFrame, type PlacedTable } from './table/layout.js';
+import type { TextEngine } from './text/draw.js';
 import {
+  IDENTITY_FRAME,
   UNIT_CHILD_SPACE,
   childSpace,
   frameOf,
@@ -64,6 +67,7 @@ import {
 export interface Placed {
   readonly shape: Shape;
   readonly sheet: Sheet;
+  /** Where the shape is drawn; a table's is its grid's size, whatever its `p:xfrm` says (C10). */
   readonly frame: Frame;
   /**
    * The outline, evaluated at the frame's extent.
@@ -98,6 +102,8 @@ export interface Placed {
   readonly children: readonly Placed[];
   /** For a group: the bounding box of every leaf inside it. `null` otherwise. */
   readonly contentBounds: Box | null;
+  /** A table's grid as drawn, with its cells' text. `null` for anything else. */
+  readonly table: PlacedTable | null;
 }
 
 /** A geometry definition, with whatever `a:avLst` the file put over it. */
@@ -129,7 +135,8 @@ function sourceFor(spec: ShapeGeometry): GeometrySource {
   return { geometry: preset satisfies Geometry, adjust: spec.adjust };
 }
 
-function geometryFor(source: GeometrySource, frame: Frame, name: string): ResolvedGeometry {
+/** A shape's outline as large as a frame. */
+export function geometryIn(source: GeometrySource, frame: Box, name: string): ResolvedGeometry {
   return resolveGeometry(
     source.geometry,
     { w: frame.cx, h: frame.cy },
@@ -139,10 +146,20 @@ function geometryFor(source: GeometrySource, frame: Frame, name: string): Resolv
 
 interface Descent {
   readonly sheet: Sheet;
+  readonly engine: TextEngine | null;
   readonly frame: Frame;
   readonly space: ReturnType<typeof childSpace>;
   readonly depth: number;
 }
+
+/** Where a sheet's own shapes hang from: its corner, at its own scale. */
+const topOf = (sheet: Sheet, engine: TextEngine | null): Descent => ({
+  sheet,
+  engine,
+  frame: IDENTITY_FRAME,
+  space: UNIT_CHILD_SPACE,
+  depth: 0,
+});
 
 function placeOne(shape: Shape, parent: Descent): Placed {
   const resolved = resolveXfrm(shape, parent.sheet);
@@ -152,7 +169,7 @@ function placeOne(shape: Shape, parent: Descent): Placed {
   const own = frameOf(
     resolved?.value ?? { ...ORPHAN_RECT, rot: 0, flipH: false, flipV: false, child: null },
   );
-  const frame = placeChild(parent.frame, parent.space, own);
+  const written = placeChild(parent.frame, parent.space, own);
 
   const appearance = resolveAppearance(shape, parent.sheet);
   const colorContext = colorContextOf(
@@ -160,9 +177,13 @@ function placeOne(shape: Shape, parent: Descent): Placed {
     appearance.fillPhClr === null ? undefined : appearance.fillPhClr,
   );
 
+  const around = { shape, sheet: parent.sheet, colors: colorContext };
+  const table = shape.table === undefined ? null : layoutTable(shape.table, around, parent.engine);
+  const frame = table === null ? written : tableFrame(table, written);
+
   const geometrySpec = resolve(shape, parent.sheet, (s) => s.geometry);
   const geometrySource = geometrySpec === undefined ? null : sourceFor(geometrySpec.value);
-  const geometry = geometrySource === null ? null : geometryFor(geometrySource, frame, shape.name);
+  const geometry = geometrySource === null ? null : geometryIn(geometrySource, frame, shape.name);
 
   let children: readonly Placed[] = [];
   let contentBounds: Box | null = null;
@@ -176,12 +197,15 @@ function placeOne(shape: Shape, parent: Descent): Placed {
     }
     const xfrm: Xfrm | undefined = resolved?.value;
     const descent: Descent = {
-      sheet: parent.sheet,
+      ...parent,
       frame,
       space: xfrm === undefined ? UNIT_CHILD_SPACE : childSpace(frame, xfrm),
       depth: parent.depth + 1,
     };
-    children = shape.children.map((child) => placeOne(child, descent));
+    // One that is hidden is no part of the group, nor of what the group's fill is laid over.
+    children = shape.children
+      .filter(({ hidden }) => !hidden)
+      .map((child) => placeOne(child, descent));
     for (const child of children) {
       contentBounds = unionBox(contentBounds, child.contentBounds ?? child.frame);
     }
@@ -202,6 +226,7 @@ function placeOne(shape: Shape, parent: Descent): Placed {
     colorContext,
     children,
     contentBounds,
+    table,
   };
 }
 
@@ -247,19 +272,12 @@ function resolveGroupFills(placed: Placed, ancestors: readonly Placed[]): Placed
 /**
  * The whole shape tree of a sheet, placed.
  *
- * The top level is not wrapped in the `p:spTree`'s own `p:grpSpPr/a:xfrm`.
- * Every deck writes that as four zeros, and the measured rules make four zeros
- * the identity anyway - a `chExt` of zero is no scaling and a `chOff` of zero is
- * no offset - so the two readings agree on every file that exists. Placing the
- * top level directly is the one that also agrees on a file that does not.
+ * A table's rows are as tall as the text in them, so placing one takes the engine that sets it; `null`
+ * leaves its cells without text and its rows at `@h` (C10). The `p:spTree`'s own transform is not
+ * applied: every deck writes it as four zeros, which the measured rules make the identity.
  */
-export function layoutSheet(sheet: Sheet): readonly Placed[] {
-  const root: Descent = {
-    sheet,
-    frame: { x: 0, y: 0, cx: 0, cy: 0, rot: 0, flipH: false, flipV: false },
-    space: UNIT_CHILD_SPACE,
-    depth: 0,
-  };
+export function layoutSheet(sheet: Sheet, engine: TextEngine | null): readonly Placed[] {
+  const root = topOf(sheet, engine);
   return sheet.shapes
     .filter((shape) => !shape.hidden)
     .map((shape) => resolveGroupFills(placeOne(shape, root), []));
@@ -301,21 +319,16 @@ export function inheritedSheets(sheet: Sheet): readonly Sheet[] {
  * Each inherited shape is placed and resolved against **the sheet it lives on**,
  * so a master's `schemeClr` reads the master's own colour map and theme.
  */
-export function layoutSlide(sheet: Sheet): readonly Placed[] {
+export function layoutSlide(sheet: Sheet, engine: TextEngine | null): readonly Placed[] {
   const out: Placed[] = [];
   for (const ancestor of inheritedSheets(sheet)) {
-    const root: Descent = {
-      sheet: ancestor,
-      frame: { x: 0, y: 0, cx: 0, cy: 0, rot: 0, flipH: false, flipV: false },
-      space: UNIT_CHILD_SPACE,
-      depth: 0,
-    };
+    const root = topOf(ancestor, engine);
     for (const shape of ancestor.shapes) {
       if (shape.hidden || shape.placeholder !== null) continue;
       out.push(resolveGroupFills(placeOne(shape, root), []));
     }
   }
-  out.push(...layoutSheet(sheet));
+  out.push(...layoutSheet(sheet, engine));
   return out;
 }
 

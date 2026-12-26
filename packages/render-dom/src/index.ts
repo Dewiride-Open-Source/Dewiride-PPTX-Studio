@@ -41,8 +41,11 @@ export {
   type OverlayMountOptions,
 } from './overlay.js';
 
+export { layerBlocksOf } from './text/blocks.js';
+
 export {
   mountTextLayer,
+  type CellPlace,
   type LayerBlock,
   type LayerSize,
   type MountedTextLayer,

@@ -70,7 +70,7 @@ export {
 
 export { parseGeometry, type ShapeGeometry } from './parse/geometry.js';
 
-export { parseClrMap, parseSheet, parseTheme } from './parse/sheet.js';
+export { parseClrMap, parseSheet, parseTheme, type SheetPart } from './parse/sheet.js';
 
 export {
   DEFAULT_PLACEHOLDER_IDX,
@@ -220,6 +220,7 @@ export {
   type TableStylePart,
   type TableStylePartName,
   type TableStyleRef,
+  type TableStyles,
   type TableStyleText,
   type Themeable,
   type TableEdge,
@@ -227,7 +228,12 @@ export {
   type TableSourced,
 } from './table.js';
 
-export { parseTable, parseTableChild, parseTableStyle } from './parse/table.js';
+export {
+  parseTable,
+  parseTableChild,
+  parseTableStyle,
+  parseTableStyleList,
+} from './parse/table.js';
 export {
   builtinTableStyle,
   DEFAULT_GRID_LINE,

@@ -24,27 +24,40 @@ import {
 
 import { swapsExtents } from '../transform.js';
 
-import { setText, STACKS_FROM_LEFT, type TextLine } from './lines.js';
+import { setText, STACKS_FROM_LEFT, type SetText, type TextLine } from './lines.js';
 import { askedFamily } from './pieces.js';
 import type { ResolvedFrame, ResolvedText } from './resolve.js';
 
-export interface TextBlock {
+/**
+ * Where a body's lines go: how they are turned, the box they are laid out in, and their column in
+ * it.
+ */
+export interface TextRoom {
   /** Degrees clockwise about the frame centre, after every turn is composed. */
   readonly turnDeg: number;
-  /** The rectangle the block was laid out in, in the shape's own space. */
+  /** The rectangle they are laid out in, in the shape's own space. */
   readonly boxPt: Box;
+  /** What the insets leave of that rectangle, from its corner; the first column of several. */
+  readonly columnPt: Box;
+}
+
+/** A body laid out: its lines, in the shape's own space, and the room they were given. */
+export interface TextBlock extends TextRoom {
   readonly lines: readonly TextLine[];
 }
 
-/** What `layoutText` needs besides the resolved text. */
-export interface LayoutTextOptions {
-  /** The shape's own extent, in points. */
+/** What a body is laid out inside: a shape's own extent, in points, and how it is turned. */
+export interface TextExtent {
   readonly widthPt: number;
   readonly heightPt: number;
   /** `a:xfrm/@rot`, in degrees clockwise, as `Frame` already has it. */
   readonly rot: number;
   readonly flipH: boolean;
   readonly flipV: boolean;
+}
+
+/** What `layoutText` needs besides the resolved text. */
+export interface LayoutTextOptions extends TextExtent {
   readonly measurer?: TextMeasurer | undefined;
   readonly faceBox?: FaceBoxProbe | undefined;
   /** The rules for a typeface, so a caller decides what an unmeasured one gets. */
@@ -72,7 +85,7 @@ function turn(value: number): number {
  */
 export function textTurn(
   frame: ResolvedFrame,
-  options: Pick<LayoutTextOptions, 'widthPt' | 'heightPt' | 'rot' | 'flipH' | 'flipV'>,
+  options: TextExtent,
 ): { turnDeg: number; boxPt: Box } {
   const shapeTurn = turn(options.rot + (options.flipV ? 180 : 0));
   const turnDeg = turn((frame.upright ? 0 : shapeTurn) + frame.bodyRotation);
@@ -90,10 +103,9 @@ export function textTurn(
   };
 }
 
-/** Lay a resolved body out inside a shape. */
-export function layoutText(text: ResolvedText, options: LayoutTextOptions): TextBlock {
-  const { frame } = text;
-  const { turnDeg, boxPt } = textTurn(frame, options);
+/** The room a frame gives its text. A level column is as wide whatever the frame's height. */
+export function textRoom(frame: ResolvedFrame, extent: TextExtent): TextRoom {
+  const { turnDeg, boxPt } = textTurn(frame, extent);
   const quarter = quarterOf(frame.vertical);
   const laidOut: Box =
     quarter === 0
@@ -104,52 +116,66 @@ export function layoutText(text: ResolvedText, options: LayoutTextOptions): Text
           widthPt: boxPt.heightPt,
           heightPt: boxPt.widthPt,
         };
-  const column = columnBox({
-    content: contentBox(
-      { widthPt: laidOut.widthPt, heightPt: laidOut.heightPt },
-      turnedInsets(frame.insets, quarter),
-    ),
-    index: 0,
-    numCol: frame.columns,
-    spcColPt: frame.columnSpacing,
-    rtlCol: frame.rtlColumns,
-  });
+  return {
+    turnDeg: turn(turnDeg + quarter),
+    boxPt: laidOut,
+    columnPt: columnBox({
+      content: contentBox(
+        { widthPt: laidOut.widthPt, heightPt: laidOut.heightPt },
+        turnedInsets(frame.insets, quarter),
+      ),
+      index: 0,
+      numCol: frame.columns,
+      spcColPt: frame.columnSpacing,
+      rtlCol: frame.rtlColumns,
+    }),
+  };
+}
 
-  const {
-    lines,
-    heightPt,
-    edgesPt: [fromPt, toPt],
-  } = setText(text, column.widthPt, {
-    measurer: options.measurer ?? createCanvasMeasurer(),
-    faceBox: options.faceBox ?? createFaceBoxProbe(),
-    rulesFor: options.rulesFor,
-    cssFamilyFor: options.cssFamilyFor ?? askedFamily,
-  });
-  const kept = lines.slice(0, drawnLines(lines, column.heightPt, frame.vertOverflow).count);
+/** Anchor lines already set to a room's column. */
+export function anchorText(
+  { frame, paragraphs }: ResolvedText,
+  { lines, heightPt, edgesPt: [fromPt, toPt] }: SetText,
+  { turnDeg, boxPt, columnPt }: TextRoom,
+): TextBlock {
+  const kept = lines.slice(0, drawnLines(lines, columnPt.heightPt, frame.vertOverflow).count);
 
   const backwards = STACKS_FROM_LEFT.has(frame.vertical);
   const origin = blockOrigin({
-    content: column,
+    content: columnPt,
     axes: { ...frameAxes('horz'), anchorFrom: backwards ? 'bottom' : 'top' },
     anchor: frame.anchor,
     // A body centred throughout is centred as one, whatever `@anchorCtr` says (T15).
-    anchorCtr: frame.anchorCtr || text.paragraphs.every(({ align }) => align === 'ctr'),
+    anchorCtr: frame.anchorCtr || paragraphs.every(({ align }) => align === 'ctr'),
     blockAcrossPt: heightPt,
     blockAlongPt: fromPt + toPt,
   });
 
   return {
-    turnDeg: turn(turnDeg + quarter),
-    boxPt: laidOut,
+    turnDeg,
+    boxPt,
+    columnPt,
     lines: kept.map((line) => {
       const fromTop = backwards ? heightPt - line.topPt - line.heightPt : line.topPt;
-      const topPt = fromTop + origin.topPt + laidOut.topPt;
+      const topPt = fromTop + origin.topPt + boxPt.topPt;
       return {
         ...line,
         topPt,
         baselinePt: topPt + (line.baselinePt - line.topPt),
-        leftPt: line.leftPt + origin.leftPt + laidOut.leftPt,
+        leftPt: line.leftPt + origin.leftPt + boxPt.leftPt,
       };
     }),
   };
+}
+
+/** Lay a resolved body out inside a shape. */
+export function layoutText(text: ResolvedText, options: LayoutTextOptions): TextBlock {
+  const room = textRoom(text.frame, options);
+  const set = setText(text, room.columnPt.widthPt, {
+    measurer: options.measurer ?? createCanvasMeasurer(),
+    faceBox: options.faceBox ?? createFaceBoxProbe(),
+    rulesFor: options.rulesFor,
+    cssFamilyFor: options.cssFamilyFor ?? askedFamily,
+  });
+  return anchorText(text, set, room);
 }

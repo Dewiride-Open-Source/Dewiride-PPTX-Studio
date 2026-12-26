@@ -28,7 +28,8 @@ export interface ZoomRecord extends OracleRecord {
 }
 
 export interface Oracle {
-  readonly powerpoint: string;
+  /** The PowerPoint build that drew each deck. */
+  readonly powerpoint: Readonly<Record<string, string>>;
   readonly rasterWidth: number;
   readonly slides: number;
   readonly noiseFloor: {
@@ -60,18 +61,8 @@ export interface OracleCapture {
   readonly jitter: readonly JitterRow[];
 }
 
-/**
- * The committed oracle with one capture's decks replaced: every other deck keeps its rows,
- * and two PowerPoint builds are refused rather than averaged.
- */
+/** The committed oracle with one capture's decks replaced; every other keeps its rows and its build. */
 export function mergeOracle(existing: Oracle | null, fresh: OracleCapture): Oracle {
-  if (existing !== null && existing.powerpoint !== fresh.powerpoint) {
-    throw new FidelityError(
-      'FID_ORACLE_MISSING',
-      `the oracle was captured on PowerPoint ${existing.powerpoint} and this run on ` +
-        `${fresh.powerpoint}; two builds are not one oracle`,
-    );
-  }
   const kept = (row: { readonly deck: string }): boolean => !fresh.captured.has(row.deck);
   const keptRecords = (existing?.records ?? []).filter(kept);
   const keptKeys = new Set(keptRecords.map((row) => row.key));
@@ -80,8 +71,10 @@ export function mergeOracle(existing: Oracle | null, fresh: OracleCapture): Orac
     ...(existing?.jitter ?? []).filter((row) => keptKeys.has(row.key)),
     ...fresh.jitter,
   ];
+  const powerpoint: Record<string, string> = { ...existing?.powerpoint };
+  for (const deck of fresh.captured) powerpoint[deck] = fresh.powerpoint;
   return {
-    powerpoint: fresh.powerpoint,
+    powerpoint,
     rasterWidth: fresh.rasterWidth,
     slides: records.length,
     noiseFloor: {

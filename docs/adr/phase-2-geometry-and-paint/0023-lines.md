@@ -171,6 +171,11 @@ Three findings inside that:
 - **An open `arrow` is a stroked V, not a filled outline**, which is why its
   measured silhouette is wider than its nominal width.
 
+> **Amended by [0071](0071-a-line-stops-inside-its-head.md)**, which reads the heads'
+> corners and not their silhouettes. 2, 3 and 5 hold for four of the heads. An open
+> arrow's arms are 2, 3 and 4.5 pens long and reach 1.25, 1.75 and 2.5 to each side.
+> A stealth's notch is 1, 1 and 2 pens deep.
+
 The outlines were recovered by fitting three families to the measured per-column
 silhouette rather than by thresholding it. That is not fussiness: an ellipse's
 silhouette reaches the shaft's own height well inside its back edge, so a
@@ -188,6 +193,10 @@ shrinks it, both by **0.9 r**, while a shadow and a plain blur leave it alone. A
 a glow's `r` is **half** the radius it declares — with that halving, a glow's two
 numbers are the same two constants as everything else, and without it they look
 like two more to remember.
+
+> **Amended by [0072](0072-an-effect-is-worked-out-of-all-that-is-painted.md).**
+> The edge moves by the recipe ECMA-376 gives for `a:alphaOutset`. It is left where half
+> a shade is: at 0.906 r on an upright side, and at 0.962 r on one at 45°.
 
 Neither "Gaussian" nor "isotropic" is assumed. An error function fitted to the
 measured edge left a worst residual of **0.84/255** across every radius, and the
@@ -217,6 +226,10 @@ directions were probed because one reading is not a rule.
 order is a fact about Office and had to be measured. A shape carrying a green
 glow and a red shadow paints green over red where the two overlap. Note that this
 is the _reverse_ of the order the schema lists them in.
+
+> **Since [0072](0072-an-effect-is-worked-out-of-all-that-is-painted.md)**
+> the whole turn is measured: fills, the inner shadow, lines, soft edges, the blur, the
+> glow and the outer shadow, each worked out of what the ones before it left.
 
 ## What building it found
 
@@ -339,7 +352,20 @@ against a suite that is already green.
   and its silhouette was measured; the exact stroke it is drawn with is not
   separated out.
 
+> The last two are done in [0071](0071-a-line-stops-inside-its-head.md). An inset pen is
+> the right half of a pen twice as wide, which is inside only where an outline goes round
+> to the right. An open arrow is drawn with its line's own pen.
+
 ## Open questions
+
+> Question 5 is answered in [0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md):
+> the dash is the band's. It is counted in the whole pen and cuts every rail at the same
+> places, and a round cap on it is half a disc of the whole pen.
+>
+> Questions 1 and 2 are answered in
+> [0072](0072-an-effect-is-worked-out-of-all-that-is-painted.md):
+> 0.9 is where the last half shade of a blur lies, and a corner comes out rounder than a
+> disc would leave it.
 
 1. **Is the 0.9 in the glow and soft-edge offset exactly nine tenths?** Five soft
    edge radii put it at 0.875, 0.9375, 0.906 and 0.902 and three glow radii at

@@ -1,6 +1,6 @@
 /**
  * A `p:graphicFrame`'s `a:tbl` as its part wrote it, the grid PowerPoint reads from it, and the
- * shape of a table style. Measured in C7 and C8; ADRs 0056 and 0063 have the evidence.
+ * shape of a table style. Measured in C7 and C8; ADRs 0056, 0063 and 0073 have the evidence.
  */
 
 import type { Color, Effect, Fill, Line } from '@pptx-studio/paint';
@@ -30,10 +30,10 @@ export interface TableProps {
   readonly node: XElement;
 }
 
-/** `a:tableStyleId`, or an inline `a:tableStyle`, which PowerPoint resolves by its `@styleId` alone. */
+/** `a:tableStyleId`, or an inline `a:tableStyle`, which joins the styles its file defines (C8). */
 export type TableStyleRef =
   | { readonly kind: 'id'; readonly id: string }
-  | { readonly kind: 'inline'; readonly id: string; readonly node: XElement };
+  | { readonly kind: 'inline'; readonly id: string; readonly style: TableStyle };
 
 /** `a:gridCol`. */
 export interface TableColumn {
@@ -129,8 +129,8 @@ function spanOf(written: number): number {
 }
 
 /**
- * The occupancy C7 measured, 76/76 against 52/76 for the flags: each `a:tc` takes the next
- * column, a claimed position is covered whatever it says, a span stops at the edge or a claim.
+ * The occupancy C7 measured, 89/89 against 57/89 for the flags: each `a:tc` takes the next
+ * column, a claimed position is covered whatever it says, a span stops at a claim or its row's end.
  */
 export function tableGrid(table: Table): TableGrid {
   const widths =
@@ -151,12 +151,13 @@ export function tableGrid(table: Table): TableGrid {
   // A grid that declares no column keeps none of its cells: PowerPoint draws the invented one empty.
   const placed = table.columns.length === 0 ? [] : table.rows;
   placed.forEach((row, r) => {
+    const written = Math.min(cols, row.cells.length);
     row.cells.forEach((cell, c) => {
       if (c >= cols || grid[r]![c] !== null) return;
       const wide = spanOf(cell.gridSpan);
       const tall = spanOf(cell.rowSpan);
       let width = 1;
-      while (c + width < cols && width < wide && grid[r]![c + width] === null) width += 1;
+      while (c + width < written && width < wide && grid[r]![c + width] === null) width += 1;
       // Below the anchor nothing can be claimed yet: an earlier anchor covering those rows
       // would have covered this row too, where the width just stopped.
       const height = Math.min(tall, rows - r);
@@ -254,6 +255,9 @@ export interface TableStyle {
   readonly parts: Readonly<Partial<Record<TableStylePartName, TableStylePart>>>;
   readonly node: XElement;
 }
+
+/** The table styles a file defines, by GUID in upper case; the first of two that share one (C8). */
+export type TableStyles = ReadonlyMap<string, TableStyle>;
 
 /* -------------------------------------------------------------------------- */
 /* the cascade                                                                */

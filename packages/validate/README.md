@@ -1,6 +1,6 @@
 # @pptx-studio/validate
 
-**The repair firewall.** Thirty-three rules a `.pptx` must not break, checked
+**The repair firewall.** Thirty-four rules a `.pptx` must not break, checked
 before any bytes are handed over, each finding carrying the part and the XPath.
 
 Apache-2.0 · browser and Web Worker only, no Node · part of
@@ -28,7 +28,7 @@ quietly lost something.
 So this is not a schema validator with a nice report. It is the only feedback
 loop that exists, and it runs on every export in development and in production.
 
-## Thirty-three rules, in two halves
+## Thirty-four rules, in two halves
 
 Roughly half come from ECMA-376: content-type coverage, `xsd:sequence` child
 order, `minOccurs`, the four identifier ranges. Those are derivable, and one of
@@ -53,8 +53,8 @@ built with **one** change in it, opened in PowerPoint 16.0.20326, and declined:
 | `V031` | an `a:gridCol` without `@w`, an `a:tr` without `@h`, `gridSpan="2.0"`, `hMerge="on"`: a repair each.    |
 | `V033` | a table style id without braces or padded, a table-style part without `@def`, `b="yes"`: a repair each. |
 
-And one warning measured the same way: `V032`, a table naming none of PowerPoint's 74 built-in
-table styles, which PowerPoint draws as a 1-pt black grid whatever the package defines.
+And one warning measured the same way: `V032`, a table naming a style that neither the file nor
+PowerPoint defines, which PowerPoint draws as a 1-pt black grid.
 
 Every rule carries a `why` recording what was tried and what opened, so whoever
 eventually contradicts one knows what they are contradicting.
@@ -102,6 +102,10 @@ never read; `V020` was reporting shape ids reused across the two branches of one
 `mc:AlternateContent`, which are alternatives and may collide; and it found a
 real defect in our own `a20-tables`, which wrote a table style's fill without its
 `a:fill` wrapper in thirteen places.
+
+The packages of the ground-truth experiments PowerPoint opened as written are held to the same.
+One has an `a:extLst` in its `a:tblStyleLst`, where the schema has no place for it; PowerPoint
+draws the styles beside it, and `V012` passes over it.
 
 **And it fires on the right things.** `corpus/reject/` holds seventeen packages
 PowerPoint refuses, one measured finding each, and `C-REJECT` asserts each is

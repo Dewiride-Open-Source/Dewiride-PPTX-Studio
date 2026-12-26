@@ -100,6 +100,9 @@ to the **complement** of the outline — one `<path>` carrying the inflated rect
 own subpaths under `clip-rule="evenodd"`. It is the mirror of the construction `algn="in"` has used
 since 2.8.
 
+> **Amended by [0071](0071-a-line-stops-inside-its-head.md).** An `algn="in"` pen is a filled band
+> now, and a picture's border a stroke along the rings C15 measured. Neither has a clip.
+
 ## The SVG-only blip, and a throw that was wrong
 
 Wiring the fill in immediately broke three slides that had been rendering: `a25-svg-blips-01/02/03`
@@ -181,6 +184,10 @@ became `StrokePaint.band: StrokeBand`, and every caller changed in the same comm
 compatibility path, per the repository's own rule.
 
 ## Open questions
+
+> Question 3 is answered in [0071](0071-a-line-stops-inside-its-head.md). An inset band follows the
+> path, half of a pen twice as wide. A picture's border goes round what the picture and its own lines
+> cover, whatever its outline.
 
 1. **Whether `rotWithShape` on a picture's blip means anything.** Every corpus picture writes the
    default and no probe varies it; C6 measured it on a shape's fill, where it has an effect.

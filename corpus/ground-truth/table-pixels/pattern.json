@@ -1,0 +1,347 @@
+{
+  "$comment": "C12, \"pattern\": tables, shapes, groups and lines with a pattern, as written and as PowerPoint drew them at five export widths. \"scans\" has the greys across each edge of a table half way along a cell: where the edge lies, the first pixel read, then a grey for each pixel. \"tips\" has the pixels about six of its lines' ends, or about the start of its level line and the end of its upright one where those are all it has, \"ends\" those about each end of each diagonal, the falling one from its start and then the rising one, and \"patches\" the middle of everything with a pattern, 1280 pixels wide. A square of pixels is its left, its top and its side, then its greys row by row in hex, a run of one as the grey, a star and how many. A width is left out where a corner lies so near where its keeping turns that PowerPoint may keep it either way. tools/ground-truth/render/tables/pixels.",
+  "measuredOn": "PowerPoint 16.0 build 20625",
+  "slideWidth": 960,
+  "findings": [
+    {
+      "question": "pattern",
+      "winner": "slide",
+      "fits": "14/14",
+      "rivals": { "own": "0/14", "within": "0/14", "turning": "0/14" }
+    }
+  ],
+  "probes": [
+    {
+      "id": "h-cells",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-cells\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"257175\" y=\"180975\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 57,
+          "top": 35,
+          "side": 16,
+          "greys": "ff 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*4"
+        },
+        {
+          "left": 136,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*3 00 ff*7 00 ff*20 00 ff*7 00 ff*14 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*14 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*3"
+        },
+        {
+          "left": 219,
+          "top": 35,
+          "side": 16,
+          "greys": "15 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15"
+        },
+        {
+          "left": 57,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*6 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*2"
+        },
+        {
+          "left": 136,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*7 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*14 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*7"
+        },
+        {
+          "left": 219,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*2 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*4"
+        },
+        {
+          "left": 57,
+          "top": 138,
+          "side": 16,
+          "greys": "00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00"
+        },
+        {
+          "left": 136,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*4 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*14 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*14 00 ff*7 00*2 ff*7 00 ff*26 00 ff*7 00 ff*4"
+        },
+        {
+          "left": 219,
+          "top": 138,
+          "side": 16,
+          "greys": "bf ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf"
+        }
+      ]
+    },
+    {
+      "id": "h-merged",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-merged\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4181475\" y=\"180975\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc rowSpan=\"2\" gridSpan=\"2\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc rowSpan=\"2\" hMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc gridSpan=\"2\" vMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr/></a:tc><a:tc hMerge=\"1\" vMerge=\"1\"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr/></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 469,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00"
+        },
+        {
+          "left": 548,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*7 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00*2 ff*7 00 ff*14 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00*2 ff*7 00 ff*7"
+        },
+        {
+          "left": 631,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*4 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*2"
+        },
+        {
+          "left": 469,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*2 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*6"
+        },
+        {
+          "left": 548,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*3 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00*2 ff*7 00 ff*14 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00*2 ff*7 00 ff*14 00 ff*7 00 ff*20 00 ff*7 00 ff*3"
+        },
+        {
+          "left": 631,
+          "top": 86,
+          "side": 16,
+          "greys": "00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6"
+        },
+        {
+          "left": 469,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*4 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*4"
+        },
+        {
+          "left": 548,
+          "top": 138,
+          "side": 16,
+          "greys": "00 ff*7 00 ff*14 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00*2 ff*7 00 ff*14 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00"
+        },
+        {
+          "left": 631,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*5 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*3"
+        }
+      ]
+    },
+    {
+      "id": "h-rtl",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-rtl\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8105775\" y=\"180975\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr rtl=\"1\"></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"divot\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 885,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*5 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff"
+        },
+        {
+          "left": 967,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*4 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*2"
+        },
+        {
+          "left": 1046,
+          "top": 35,
+          "side": 16,
+          "greys": "ff*4 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff"
+        },
+        {
+          "left": 885,
+          "top": 86,
+          "side": 16,
+          "greys": "bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf"
+        },
+        {
+          "left": 967,
+          "top": 86,
+          "side": 16,
+          "greys": "00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6"
+        },
+        {
+          "left": 1046,
+          "top": 86,
+          "side": 16,
+          "greys": "ff 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*7"
+        },
+        {
+          "left": 885,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*4 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*2"
+        },
+        {
+          "left": 967,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*5 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*8 00 ff*7 00 ff*6 00 ff*7 00 ff*20 00 ff*7 00 ff*6 00 ff*7 00 ff*8 00 ff*7 00 ff*26 00 ff*7 00 ff*3"
+        },
+        {
+          "left": 1046,
+          "top": 138,
+          "side": 16,
+          "greys": "ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*3 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*8 00 ff*4 00 ff*2 00 ff*4 00"
+        }
+      ]
+    },
+    {
+      "id": "h-background",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-background\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"257175\" y=\"1819275\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 140,
+          "top": 259,
+          "side": 16,
+          "greys": "ff*6 00*2 ff*6 00*4 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff*8 00*2 ff*6 00*4 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff*2"
+        }
+      ]
+    },
+    {
+      "id": "h-shape",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"4486275\" y=\"2105025\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 523,
+          "top": 253,
+          "side": 16,
+          "greys": "ff*3 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff 00 ff*6 00*2 ff*6 00 ff 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff 00 ff*6 00*2 ff*6 00 ff 00*2 ff*6 00*2 ff*5"
+        }
+      ]
+    },
+    {
+      "id": "h-shape-soft",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"8410575\" y=\"2105025\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"dnDiag\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 935,
+          "top": 253,
+          "side": 16,
+          "greys": "ff*5 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf*2 ff*5 bf 15 bf ff*5 bf 15*2 bf ff*5 bf 15 bf ff*5 bf*2 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff*6 bf 15 bf ff*5 bf 15 bf ff"
+        }
+      ]
+    },
+    {
+      "id": "h-turned",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm rot=\"1800000\"><a:off x=\"561975\" y=\"3743325\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 111,
+          "top": 425,
+          "side": 16,
+          "greys": "ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00"
+        }
+      ]
+    },
+    {
+      "id": "h-quarter",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm rot=\"5400000\"><a:off x=\"4486275\" y=\"3743325\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 523,
+          "top": 425,
+          "side": 16,
+          "greys": "ff*2 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff 00 ff*6 00*2 ff*6 00 ff 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff 00 ff*6 00*2 ff*6 00 ff 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*3"
+        }
+      ]
+    },
+    {
+      "id": "h-mirrored",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm flipH=\"1\"><a:off x=\"8410575\" y=\"3743325\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 935,
+          "top": 425,
+          "side": 16,
+          "greys": "ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00"
+        }
+      ]
+    },
+    {
+      "id": "h-upended",
+      "asks": "pattern",
+      "xml": "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape 2\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm flipV=\"1\"><a:off x=\"561975\" y=\"5381625\"/><a:ext cx=\"1143000\" cy=\"762000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>",
+      "patches": [
+        {
+          "left": 111,
+          "top": 597,
+          "side": 16,
+          "greys": "ff*7 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff"
+        }
+      ]
+    },
+    {
+      "id": "h-group",
+      "asks": "pattern",
+      "xml": "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"2\" name=\"h-group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"4238625\" y=\"5305425\"/><a:ext cx=\"3048000\" cy=\"762000\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"1524000\" cy=\"381000\"/></a:xfrm><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"102\" name=\"shape 102\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"571500\" cy=\"381000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:grpFill/><a:ln><a:noFill/></a:ln></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"202\" name=\"shape 202\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"933450\" y=\"0\"/><a:ext cx=\"571500\" cy=\"381000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp></p:grpSp>",
+      "patches": [
+        {
+          "left": 497,
+          "top": 589,
+          "side": 16,
+          "greys": "ff*5 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00*2 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*3"
+        },
+        {
+          "left": 693,
+          "top": 589,
+          "side": 16,
+          "greys": "ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00 ff 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*8 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff 00 ff*6 00*2 ff*6 00"
+        }
+      ]
+    },
+    {
+      "id": "h-line-level",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-line-level\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"8105775\" y=\"5095875\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 964,
+          "top": 575,
+          "side": 16,
+          "greys": "ff*3 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff*8 00*2 ff*6 00*4 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff*8 00*2 ff*6 00*4 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*4"
+        }
+      ]
+    },
+    {
+      "id": "h-line-upright",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-line-upright\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"257175\" y=\"180975\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 95,
+          "top": 87,
+          "side": 16,
+          "greys": "00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00 ff 00 ff*4 00 ff*2 00 ff*4 00 ff*3 00 ff*2 00 ff*4 00 ff*2 00 ff*5 00*2 ff*6 00*2 ff*8 00*2 ff*6 00*2 ff*8 00 ff*7 00*2 ff*7 00 ff*7"
+        }
+      ]
+    },
+    {
+      "id": "h-line-slanted",
+      "asks": "pattern",
+      "xml": "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"h-line-slanted\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"4181475\" y=\"180975\"/><a:ext cx=\"2295525\" cy=\"1447800\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr></a:tblPr><a:tblGrid><a:gridCol w=\"723900\"/><a:gridCol w=\"781050\"/><a:gridCol w=\"790575\"/></a:tblGrid><a:tr h=\"457200\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"504825\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB><a:lnTlToBr w=\"152400\"><a:pattFill prst=\"shingle\"><a:fgClr><a:srgbClr val=\"000000\"/></a:fgClr><a:bgClr><a:srgbClr val=\"FFFFFF\"/></a:bgClr></a:pattFill></a:lnTlToBr></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr><a:tr h=\"485775\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\" sz=\"600\"/></a:p></a:txBody><a:tcPr><a:lnL><a:noFill/></a:lnL><a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT><a:lnB><a:noFill/></a:lnB></a:tcPr></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>",
+      "patches": [
+        {
+          "left": 548,
+          "top": 86,
+          "side": 16,
+          "greys": "ff*3 00 ff*7 50 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 00 ff*4 00 ff*2 00 ff*4 00 ff*8 00*2 ff*6 00*4 ff*6 00*2 ff*8 00 ff*7 00 ff*8 00 ff*7 00 ff*7 00 ff*7 00 ff*6 00*2 ff*6 00*2 ff*5 00 ff*2 00 ff*4 00 ff*2 00 ff*3 b7 ff*4 00 ff*2 00 ff*4 00 ff*8 00*2 ff*6 00*2 ff*8 00*2 ff*16 00 ff*5"
+        }
+      ]
+    }
+  ]
+}

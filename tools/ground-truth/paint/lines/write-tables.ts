@@ -5,27 +5,18 @@
  * node tools/ground-truth/paint/lines/write-tables.ts
  * ```
  *
- * Writes `packages/paint/src/lines/dash-table.ts` and `packages/paint/src/lines/marker-table.ts`
- * from `corpus/ground-truth/lines.json`. Neither is hand-written, and
- * `line.test.ts` re-derives both from the same fixture - so a measured constant
- * cannot quietly become somebody's memory of one.
+ * Writes `packages/paint/src/lines/dash-table.ts` and `packages/paint/src/lines/compound-table.ts`
+ * from `corpus/ground-truth/lines.json`; `packages/paint/src/lines/line.test.ts` re-derives both.
  *
- * ## The dash arrays are recovered from the crossings, not from the run lists
- *
- * The fixture stores, for each preset, the sub-pixel positions where coverage
- * crossed one half and whether each crossing was rising or falling. That is the
- * measurement; everything else is derived. A rising crossing followed by a
- * falling one is painted ink, and a falling followed by a rising is a gap, so
- * the whole alternating sequence comes straight off the list with its phase
- * intact - which the separate on/off run lists do not carry, because trimming
- * the clipped run at each end of the line trims them independently.
+ * A dash array is read off the crossings, which keep its phase (ADR 0023). The lists of runs are
+ * trimmed at each end of the line and do not.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FIXTURE = 'corpus/ground-truth/lines.json';
 const DASH_OUT = 'packages/paint/src/lines/dash-table.ts';
-const MARKER_OUT = 'packages/paint/src/lines/marker-table.ts';
+const COMPOUND_OUT = 'packages/paint/src/lines/compound-table.ts';
 
 interface Edge {
   at: number;
@@ -38,20 +29,11 @@ interface ProbeRecord {
   edges: Edge[];
 }
 
-interface HeadRecord {
-  outline: string;
-  length: number;
-  width: number;
-  notch: number;
-  fillRatio: number;
-}
-
 interface Fixture {
-  strokeWidths: { dash: number; arrowhead: number };
+  strokeWidths: { dash: number };
   findings: {
     dashArrays: Record<string, { sequence: number[] }>;
-    arrowheads: Record<string, HeadRecord>;
-    headAnchors?: Record<string, string>;
+    compound: Record<string, { at: number[] }>;
   };
   probes: ProbeRecord[];
 }
@@ -59,7 +41,6 @@ interface Fixture {
 const fixture = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Fixture;
 const byId = new Map(fixture.probes.map((p) => [p.id, p]));
 const DASH_W = fixture.strokeWidths.dash;
-const AH_W = fixture.strokeWidths.arrowhead;
 
 /** How far a measured value may sit from a whole number before we stop trusting it. */
 const TOLERANCE = 0.08;
@@ -212,8 +193,7 @@ const COMPOUND_ORDER = ['sng', 'dbl', 'thickThin', 'thinThick', 'tri'];
  * there, and is the only thing distinguishing the two.
  */
 function compoundRuns(name: string): number[] {
-  const record = (fixture.findings as unknown as { compound: Record<string, { at: number[] }> })
-    .compound[`cmpd-${name}`];
+  const record = fixture.findings.compound[`cmpd-${name}`];
   if (record === undefined) throw new Error(`no probe for cmpd="${name}"`);
   const at = record.at;
   if (at.length < 2 || at.length % 2 !== 0) {
@@ -287,228 +267,10 @@ export function isCompoundName(name: string): boolean {
 }
 `;
 
-writeFileSync('packages/paint/src/lines/compound-table.ts', compoundSource);
-console.log(
-  `\npackages/paint/src/lines/compound-table.ts: ${String(compoundTable.length)} compound strokes`,
-);
+writeFileSync(COMPOUND_OUT, compoundSource);
+console.log(`\n${COMPOUND_OUT}: ${String(compoundTable.length)} compound strokes`);
 for (const [name, runs] of compoundTable) {
   console.log(
     `  ${name.padEnd(11)} ${runs.map((r) => r.toFixed(4)).join(' ')}  (sums to ${runs.reduce((a, b) => a + b, 0).toFixed(4)})`,
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* the arrowheads                                                             */
-/* -------------------------------------------------------------------------- */
-
-const TYPES = ['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'];
-const SIZES = ['sm', 'med', 'lg'];
-
-/** Every head of one type, so the size table can be checked against all nine. */
-function headsOf(type: string): { len: string; wid: string; head: HeadRecord }[] {
-  const out: { len: string; wid: string; head: HeadRecord }[] = [];
-  for (const len of SIZES) {
-    for (const wid of SIZES) {
-      const head = fixture.findings.arrowheads[`${type}-l${len}-w${wid}`];
-      if (head !== undefined) out.push({ len, wid, head });
-    }
-  }
-  return out;
-}
-
-/**
- * The three `@len` and `@w` steps, in stroke widths.
- *
- * Derived from the `triangle` heads alone and then checked against every other
- * filled type. A triangle is the one outline whose silhouette reaches its full
- * width exactly at its back edge, so it is the one whose extent a measurement
- * recovers without having to fit a curve first.
- */
-function sizeSteps(): Record<string, number> {
-  const steps: Record<string, number[]> = { sm: [], med: [], lg: [] };
-  for (const { len, wid, head } of headsOf('triangle')) {
-    steps[len]!.push(head.length);
-    steps[wid]!.push(head.width);
-  }
-  const out: Record<string, number> = {};
-  for (const size of SIZES) {
-    const values = steps[size]!;
-    const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    out[size] = whole(mean, `lineEnd size "${size}"`);
-  }
-  return out;
-}
-
-const SIZE_STEPS = sizeSteps();
-
-/**
- * Which end of the marker sits on the line's own endpoint.
- *
- * Read from the fixture, never inferred from the type name. Inferring it here
- * would be a guess wearing a measurement's clothes, and the two families that
- * turned out to be centred - diamond and oval - are not the ones the names
- * suggest.
- */
-function anchorOf(type: string): 'tip' | 'centre' {
-  const recorded = fixture.findings.headAnchors?.[type];
-  if (recorded === 'tip' || recorded === 'centre') return recorded;
-  if (type === 'none') return 'tip';
-  throw new Error(
-    `lineEnd type "${type}": the fixture records its anchor as "${String(recorded)}", which is neither tip nor centre`,
-  );
-}
-
-/** The measured notch depth, as a fraction of the head's length. */
-function notchOf(type: string): number {
-  const heads = headsOf(type);
-  if (heads.length === 0) return 0;
-  const values = heads.map((h) => h.head.notch).filter((v) => v > 0.05);
-  if (values.length < heads.length / 2) return 0;
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return Math.round(mean * 100) / 100;
-}
-
-interface MarkerRow {
-  type: string;
-  outline: string;
-  anchor: 'tip' | 'centre';
-  filled: boolean;
-  notch: number;
-  path: string;
-  fillRatio: number;
-}
-
-/**
- * The outline as a path in a unit box: x from 0 at the back to 1 at the tip, y
- * from -0.5 to 0.5. Scaled by (length x w, width x w) it is the marker.
- */
-function pathOf(type: string, notch: number): string {
-  switch (type) {
-    case 'none':
-      return '';
-    case 'triangle':
-      return 'M0,-0.5 L1,0 L0,0.5 Z';
-    case 'stealth':
-      return `M0,-0.5 L1,0 L0,0.5 L${String(notch)},0 Z`;
-    case 'diamond':
-      return 'M0,0 L0.5,-0.5 L1,0 L0.5,0.5 Z';
-    case 'oval':
-      return 'M0,0 A0.5,0.5 0 0 1 1,0 A0.5,0.5 0 0 1 0,0 Z';
-    case 'arrow':
-      // Two strokes, not an outline: an open arrow is a stroked V, which is why
-      // its measured silhouette is wider than its nominal width by about one
-      // stroke either side and why no closed path reproduces it.
-      return 'M0,-0.5 L1,0 L0,0.5';
-    default:
-      throw new Error(`unknown lineEnd type "${type}"`);
-  }
-}
-
-const markerRows: MarkerRow[] = TYPES.map((type) => {
-  const heads = headsOf(type);
-  const fillRatio =
-    heads.length === 0 ? 1 : heads.reduce((a, h) => a + h.head.fillRatio, 0) / heads.length;
-  const notch = notchOf(type);
-  return {
-    type,
-    outline: heads[0]?.head.outline ?? 'none',
-    anchor: anchorOf(type),
-    filled: type !== 'arrow' && type !== 'none',
-    notch,
-    path: pathOf(type, notch),
-    fillRatio: Math.round(fillRatio * 100) / 100,
-  };
-});
-
-const markerSource = `/**
- * The six \`ST_LineEndType\` markers and the three sizes each takes.
- *
- * GENERATED by tools/ground-truth/paint/lines/write-tables.ts from
- * corpus/ground-truth/lines.json. Do not edit by hand.
- *
- * Measured, and deliberately so. The obvious source for arrowhead geometry is
- * LibreOffice's vertex tables, which are MPL-2.0 - a file-level copyleft this
- * Apache-2.0 tree cannot take. So every head was drawn at ${String(AH_W)}pt, exported at
- * four pixels to the point, and recovered as a per-column ink profile around the
- * line's endpoint. That profile is the silhouette, sampled; fitting the three
- * outline families to it gives the extent that no threshold can, because an
- * ellipse's silhouette reaches the shaft's own height well inside its back edge
- * and thresholding one reports every oval about nine percent short.
- *
- * What came out:
- *
- *   - Three sizes, and the same three for both \`@len\` and \`@w\`:
- *     sm = ${String(SIZE_STEPS['sm'])}, med = ${String(SIZE_STEPS['med'])}, lg = ${String(SIZE_STEPS['lg'])} stroke widths. Confirmed on all 54
- *     combinations, and at stroke widths of 4, 8 and 16 points.
- *   - A triangle and a stealth share a silhouette. Only how much of it is inked
- *     tells them apart, and the stealth's notch is a quarter of its length.
- *   - A diamond and an oval are **centred on the line's endpoint**. The other
- *     three put their tip there. Getting this wrong moves a large head by half
- *     its length.
- *   - An open arrow is a stroked V rather than a filled outline, which is why
- *     its silhouette measures wider than its nominal width.
- */
-
-/** Which end of the marker sits on the line's own endpoint. */
-export type MarkerAnchor = 'tip' | 'centre';
-
-export interface Marker {
-  /** The family the silhouette was fitted to. */
-  readonly outline: string;
-  readonly anchor: MarkerAnchor;
-  /** False for \`arrow\`, which is stroked rather than filled. */
-  readonly filled: boolean;
-  /** How far the back is cut forward, as a fraction of the length. Zero for most. */
-  readonly notch: number;
-  /**
-   * The outline in a unit box: x from 0 at the back to 1 at the tip, y from
-   * -0.5 to 0.5. Scale by (len x w, wid x w) to get the marker at a stroke
-   * width of w.
-   */
-  readonly path: string;
-}
-
-/** \`@len\` and \`@w\`, in multiples of the stroke width. */
-export const MARKER_SIZE: Readonly<Record<string, number>> = {
-${SIZES.map((s) => `  ${s}: ${String(SIZE_STEPS[s])},`).join('\n')}
-};
-
-export const MARKER_SIZE_NAMES: readonly string[] = [${SIZES.map((s) => `'${s}'`).join(', ')}];
-
-export const MARKERS: Readonly<Record<string, Marker>> = {
-${markerRows
-  .map(
-    (r) =>
-      `  ${r.type}: {\n` +
-      `    outline: '${r.outline}',\n` +
-      `    anchor: '${r.anchor}',\n` +
-      `    filled: ${String(r.filled)},\n` +
-      `    notch: ${String(r.notch)},\n` +
-      `    path: '${r.path}',\n` +
-      `  },`,
-  )
-  .join('\n')}
-};
-
-export const MARKER_TYPE_NAMES: readonly string[] = [${TYPES.map((t) => `'${t}'`).join(', ')}];
-
-/** Deliberately not a type predicate; see \`isPresetDashName\` for why. */
-export function isMarkerTypeName(name: string): boolean {
-  return Object.hasOwn(MARKERS, name);
-}
-
-/** Deliberately not a type predicate. */
-export function isMarkerSizeName(name: string): boolean {
-  return Object.hasOwn(MARKER_SIZE, name);
-}
-`;
-
-writeFileSync(MARKER_OUT, markerSource);
-console.log(`\n${MARKER_OUT}: ${String(markerRows.length)} markers`);
-console.log(`  sizes ${JSON.stringify(SIZE_STEPS)}`);
-for (const r of markerRows) {
-  console.log(
-    `  ${r.type.padEnd(9)} ${r.outline.padEnd(9)} anchor ${r.anchor.padEnd(7)} ` +
-      `${r.filled ? 'filled' : 'stroked'}  notch ${String(r.notch)}  ink/silhouette ${String(r.fillRatio)}`,
   );
 }

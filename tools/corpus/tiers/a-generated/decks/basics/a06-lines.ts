@@ -92,8 +92,7 @@ function widths(): ProbeSlide {
   for (const compound of ['sng', 'dbl', 'thickThin', 'thinThick', 'tri'] as const) {
     add('cmpd=' + compound, line({ width: 38100, compound, fill: ACCENT }));
   }
-  // `algn="in"` insets the whole stroke, which is a clip-and-double-stroke in
-  // SVG and has no direct equivalent anywhere else.
+  // An inset pen is one side of a pen twice as wide, which SVG has no stroke for (C13, ADR 0071).
   add('algn=in', line({ width: 38100, align: 'in', fill: ACCENT }));
   add(
     'gradient line',

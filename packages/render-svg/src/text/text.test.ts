@@ -12,10 +12,11 @@ import zoom from '../../../../corpus/ground-truth/zoom.json' with { type: 'json'
 import { layoutSheet, type Placed } from '../layout.js';
 import { serializeSvg, type SvgElement, type SvgNode } from '../node.js';
 import { renderSlide } from '../slide.js';
+import { rasterOf } from '../testing/raster.js';
 
 import type { FaceBox, RunFont } from '@pptx-studio/text';
 
-import { createTextEngine, textBlockOf } from './draw.js';
+import { createTextEngine, textBlocksOf, type TextEngine } from './draw.js';
 import { textNodes } from './emit.js';
 import { alignOffset, stretches } from './align.js';
 import { layoutText, textTurn, type TextBlock } from './layout.js';
@@ -736,6 +737,7 @@ describe('the bullet through the cascade', () => {
   it("reads the master's body style bullet for a content placeholder", () => {
     const placed = layoutSheet(
       bodyPlaceholder('<a:p><a:r><a:rPr lang="en-US" sz="2400"/><a:t>One</a:t></a:r></a:p>'),
+      null,
     )[0];
     const text = resolveText(placed as Placed);
     const bullet = text?.paragraphs[0]?.bullet;
@@ -756,6 +758,7 @@ describe('the bullet through the cascade', () => {
           '<a:p><a:pPr lvl="1"/><a:r><a:rPr lang="en-US"/><a:t>deeper</a:t></a:r></a:p>' +
           '<a:p><a:pPr><a:buAutoNum type="arabicPeriod"/></a:pPr><a:r><a:rPr lang="en-US"/><a:t>b</a:t></a:r></a:p>',
       ),
+      null,
     )[0];
     const paragraphs = resolveText(placed as Placed)?.paragraphs ?? [];
     expect(paragraphs[0]?.bullet).toBeNull();
@@ -770,9 +773,11 @@ describe('the bullet through the cascade', () => {
   it('emits the bullet as its own text element, placed from the line', () => {
     const placed = layoutSheet(
       bodyPlaceholder('<a:p><a:r><a:rPr lang="en-US" sz="2000"/><a:t>One</a:t></a:r></a:p>'),
+      null,
     )[0];
-    const block = textBlockOf(placed as Placed, createTextEngine({ measurer: flatMeasurer }));
-    if (block === null) throw new Error('no block');
+    const engine = createTextEngine({ measurer: flatMeasurer });
+    const block = textBlocksOf(placed as Placed, engine)[0]?.block;
+    if (block === undefined) throw new Error('no block');
     const svg = svgOf(block);
     const texts = [...svg.matchAll(/<text x="([^"]+)" y="([^"]+)"/g)].map((m) => Number(m[1]));
     expect(texts).toHaveLength(2);
@@ -842,7 +847,12 @@ function masterSheet(): Sheet {
     '</p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>' +
     `</p:spTree></p:cSld>${CLR_MAP}${TX_STYLES}</p:sldMaster>`;
   const theme = parseTheme(parseXmlString(THEME_XML).root, '/ppt/theme/theme1.xml');
-  return { ...parseSheet(parseXmlString(xml).root, '/ppt/slideMaster1.xml'), parent: null, theme };
+  return {
+    ...parseSheet(parseXmlString(xml).root, '/ppt/slideMaster1.xml'),
+    parent: null,
+    theme,
+    tableStyles: new Map(),
+  };
 }
 
 /** One slide holding one text shape, parsed the way a real package is. */
@@ -859,6 +869,7 @@ function slideWithText(txBody: string, ph = ''): Sheet {
     ...parseSheet(parseXmlString(xml).root, '/ppt/slide.xml'),
     parent: masterSheet(),
     theme: null,
+    tableStyles: new Map(),
   };
 }
 
@@ -868,26 +879,12 @@ describe('text at another width, re-derived from F2', () => {
   /** The inked columns of a raster of the slide at `width`, as [first, last]. */
   async function inkExtent(markup: string, width: number): Promise<[number, number]> {
     const height = (width * 9) / 16;
-    const image = new Image();
-    const href = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
-    image.src = href;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (context === null) throw new Error('no 2d context');
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
-    URL.revokeObjectURL(href);
-    const data = context.getImageData(0, 0, width, height).data;
+    const { rgb } = await rasterOf(markup, width, height);
     let first = width;
     let last = -1;
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
-        const at = (y * width + x) * 4;
-        if (Math.min(data[at]!, data[at + 1]!, data[at + 2]!) < 128) {
+        if (Math.min(...rgb(x, y)) < 128) {
           first = Math.min(first, x);
           last = Math.max(last, x);
           break;
@@ -932,6 +929,7 @@ describe('resolveText', () => {
           '<a:latin typeface="Georgia"/></a:rPr>' +
           '<a:t>Alpha</a:t></a:r></a:p></p:txBody>',
       ),
+      null,
     )[0];
     expect(placed).toBeDefined();
     const resolved = resolveText(placed as Placed);
@@ -951,13 +949,14 @@ describe('resolveText', () => {
       slideWithText(
         '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Alpha</a:t></a:r></a:p></p:txBody>',
       ),
+      null,
     )[0];
     const run = resolveText(placed as Placed)?.paragraphs[0]?.segments[0]?.runs[0];
     expect(run?.font.family).toBe('Verdana');
   });
 
   it('gives a shape with no text body nothing at all', () => {
-    const placed = layoutSheet(slideWithText(''))[0];
+    const placed = layoutSheet(slideWithText(''), null)[0];
     expect(resolveText(placed as Placed)).toBeNull();
   });
 
@@ -967,6 +966,7 @@ describe('resolveText', () => {
         '<p:txBody><a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" wrap="none"/>' +
           '<a:lstStyle/><a:p/></p:txBody>',
       ),
+      null,
     )[0];
     const frame = resolveText(placed as Placed)?.frame;
     expect(frame?.insets).toEqual({ left: 0, top: 0, right: 0, bottom: 0 });
@@ -983,6 +983,7 @@ describe('resolveText', () => {
           '<a:rPr lang="en-US" sz="1800"/><a:t>a</a:t></a:r><a:endParaRPr lang="en-US" sz="1500"/>' +
           '</a:p></p:txBody>',
       ),
+      null,
     )[0];
     const resolved = resolveText(placed as Placed);
     const paragraph = resolved?.paragraphs[0];
@@ -1115,12 +1116,10 @@ describe('textNodes', () => {
   });
 
   it('emits nothing for a block with no lines', () => {
-    expect(
-      textNodes(
-        { turnDeg: 0, boxPt: { leftPt: 0, topPt: 0, widthPt: 0, heightPt: 0 }, lines: [] },
-        FRAME_EMU,
-      ),
-    ).toEqual([]);
+    const none = { leftPt: 0, topPt: 0, widthPt: 0, heightPt: 0 };
+    expect(textNodes({ turnDeg: 0, boxPt: none, columnPt: none, lines: [] }, FRAME_EMU)).toEqual(
+      [],
+    );
   });
 
   it('carries a baseline shift as a dy that the next piece undoes', () => {
@@ -1167,16 +1166,17 @@ describe('the CSS family a piece is drawn in', () => {
         '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US">' +
           '<a:latin typeface="Georgia"/></a:rPr><a:t>Alpha</a:t></a:r></a:p></p:txBody>',
       ),
+      null,
     )[0] as Placed;
     const options = { measurer: flatMeasurer, faceBox: flatFaceBox, rulesFor: () => flatRules };
     const named = createTextEngine({
       ...options,
       cssFamilyFor: (font: RunFont) => `stack:${font.family}`,
     });
-    expect(textBlockOf(placed, named)?.lines[0]?.pieces[0]?.cssFamily).toBe('stack:Georgia');
-    expect(textBlockOf(placed, createTextEngine(options))?.lines[0]?.pieces[0]?.cssFamily).toBe(
-      '"Georgia"',
-    );
+    const familyBy = (engine: TextEngine): string | undefined =>
+      textBlocksOf(placed, engine)[0]?.block.lines[0]?.pieces[0]?.cssFamily;
+    expect(familyBy(named)).toBe('stack:Georgia');
+    expect(familyBy(createTextEngine(options))).toBe('"Georgia"');
   });
 });
 
@@ -1505,6 +1505,32 @@ describe('a turned frame, against experiment T6', () => {
       }
     }
     expect(misses).toStrictEqual([]);
+  });
+
+  it('says which column of its box its lines start in, once the insets are turned', () => {
+    const { left, top, right, bottom } = PROBE_INSETS;
+    const columns = {
+      horz: { leftPt: left, topPt: top, widthPt: 200 - left - right, heightPt: 200 - top - bottom },
+      vert: {
+        leftPt: top,
+        topPt: right,
+        widthPt: 200 - top - bottom,
+        heightPt: 200 - left - right,
+      },
+      vert270: {
+        leftPt: bottom,
+        topPt: left,
+        widthPt: 200 - top - bottom,
+        heightPt: 200 - left - right,
+      },
+    };
+    for (const direction of ['horz', 'vert', 'vert270'] as const) {
+      const block = vertical('Wxyz', { vertical: direction, insets: PROBE_INSETS }, 49);
+      expect(block.columnPt, direction).toEqual(columns[direction]);
+      const [line] = block.lines;
+      expect(line?.leftPt, direction).toBeCloseTo(block.boxPt.leftPt + block.columnPt.leftPt, 6);
+      expect(line?.topPt, direction).toBeCloseTo(block.boxPt.topPt + block.columnPt.topPt, 6);
+    }
   });
 
   it('steps its lines the way PowerPoint steps them, in every wrapped direction', () => {

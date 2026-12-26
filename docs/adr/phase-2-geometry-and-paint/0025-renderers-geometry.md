@@ -41,6 +41,10 @@ Measured against PowerPoint's own output: a child of a group rotated 30 degrees 
 is ungrouped. So the object model is the renderer's own arithmetic to four decimal places, and 46 of
 C6's 65 probes need no bitmap at all.
 
+> C6 has 67 probes and 60 samples since
+> [0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md): the two
+> new ones ask what a hidden member of a group does.
+
 ---
 
 ## Findings
@@ -214,6 +218,10 @@ one edit instead of _n_, and what keeps a group's children round-tripping byte-f
 ---
 
 ## Open questions
+
+> Question 5 is answered in
+> [0070](../phase-4-tables-and-smartart/0070-a-tables-borders-are-strokes-of-its-grid.md): it is
+> continuous. Every pattern lies on one grid over the slide, a group's and its children's alike.
 
 1. **A `path="rect"` or `path="shape"` gradient** is emitted as an ellipse. SVG has no primitive for
    a Chebyshev ramp; concentric rectangles inside a `clipPath` would be exact and are a structural
