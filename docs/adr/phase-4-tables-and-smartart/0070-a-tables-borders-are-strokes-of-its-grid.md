@@ -294,6 +294,26 @@ holds after PowerPoint's own edit, 137 of 137.
   and one moves an exact limit.
 - **`pnpm check`** green before the commit that claims the sub-phase.
 
+## What the release said
+
+Pull request #105 merged as `5ce4d0f` on CI run 51963541544 with every check green, and main's own
+run 51964275025 and CodeQL 51964274231 green on the merge. The canary before, 51950399187, was green
+against the previous release. Release run 51964868572 published `@pptx-studio/model` 0.6.0,
+`@pptx-studio/paint` 0.5.0, `@pptx-studio/render-dom` 0.5.0, `@pptx-studio/render-svg` 0.8.0,
+`@pptx-studio/cli` 0.4.6 and `@pptx-studio/validate` 0.5.2 in 3 min 52 s, version commit `93407e9`.
+The deploy that followed, 51965345257, waited 2 min 7 s for the registry and was live 4 min 35 s
+after it started. The site's status page shows 4.4 done, and its package pages list
+`parseTableStyleList`, `lineHead`, `tableCellAt` and `layerBlocksOf`. The canary after, 51965701658,
+installed the twelve packages from npm, found every signature and attestation good, and was green.
+
+The script that had walked the editor before the merge walked the live one, with the same result at
+every step. It typed in and coloured the tables of `b04-table` and `a20-tables`, and PowerPoint
+opened both downloads as they are, with every typed cell in its place.
+
+Three things seen there are older than this record, and `docs/plan/phases.json` carries them: a deck
+with a linked picture does not load, a font the computer lacks is drawn in the browser's serif, and
+five faults of the editor.
+
 ## Deviations from the plan
 
 - **Five records for one sub-phase.** ADR 0067 came first, because a row is as tall as its text. ADR
