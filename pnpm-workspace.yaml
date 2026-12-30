@@ -25,7 +25,7 @@ catalog:
 
   # language + build
   typescript: 6.0.3
-  tsdown: 0.23.11
+  tsdown: 0.23.13
   turbo: 2.11.17
 
   # lint + format
